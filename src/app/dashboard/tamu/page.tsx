@@ -1,7 +1,9 @@
 import { getDb } from "@/lib/db";
 import { currentLocale, requireClientEvent } from "@/lib/auth";
 import { dashT } from "@/lib/i18n/dash";
-import { listGuests } from "@/lib/services";
+import { listGuests, listWishes } from "@/lib/services";
+import WishesManager from "@/components/dashboard/WishesManager";
+import { parseExtras } from "@/lib/extras";
 import { eventStatus, salutation } from "@/lib/format";
 import { appUrl } from "@/lib/util";
 import AddGuests from "@/components/dashboard/AddGuests";
@@ -15,7 +17,9 @@ export async function generateMetadata() {
 export default async function DaftarTamu() {
   const { user, event } = await requireClientEvent();
   const t = dashT(user.locale ?? "id");
-  const guests = await listGuests(await getDb(), event.id);
+  const db = await getDb();
+  const guests = await listGuests(db, event.id);
+  const wishes = await listWishes(db, event.id, true);
   const used = guests.length;
   const left = event.link_quota - used;
   const items: GuestItem[] = guests.map((g) => ({
@@ -64,6 +68,7 @@ export default async function DaftarTamu() {
 
       <AddGuests left={left} empty={items.length === 0} invLocale={event.invitation_locale} />
       <GuestList items={items} couple={event.couple_label} invLocale={event.invitation_locale} />
+      <WishesManager wishes={wishes} enabled={parseExtras(event.extras).wishesEnabled} />
     </div>
   );
 }

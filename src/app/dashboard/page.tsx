@@ -4,6 +4,10 @@ import { getPackage, usedLinks } from "@/lib/services";
 import { formatTanggal, eventStatus, packageName } from "@/lib/format";
 import { dashT } from "@/lib/i18n/dash";
 import InvitationLanguage from "@/components/dashboard/InvitationLanguage";
+import ExtrasForm from "@/components/dashboard/ExtrasForm";
+import MusicManager from "@/components/dashboard/MusicManager";
+import { parseExtras } from "@/lib/extras";
+import { musicUrl } from "@/lib/music";
 import { photoUrl } from "@/lib/view";
 import EventForm from "@/components/dashboard/EventForm";
 import PhotoManager from "@/components/dashboard/PhotoManager";
@@ -59,6 +63,7 @@ export default async function AcaraSaya() {
       </div>
 
       <InvitationLanguage value={event.invitation_locale} />
+      <MusicManager mode={event.music_mode} hasCustom={!!event.music_path} previewUrl={musicUrl(event)} />
 
       {pkg.allows_photo ? (
         <PhotoManager url={photoUrl(event)} focusX={event.photo_focus_x} focusY={event.photo_focus_y} />
@@ -85,6 +90,7 @@ export default async function AcaraSaya() {
           helpWhatsapp: event.help_whatsapp,
         }}
       />
+      <ExtrasForm initial={parseExtras(event.extras)} />
     </div>
   );
 }

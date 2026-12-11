@@ -1,7 +1,10 @@
 import type { InvitationData } from "@/components/invitation/InvitationView";
 import type { Db } from "./db";
-import { getPackage, guestSalutation, type EventRow, type InvitationRow } from "./services";
+import { getPackage, guestSalutation, listWishes, type EventRow, type InvitationRow } from "./services";
 import { routeUrl } from "./maps";
+import { countdownTarget, parseExtras } from "./extras";
+import { musicUrl } from "./music";
+import { GUEST_EXTRA } from "./i18n/guestExtra";
 
 export function photoUrl(event: EventRow) {
   return event.photo_path ? `/api/foto/${event.id}?v=${event.photo_version}` : null;
@@ -13,6 +16,8 @@ export async function toInvitationData(
   recipient: Pick<InvitationRow, "recipient_name" | "pax" | "custom_salutation" | "rsvp">,
 ): Promise<InvitationData> {
   const pkg = await getPackage(db, event.package_code);
+  const extras = parseExtras(event.extras);
+  const target = countdownTarget(event.event_date, event.event_time, extras);
   return {
     packageCode: pkg?.allows_photo ? "potret" : "klasik",
     brideName: event.bride_name,
@@ -32,8 +37,31 @@ export async function toInvitationData(
     pax: recipient.pax,
     rsvp: recipient.rsvp,
     locale: event.invitation_locale,
+    extras,
+    akadRouteUrl: extras.akad.enabled ? routeUrl({ lat: null, lng: null, maps_url: extras.akad.mapsUrl, venue_name: extras.akad.venue, address: extras.akad.address }) : null,
+    countdown: target,
+    tzOffsetMin: TZ_OFFSET[event.timezone] ?? 420,
+    calendarUrl: target ? calendarUrl(event, target, GUEST_EXTRA[event.invitation_locale].calendarTitle(event.couple_label)) : null,
+    musicUrl: musicUrl(event),
+    wishes: extras.wishesEnabled ? (await listWishes(db, event.id)).map(({ id, name, message, created_at }) => ({ id, name, message, created_at })) : [],
   };
 }
 
 /** Penerima contoh untuk pratinjau bila belum ada tamu. */
 export const SAMPLE_RECIPIENT = { recipient_name: "Amar Maulana", pax: 2, custom_salutation: "", rsvp: "belum" as const };
+
+const TZ_OFFSET: Record<string, number> = { "Asia/Jakarta": 420, "Asia/Makassar": 480, "Asia/Jayapura": 540 };
+
+/** Link Google Calendar (tanpa login, tanpa data tamu). Durasi default 3 jam. */
+function calendarUrl(event: EventRow, target: string, title: string) {
+  const start = target.replace(/[-:]/g, "") + "00";
+  const d = new Date(Date.parse(target + ":00Z") + 3 * 3600000).toISOString().slice(0, 19).replace(/[-:]/g, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${start}/${d}`,
+    ctz: event.timezone,
+    location: [event.venue_name, event.address].filter(Boolean).join(", "),
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}

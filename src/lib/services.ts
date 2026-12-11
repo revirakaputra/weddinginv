@@ -2,6 +2,7 @@
 // Otorisasi (siapa boleh memanggil) dilakukan oleh pemanggil di server actions.
 import type { Database, Db } from "./db";
 import { addDays, eventStatus, isLocale, salutation, type Locale } from "./format";
+import { parseExtras, type Extras } from "./extras";
 import { hashPassword, isEmail, newId, nowIso, randomToken, sha256 } from "./util";
 
 
@@ -41,6 +42,10 @@ export type EventRow = {
   link_quota: number;
   active_until: string;
   invitation_locale: Locale;
+  extras: string;
+  music_mode: "default" | "none" | "custom";
+  music_path: string | null;
+  music_version: number;
   created_at: string;
   updated_at: string;
 };
@@ -582,4 +587,60 @@ export async function setUserLocale(db: Db, userId: string, locale: string) {
 export async function setInvitationLocale(db: Db, eventId: string, locale: string) {
   if (!isLocale(locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
   await db.run("UPDATE events SET invitation_locale = ?, updated_at = ? WHERE id = ?", locale, nowIso(), eventId);
+}
+
+// ---------- Konten tambahan, musik, ucapan ----------
+export async function saveExtras(db: Db, eventId: string, extras: Extras) {
+  await db.run("UPDATE events SET extras = ?, updated_at = ? WHERE id = ?", JSON.stringify(extras), nowIso(), eventId);
+}
+
+export async function setMusic(db: Db, eventId: string, mode: "default" | "none" | "custom", path?: string | null) {
+  if (mode === "custom") {
+    await db.run(
+      "UPDATE events SET music_mode = 'custom', music_path = ?, music_version = music_version + 1, updated_at = ? WHERE id = ?",
+      path ?? null, nowIso(), eventId,
+    );
+  } else {
+    await db.run("UPDATE events SET music_mode = ?, updated_at = ? WHERE id = ?", mode, nowIso(), eventId);
+  }
+}
+
+export type Wish = { id: string; name: string; message: string; hidden: number; created_at: string };
+export const MAX_WISHES_PER_GUEST = 3;
+
+export async function listWishes(db: Db, eventId: string, includeHidden = false) {
+  return db.all<Wish>(
+    `SELECT id, name, message, hidden, created_at FROM wishes WHERE event_id = ? ${includeHidden ? "" : "AND hidden = 0"} ORDER BY created_at DESC LIMIT 200`,
+    eventId,
+  );
+}
+
+/** Ucapan hanya dari browser tamu yang sedang memegang akses undangan. */
+export async function addWish(db: Database, token: string, secret: string | undefined, message: string) {
+  const text = message.trim().replace(/\s+\n/g, "\n").slice(0, 500);
+  if (text.length < 2) throw new AppError("Tulis ucapan terlebih dahulu.", "Please write a message first.");
+  const r = await resolveLink(db, token);
+  if (!r) throw new AppError("Link undangan ini sudah tidak berlaku.", "This invitation link is no longer valid.");
+  if (eventStatus(r.event.active_until) === "kedaluwarsa") throw new AppError("Masa aktif undangan telah berakhir.", "This invitation has expired.");
+  if (!(await sessionMatches(db, r.inv, secret))) throw new AppError("Akses browser ini telah dicabut.", "Access for this browser has been revoked.");
+  if (!parseExtras(r.event.extras).wishesEnabled) throw new AppError("Kolom ucapan dinonaktifkan.", "Wishes are turned off.");
+  return db.tx(async (t) => {
+    const n = (await t.get<{ n: number }>("SELECT COUNT(*) AS n FROM wishes WHERE invitation_id = ?", r.inv.id))!.n;
+    if (n >= MAX_WISHES_PER_GUEST) {
+      throw new AppError(`Maksimal ${MAX_WISHES_PER_GUEST} ucapan per undangan.`, `At most ${MAX_WISHES_PER_GUEST} messages per invitation.`);
+    }
+    const id = newId();
+    await t.run(
+      "INSERT INTO wishes (id, event_id, invitation_id, name, message, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      id, r.event.id, r.inv.id, guestSalutation(r.inv, r.event.invitation_locale), text, nowIso(),
+    );
+    return id;
+  });
+}
+
+export async function setWishHidden(db: Db, eventId: string, wishId: string, hidden: boolean) {
+  await db.run("UPDATE wishes SET hidden = ? WHERE id = ? AND event_id = ?", hidden ? 1 : 0, wishId, eventId);
+}
+export async function deleteWish(db: Db, eventId: string, wishId: string) {
+  await db.run("DELETE FROM wishes WHERE id = ? AND event_id = ?", wishId, eventId);
 }

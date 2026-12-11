@@ -20,9 +20,13 @@ import {
   setInvitationLocale,
   setUserLocale,
   getUserByEmail,
+  addWish,
+  listWishes,
+  saveExtras,
 } from "@/lib/services";
 import { salutation, normalizeWhatsapp, formatRupiah, formatTanggal } from "@/lib/format";
 import { routeUrl, validateMapsUrl } from "@/lib/maps";
+import { countdownTarget, parseExtras, validLivestream } from "@/lib/extras";
 import { saveCoverPhoto } from "@/lib/photos";
 import sharp from "sharp";
 import os from "os";
@@ -247,5 +251,48 @@ describe("dua bahasa", () => {
     expect(u.locale).toBeNull();
     await setUserLocale(db, u.id, "en");
     expect((await getUserByEmail(db, "rani@contoh.test"))!.locale).toBe("en");
+  });
+});
+
+describe("konten tambahan & ucapan", () => {
+  it("parseExtras membersihkan isian dan membatasi jumlah", () => {
+    const x = parseExtras({
+      brideFull: "  Rani Puspitasari  ",
+      akad: { enabled: true, date: "2099-02-14", time: "25:99" },
+      story: Array.from({ length: 9 }, (_, i) => ({ title: `S${i}`, text: "x" })),
+      gifts: [{ bank: "BCA", number: "123-456 abc", holder: "Rani" }, { bank: "", number: "1" }],
+      livestreamUrl: "https://youtube.com/live/abc",
+    });
+    expect(x.brideFull).toBe("Rani Puspitasari");
+    expect(x.akad.time).toBe("");
+    expect(x.story).toHaveLength(6);
+    expect(x.gifts).toEqual([{ bank: "BCA", number: "123-456 ", holder: "Rani" }]);
+    expect(parseExtras("bukan json").wishesEnabled).toBe(true);
+    expect(validLivestream("https://youtube.com/live/abc")).toBe(true);
+    expect(validLivestream("https://evil.example/live")).toBe(false);
+    expect(validLivestream("http://youtube.com/x")).toBe(false);
+  });
+  it("hitung mundur memakai jadwal paling awal (akad)", () => {
+    const x = parseExtras({ akad: { enabled: true, date: "2099-02-14", time: "08:00" } });
+    expect(countdownTarget("2099-02-14", "11:00", x)).toBe("2099-02-14T08:00");
+    expect(countdownTarget(null, null, parseExtras({}))).toBeNull();
+  });
+  it("ucapan hanya dari browser pemegang akses, maksimal 3 per undangan", async () => {
+    await addGuests(db, eventId, [{ name: "Amar", pax: 2 }]);
+    const g = (await listGuests(db, eventId))[0];
+    await expect(addWish(db, g.token, undefined, "Selamat!")).rejects.toThrow();
+    const a = await activate(db, g.token, undefined);
+    const secret = a.ok ? a.secret! : "";
+    await addWish(db, g.token, secret, "Selamat menempuh hidup baru");
+    await expect(addWish(db, g.token, "tebakan", "palsu")).rejects.toThrow();
+    await addWish(db, g.token, secret, "Dua");
+    await addWish(db, g.token, secret, "Tiga");
+    await expect(addWish(db, g.token, secret, "Empat")).rejects.toThrow(/Maksimal 3/);
+    const w = await listWishes(db, eventId);
+    expect(w).toHaveLength(3);
+    expect(w[0].name).toBe("Amar & Pendamping");
+    await saveExtras(db, eventId, parseExtras({ wishesEnabled: false }));
+    const g2 = await addGuests(db, eventId, [{ name: "Sinta", pax: 1 }]);
+    expect(g2).toBeTruthy();
   });
 });

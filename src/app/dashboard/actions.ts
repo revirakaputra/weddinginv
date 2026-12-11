@@ -12,6 +12,10 @@ import {
   replaceLink,
   resetAccess,
   saveFocus,
+  saveExtras,
+  setMusic,
+  setWishHidden,
+  deleteWish,
   setInvitationLocale,
   setRsvpManual,
   setUserLocale,
@@ -25,6 +29,9 @@ import { saveCoverPhoto } from "@/lib/photos";
 import { validateMapsUrl } from "@/lib/maps";
 import { isLocale, normalizeWhatsapp, TIMEZONES, type Locale } from "@/lib/format";
 import { dashT } from "@/lib/i18n/dash";
+import { DASH_EXTRA } from "@/lib/i18n/dashExtra";
+import { parseExtras, validLivestream } from "@/lib/extras";
+import { saveCustomMusic } from "@/lib/music";
 
 export type ActionState = null | { ok?: string; error?: string; fieldErrors?: Record<string, string> };
 
@@ -204,4 +211,60 @@ export async function guestAction(
     if (e instanceof AppError) return { error: e.text(l) };
     return { error: e instanceof Error ? e.message : dashT(l).msg.actionFailed };
   }
+}
+
+// ---------- Konten tambahan, musik, ucapan ----------
+export async function saveExtrasAction(raw: unknown): Promise<{ ok?: string; error?: string }> {
+  const { user, event } = await requireClientEvent();
+  const l = loc(user);
+  const t = DASH_EXTRA[l];
+  const extras = parseExtras(raw);
+  if (!validLivestream(extras.livestreamUrl)) return { error: t.liveBad };
+  if (extras.akad.enabled && extras.akad.mapsUrl) {
+    const m = validateMapsUrl(extras.akad.mapsUrl);
+    if (!m.ok) return { error: dashT(l).maps[m.code] };
+    extras.akad.mapsUrl = m.url;
+  }
+  const r = raw as { akad?: { date?: string } } | null;
+  if (extras.akad.enabled && r?.akad?.date && !extras.akad.date) return { error: t.akadDateBad };
+  try {
+    await saveExtras(await getDb(), event.id, extras);
+  } catch (e) {
+    return { error: msg(e, t.failed, l) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { ok: t.saved };
+}
+
+export async function setMusicModeAction(mode: "default" | "none" | "custom"): Promise<{ ok?: string; error?: string }> {
+  const { user, event } = await requireClientEvent();
+  const t = DASH_EXTRA[loc(user)];
+  if (mode !== "default" && mode !== "none" && mode !== "custom") return { error: t.failed };
+  if (mode === "custom" && !event.music_path) return { error: t.noCustomYet };
+  await setMusic(await getDb(), event.id, mode, event.music_path);
+  revalidatePath("/dashboard", "layout");
+  return { ok: t.musicSaved };
+}
+
+export async function uploadMusicAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { user, event } = await requireClientEvent();
+  const l = loc(user);
+  const t = DASH_EXTRA[l];
+  const file = fd.get("music");
+  if (!(file instanceof File) || file.size === 0) return { error: t.chooseMp3 };
+  try {
+    await saveCustomMusic(await getDb(), event.id, Buffer.from(await file.arrayBuffer()));
+  } catch (e) {
+    return { error: msg(e, t.failed, l) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { ok: t.musicUploaded };
+}
+
+export async function wishModAction(wishId: string, op: "hide" | "show" | "delete") {
+  const { event } = await requireClientEvent();
+  const db = await getDb();
+  if (op === "delete") await deleteWish(db, event.id, String(wishId));
+  else await setWishHidden(db, event.id, String(wishId), op === "hide");
+  revalidatePath("/dashboard/tamu");
 }

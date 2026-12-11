@@ -3,6 +3,12 @@ import { formatJam, formatTanggal, paxLabel, tzAbbr, type Locale } from "@/lib/f
 import { guestT } from "@/lib/i18n/guest";
 import { BatikCorner, FloralCluster, GoldDivider } from "@/components/ornaments";
 import RsvpButtons from "./RsvpButtons";
+import type { Extras } from "@/lib/extras";
+import { GUEST_EXTRA } from "@/lib/i18n/guestExtra";
+import MusicPlayer from "./MusicPlayer";
+import Countdown from "./Countdown";
+import CopyButton from "./CopyButton";
+import Wishes from "./Wishes";
 
 export type InvitationData = {
   packageCode: "klasik" | "potret";
@@ -23,6 +29,13 @@ export type InvitationData = {
   pax: number;
   rsvp: "belum" | "hadir" | "tidak";
   locale: Locale;
+  extras: Extras;
+  akadRouteUrl: string | null;
+  countdown: string | null;
+  tzOffsetMin: number;
+  calendarUrl: string | null;
+  musicUrl: string | null;
+  wishes: { id: string; name: string; message: string; created_at: string }[];
 };
 
 function names(d: InvitationData): [string, string] {
@@ -58,7 +71,7 @@ function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mod
       </section>
 
       <section aria-label={t.whenAria} className="w-full">
-        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">{t.when}</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">{d.extras.akad.enabled ? GUEST_EXTRA[d.locale].reception + " · " + t.when : t.when}</p>
         {d.eventDate ? (
           <>
             <p className="mt-1 font-serif text-2xl font-semibold text-ink">{formatTanggal(d.eventDate, true, d.locale)}</p>
@@ -236,9 +249,133 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
   const usePhoto = data.packageCode === "potret" && !!data.photoUrl;
+  const x = GUEST_EXTRA[data.locale];
   return (
     <div lang={data.locale}>
       {usePhoto ? <PotretLayout d={data} mode={mode} token={token} /> : <KlasikLayout d={data} mode={mode} token={token} />}
+      <MoreSections d={data} mode={mode} token={token} />
+      {data.musicUrl && <MusicPlayer src={data.musicUrl} labelOn={x.musicOn} labelOff={x.musicOff} />}
+    </div>
+  );
+}
+
+// ---------- Bagian tambahan di bawah sampul ----------
+function Section({ title, children, label }: { title: string; children: React.ReactNode; label?: string }) {
+  return (
+    <section aria-label={label ?? title} className="fade-up mx-auto w-full max-w-2xl px-6 py-12 text-center sm:px-10">
+      <h2 className="font-serif text-3xl font-medium italic text-olive-800 sm:text-4xl">{title}</h2>
+      <GoldDivider className="my-5" />
+      {children}
+    </section>
+  );
+}
+
+function MoreSections({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
+  const x = GUEST_EXTRA[d.locale];
+  const e = d.extras;
+  const hasProfile = !!(e.brideFull || e.groomFull || e.brideParents || e.groomParents || e.opening);
+  const [a, b] = names(d);
+  return (
+    <div className="paper relative overflow-hidden pb-24">
+      <div className="pointer-events-none absolute inset-3 rounded-[18px] border border-gold-400/40 sm:inset-5" />
+      <div className="relative">
+        {hasProfile && (
+          <Section title={x.couple}>
+            {e.opening && <p className="font-serif text-xl italic text-gold-700">{e.opening}</p>}
+            <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              <div>
+                <p className="font-serif text-3xl font-semibold text-ink break-words">{e.brideFull || a}</p>
+                {e.brideParents && <p className="mt-2 text-sm leading-relaxed text-stone-600">{e.brideParents}</p>}
+              </div>
+              <p className="font-serif text-4xl text-gold-500" aria-hidden>&amp;</p>
+              <div>
+                <p className="font-serif text-3xl font-semibold text-ink break-words">{e.groomFull || b}</p>
+                {e.groomParents && <p className="mt-2 text-sm leading-relaxed text-stone-600">{e.groomParents}</p>}
+              </div>
+            </div>
+          </Section>
+        )}
+
+        {d.countdown && (
+          <Section title={x.countdown}>
+            <Countdown target={d.countdown} offsetMin={d.tzOffsetMin} units={x.units} started={x.started} />
+            {d.calendarUrl && (
+              <a href={d.calendarUrl} target="_blank" rel="noopener noreferrer"
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-500 px-5 py-2 text-sm font-semibold text-gold-700 hover:bg-gold-300/20">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+                {x.saveDate}
+              </a>
+            )}
+          </Section>
+        )}
+
+        {e.akad.enabled && (
+          <Section title={x.akad}>
+            {e.akad.date && <p className="font-serif text-2xl font-semibold text-ink">{formatTanggal(e.akad.date, true, d.locale)}</p>}
+            {e.akad.time && <p className="text-base text-stone-700">{guestT(d.locale).at(formatJam(e.akad.time, d.locale), tzAbbr(d.timezone))}</p>}
+            {e.akad.venue && <p className="mt-4 font-serif text-2xl font-semibold text-ink break-words">{e.akad.venue}</p>}
+            {e.akad.address && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-stone-700 break-words">{e.akad.address}</p>}
+            {d.akadRouteUrl && (
+              <a href={d.akadRouteUrl} target="_blank" rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-500 px-5 py-2 text-sm font-semibold text-gold-700 hover:bg-gold-300/20">
+                {x.route}
+              </a>
+            )}
+          </Section>
+        )}
+
+        {e.livestreamUrl && (
+          <Section title={x.live}>
+            <p className="text-stone-700">{x.liveBody}</p>
+            <a href={e.livestreamUrl} target="_blank" rel="noopener noreferrer"
+              className="mt-5 inline-flex min-h-12 items-center rounded-full bg-olive-600 px-6 text-sm font-semibold text-white hover:bg-olive-700">
+              {x.liveCta} ↗
+            </a>
+          </Section>
+        )}
+
+        {e.story.length > 0 && (
+          <Section title={x.story}>
+            <ol className="relative mx-auto max-w-lg space-y-8 border-l border-gold-400/70 pl-6 text-left">
+              {e.story.map((s, i) => (
+                <li key={i} className="relative">
+                  <span className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-gold-500 bg-ivory-50" aria-hidden />
+                  <p className="font-serif text-xl font-semibold text-olive-800">{s.title}</p>
+                  {s.date && <p className="text-xs uppercase tracking-widest text-gold-600">{s.date}</p>}
+                  {s.text && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-700">{s.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+
+        {e.gifts.length > 0 && (
+          <Section title={x.gift}>
+            <p className="text-stone-700">{x.giftBody}</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {e.gifts.map((g, i) => (
+                <div key={i} className="rounded-2xl border border-gold-300 bg-ivory-50/80 px-5 py-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-600">{g.bank}</p>
+                  <p className="mt-2 font-mono text-xl font-semibold tracking-wider text-ink break-all">{g.number}</p>
+                  {g.holder && <p className="mt-1 text-sm text-stone-600">{x.holder} {g.holder}</p>}
+                  <CopyButton text={g.number} label={x.copy} done={x.copied} />
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        {e.wishesEnabled && (
+          <Section title={x.wishes}>
+            <Wishes mode={mode} token={token} from={d.salutation} initial={d.wishes} locale={d.locale} />
+          </Section>
+        )}
+
+        <Section title={x.thanks}>
+          <p className="mx-auto max-w-md leading-relaxed text-stone-700">{x.thanksBody}</p>
+          <p className="mt-6 font-serif text-3xl italic text-olive-800">{a}{b ? ` & ${b}` : ""}</p>
+        </Section>
+      </div>
     </div>
   );
 }

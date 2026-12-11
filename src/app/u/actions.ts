@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { guestSecret, setGuestSecret } from "@/lib/auth";
-import { activate, guestSalutation, requestHelp, resolveLink, submitRsvp } from "@/lib/services";
+import { activate, addWish, AppError, guestSalutation, listWishes, requestHelp, resolveLink, submitRsvp } from "@/lib/services";
 import { normalizeWhatsapp } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
 
@@ -47,4 +47,24 @@ export async function requestHelpAction(formData: FormData) {
     redirect(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`);
   }
   redirect(`/u/${token}?bantuan=1`);
+}
+
+export type WishResult =
+  | { ok: true; wishes: { id: string; name: string; message: string; created_at: string }[] }
+  | { ok: false; error: string };
+
+/** Ucapan tamu: hanya browser pemegang akses yang bisa mengirim. */
+export async function addWishAction(token: string, message: string): Promise<WishResult> {
+  if (!validToken(token) || typeof message !== "string") return { ok: false, error: "Permintaan tidak valid. / Invalid request." };
+  const db = await getDb();
+  const r = await resolveLink(db, token);
+  if (!r) return { ok: false, error: "Link undangan ini sudah tidak berlaku. / This invitation link is no longer valid." };
+  try {
+    await addWish(db, token, await guestSecret(r.inv.id), message);
+  } catch (e) {
+    if (e instanceof AppError) return { ok: false, error: e.text(r.event.invitation_locale) };
+    throw e;
+  }
+  const wishes = (await listWishes(db, r.event.id)).map(({ id, name, message, created_at }) => ({ id, name, message, created_at }));
+  return { ok: true, wishes };
 }
