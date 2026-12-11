@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { authorizeInvitation, requireClient, requireClientEvent } from "@/lib/auth";
 import {
+  setTheme,
   AppError,
   addGuests,
   deleteGuest,
@@ -55,6 +56,18 @@ export async function setInvitationLocaleAction(locale: Locale): Promise<{ ok?: 
   }
   revalidatePath("/dashboard", "layout");
   return { ok: t.invLang.saved };
+}
+
+export async function setThemeAction(theme: string): Promise<{ ok?: string; error?: string }> {
+  const { user, event } = await requireClientEvent();
+  const l = loc(user);
+  try {
+    await setTheme(await getDb(), event.id, theme);
+  } catch (e) {
+    return { error: msg(e, dashT(l).msg.saveFailed, l) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { ok: l === "en" ? "Theme saved." : "Tema tersimpan." };
 }
 
 export async function selectEventAction(fd: FormData) {

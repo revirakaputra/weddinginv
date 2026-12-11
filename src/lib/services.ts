@@ -46,9 +46,13 @@ export type EventRow = {
   music_mode: "default" | "none" | "custom";
   music_path: string | null;
   music_version: number;
+  theme: Theme;
   created_at: string;
   updated_at: string;
 };
+export const THEMES = ["klasik", "burgundy"] as const;
+export type Theme = (typeof THEMES)[number];
+export const isTheme = (v: unknown): v is Theme => typeof v === "string" && (THEMES as readonly string[]).includes(v);
 export type InvitationRow = {
   id: string;
   event_id: string;
@@ -587,6 +591,11 @@ export async function setUserLocale(db: Db, userId: string, locale: string) {
 export async function setInvitationLocale(db: Db, eventId: string, locale: string) {
   if (!isLocale(locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
   await db.run("UPDATE events SET invitation_locale = ?, updated_at = ? WHERE id = ?", locale, nowIso(), eventId);
+}
+
+export async function setTheme(db: Db, eventId: string, theme: string) {
+  if (!isTheme(theme)) throw new AppError("Tema tidak dikenal.", "Unknown theme.");
+  await db.run("UPDATE events SET theme = ?, updated_at = ? WHERE id = ?", theme, nowIso(), eventId);
 }
 
 // ---------- Konten tambahan, musik, ucapan ----------

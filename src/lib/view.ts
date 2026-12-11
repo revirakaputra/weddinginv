@@ -20,6 +20,7 @@ export async function toInvitationData(
   const target = countdownTarget(event.event_date, event.event_time, extras);
   return {
     packageCode: pkg?.allows_photo ? "potret" : "klasik",
+    theme: event.theme ?? "klasik",
     brideName: event.bride_name,
     groomName: event.groom_name,
     coupleLabel: event.couple_label,

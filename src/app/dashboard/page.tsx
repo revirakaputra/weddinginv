@@ -4,6 +4,7 @@ import { getPackage, usedLinks } from "@/lib/services";
 import { formatTanggal, eventStatus, packageName } from "@/lib/format";
 import { dashT } from "@/lib/i18n/dash";
 import InvitationLanguage from "@/components/dashboard/InvitationLanguage";
+import ThemePicker from "@/components/dashboard/ThemePicker";
 import ExtrasForm from "@/components/dashboard/ExtrasForm";
 import MusicManager from "@/components/dashboard/MusicManager";
 import { parseExtras } from "@/lib/extras";
@@ -62,6 +63,7 @@ export default async function AcaraSaya() {
         <p className="text-sm text-stone-600">{t.event.subtitle}</p>
       </div>
 
+      <ThemePicker value={event.theme} />
       <InvitationLanguage value={event.invitation_locale} />
       <MusicManager mode={event.music_mode} hasCustom={!!event.music_path} previewUrl={musicUrl(event)} />
 

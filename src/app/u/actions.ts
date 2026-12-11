@@ -22,6 +22,21 @@ export async function openInvitationAction(formData: FormData) {
   redirect(`/u/${t}`);
 }
 
+/**
+ * Sama dengan openInvitationAction tetapi tanpa redirect, dipakai intro pintu (tema Burgundy)
+ * agar animasi tidak terputus. Tetap POST dari tombol "Buka Undangan"; GET tidak pernah mengaktifkan.
+ */
+export async function activateInvitationAction(token: string): Promise<{ ok: boolean }> {
+  if (!validToken(token)) return { ok: false };
+  const db = await getDb();
+  const r = await resolveLink(db, token);
+  if (!r) return { ok: false };
+  const existing = await guestSecret(r.inv.id);
+  const res = await activate(db, token, existing);
+  if (res.ok && res.secret) await setGuestSecret(res.invitationId, res.secret);
+  return { ok: res.ok };
+}
+
 export type RsvpResult = { ok: true; rsvp: "hadir" | "tidak"; already: boolean } | { ok: false; message: string; reason: string };
 
 export async function rsvpAction(token: string, choice: "hadir" | "tidak"): Promise<RsvpResult> {

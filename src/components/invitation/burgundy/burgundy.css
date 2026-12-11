@@ -1,0 +1,181 @@
+/* Tema Vintage Burgundy. Warna komponen undangan yang sudah ada dipetakan ulang lewat variabel Tailwind,
+   jadi RSVP, ucapan, amplop, dll. ikut berganti warna tanpa diduplikasi. */
+.theme-burgundy {
+  --bd-burgundy: #651e2c;
+  --bd-burgundy-dark: #38151d;
+  --bd-gold: #c49a58;
+  --bd-ivory: #f5e6d3;
+  --bd-walnut: #402419;
+  --bd-rose: #b98282;
+
+  --color-ink: #f5e6d3;
+  --color-olive-800: #f5e6d3;
+  --color-olive-700: #f0d9bd;
+  --color-olive-600: #651e2c;
+  --color-olive-500: #c49a58;
+  --color-olive-200: #7a3a45;
+  --color-olive-50: #3a1820;
+  --color-gold-300: #a67f48;
+  --color-gold-400: #c49a58;
+  --color-gold-500: #c49a58;
+  --color-gold-600: #d6b177;
+  --color-gold-700: #e4c690;
+  --color-ivory-50: #2e1117;
+  --color-ivory-100: #3a1820;
+  --color-stone-500: #c9ab9c;
+  --color-stone-600: #dcc3b3;
+  --color-stone-700: #ead6c4;
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--bd-burgundy-dark);
+  color: var(--bd-ivory);
+  font-family: "Montserrat", var(--font-sans);
+  overflow-x: clip;
+}
+.theme-burgundy .paper { background: transparent; }
+.theme-burgundy .fade-up { animation: none; opacity: 1; }
+.theme-burgundy h2 { font-family: "Cormorant Garamond", var(--font-serif); color: var(--bd-ivory); }
+.theme-burgundy .bg-olive-600 { box-shadow: inset 0 0 0 1px rgba(196, 154, 88, 0.7), 0 8px 24px rgba(0, 0, 0, 0.25); }
+.theme-burgundy .bg-olive-600:hover { background: #7a2636; }
+.theme-burgundy :where(a, button, input, textarea):focus-visible { outline-color: var(--bd-gold); }
+.theme-burgundy input, .theme-burgundy textarea { background: rgba(20, 6, 10, 0.55); color: var(--bd-ivory); border-color: rgba(196, 154, 88, 0.5); }
+.theme-burgundy input::placeholder, .theme-burgundy textarea::placeholder { color: #b89a8c; }
+
+.bd-script { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; }
+.bd-serif { font-family: "Cormorant Garamond", var(--font-serif); }
+.bd-kicker { font-family: "Montserrat", var(--font-sans); letter-spacing: 0.38em; text-transform: uppercase; font-size: 0.7rem; color: var(--bd-gold); }
+
+.bd-glass {
+  background: linear-gradient(180deg, rgba(56, 21, 29, 0.72), rgba(40, 12, 18, 0.78));
+  border: 1px solid rgba(196, 154, 88, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(245, 230, 211, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.bd-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--bd-gold), transparent); }
+
+/* ---------- Latar tetap ---------- */
+.bd-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.bd-bg img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; will-change: transform; }
+.bd-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(56, 21, 29, 0.15), rgba(30, 9, 14, 0.55) 70%, rgba(18, 5, 9, 0.85)),
+    linear-gradient(180deg, rgba(30, 9, 14, 0.25), rgba(30, 9, 14, 0.5));
+}
+.bd-light {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(255, 214, 150, 0.18), transparent 70%);
+  mix-blend-mode: screen;
+}
+.bd-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.bd-content { position: relative; z-index: 2; }
+
+/* ---------- Partikel & kelopak ---------- */
+.bd-particle {
+  position: absolute; border-radius: 9999px;
+  background: radial-gradient(circle, #fff3d6 0%, #e7c27e 45%, rgba(196, 154, 88, 0) 72%);
+  box-shadow: 0 0 6px 1px rgba(231, 194, 126, 0.55);
+  will-change: transform, opacity;
+}
+.bd-petal { position: absolute; top: -8vh; will-change: transform; }
+
+/* ---------- Bunga ---------- */
+.bd-flower { position: absolute; pointer-events: none; user-select: none; will-change: transform; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35)); }
+
+/* ---------- Intro pintu ---------- */
+.bd-entrance {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  height: 100vh; height: 100dvh;
+  padding: 1rem 0;
+  overflow: hidden;
+  background: var(--bd-burgundy-dark);
+  color: var(--bd-ivory);
+  font-family: "Montserrat", var(--font-sans);
+}
+.bd-entrance-bg { position: absolute; inset: 0; will-change: transform; }
+.bd-entrance-bg img { width: 100%; height: 100%; object-fit: cover; }
+.bd-entrance-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 75% 60% at 50% 50%, rgba(56, 21, 29, 0.05), rgba(24, 7, 11, 0.7) 75%, rgba(12, 3, 6, 0.92));
+}
+.bd-entrance-light {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 35% at 50% 45%, rgba(255, 205, 140, 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 15% 5%, rgba(255, 214, 150, 0.2), transparent 70%);
+  mix-blend-mode: screen;
+}
+.bd-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(0.5rem, 1.6dvh, 1.1rem); width: 100%; padding: 0 1rem; }
+
+/* Kotak pintu: semua lapisan memakai sistem koordinat kanvas yang sama (aspect-ratio bingkai). */
+.bd-scene {
+  position: relative;
+  height: min(50vh, 120vw);
+  height: min(50dvh, 120vw);
+  aspect-ratio: 1024 / 1535;
+  perspective: 1300px;
+  perspective-origin: 50% 55%;
+  will-change: transform;
+}
+@media (min-width: 768px) {
+  .bd-scene { height: min(52vh, 80vw); height: min(52dvh, 80vw); }
+}
+.bd-scene > * { position: absolute; inset: 0; }
+.bd-scene img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.bd-hole {
+  /* posisi diisi lewat style dari konfigurasi */
+  inset: auto;
+  border-radius: 50% 50% 0 0 / 18% 18% 0 0;
+  overflow: hidden;
+  background: #2a0d13;
+}
+.bd-hole img { object-fit: cover; transform: scale(1.4); }
+.bd-hole::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 55%, rgba(255, 216, 160, 0.55), rgba(255, 190, 120, 0.12) 55%, rgba(30, 8, 12, 0.6));
+}
+.bd-door { transform-style: preserve-3d; will-change: transform; backface-visibility: visible; }
+.bd-door-shade {
+  position: absolute; inset: 0; background: #12050a; opacity: 0;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+}
+.bd-door-edge { position: absolute; bottom: 0; width: 2.2%; background: linear-gradient(90deg, #2b160d, #5a3420 45%, #2b160d); }
+.bd-seam {
+  inset: auto; width: 2px; left: 50%; transform: translateX(-50%) scaleX(1);
+  background: linear-gradient(180deg, transparent, rgba(255, 226, 170, 0.95) 20%, rgba(255, 226, 170, 0.95) 85%, transparent);
+  box-shadow: 0 0 18px 6px rgba(255, 205, 130, 0.55);
+  opacity: 0; mix-blend-mode: screen;
+}
+
+.bd-open-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3rem; padding: 0.8rem 2rem; border-radius: 9999px;
+  font-family: "Montserrat", var(--font-sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+  color: #2a0d13;
+  background: linear-gradient(135deg, #f3dca8, #c49a58 45%, #e9cd93 70%, #b6874a);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.bd-open-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(231, 194, 126, 0.35); }
+.bd-open-btn:disabled { cursor: progress; }
+.bd-skip {
+  position: absolute; z-index: 5; right: 1rem; top: 1rem;
+  min-height: 2.5rem; padding: 0.4rem 1rem; border-radius: 9999px;
+  font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--bd-ivory); background: rgba(20, 6, 10, 0.45); border: 1px solid rgba(196, 154, 88, 0.5);
+}
+
+/* Hero */
+.bd-mask { display: block; overflow: hidden; padding-bottom: 0.12em; }
+.bd-mask > span { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-particle, .bd-petal { display: none; }
+}
+
+/* Teks yang memakai olive-600 sebagai warna huruf (bukan tombol) tetap terbaca di latar gelap. */
+.theme-burgundy .text-olive-600 { color: #d9a9a4; }

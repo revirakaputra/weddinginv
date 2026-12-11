@@ -9,9 +9,12 @@ import MusicPlayer from "./MusicPlayer";
 import Countdown from "./Countdown";
 import CopyButton from "./CopyButton";
 import Wishes from "./Wishes";
+import BurgundyInvitation from "./burgundy/BurgundyInvitation";
+import type { Theme } from "@/lib/services";
 
 export type InvitationData = {
   packageCode: "klasik" | "potret";
+  theme: Theme;
   brideName: string;
   groomName: string;
   coupleLabel: string;
@@ -38,7 +41,7 @@ export type InvitationData = {
   wishes: { id: string; name: string; message: string; created_at: string }[];
 };
 
-function names(d: InvitationData): [string, string] {
+export function names(d: InvitationData): [string, string] {
   if (d.brideName || d.groomName) return [d.brideName || "…", d.groomName || "…"];
   const [a, b] = d.coupleLabel.split(/\s*&\s*/);
   return [a ?? d.coupleLabel, b ?? ""];
@@ -59,7 +62,7 @@ function CoupleNames({ d, size = "lg" }: { d: InvitationData; size?: "lg" | "xl"
   );
 }
 
-function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mode: "live" | "preview"; token?: string; centered?: boolean }) {
+export function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mode: "live" | "preview"; token?: string; centered?: boolean }) {
   const t = guestT(d.locale);
   const align = centered ? "text-center items-center" : "text-center items-center lg:text-left lg:items-start";
   return (
@@ -248,6 +251,7 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 }
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
+  if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   const usePhoto = data.packageCode === "potret" && !!data.photoUrl;
   const x = GUEST_EXTRA[data.locale];
   return (
@@ -270,7 +274,7 @@ function Section({ title, children, label }: { title: string; children: React.Re
   );
 }
 
-function MoreSections({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
+export function MoreSections({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
   const x = GUEST_EXTRA[d.locale];
   const e = d.extras;
   const hasProfile = !!(e.brideFull || e.groomFull || e.brideParents || e.groomParents || e.opening);

@@ -7,6 +7,7 @@ import InvitationView from "@/components/invitation/InvitationView";
 import { CoverPage, ExpiredPage, InvalidPage, LockedPage } from "@/components/invitation/GuestStates";
 import { normalizeWhatsapp } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
+import { BurgundyCover } from "@/components/invitation/burgundy/BurgundyInvitation";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,10 @@ export default async function GuestPage({ params, searchParams }: Props) {
     case "expired":
       return <ExpiredPage couple={v.event.couple_label} locale={v.event.invitation_locale} />;
     case "cover":
+      if (v.event.theme === "burgundy") {
+        const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name, v.event.groom_name] : v.event.couple_label.split(/\s*&\s*/);
+        return <BurgundyCover token={token} names={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} note={guestT(v.event.invitation_locale).coverNote} />;
+      }
       return <CoverPage token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;
     case "locked":
       return <LockedPage token={token} hasHelp={!!normalizeWhatsapp(v.event.help_whatsapp)} requested={bantuan === "1" || !!v.inv.help_requested_at} locale={v.event.invitation_locale} />;
