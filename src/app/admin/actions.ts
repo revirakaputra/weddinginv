@@ -31,9 +31,9 @@ export async function createOrderAction(_: OrderState, fd: FormData): Promise<Or
     revalidatePath("/admin");
     return { ok: true, eventId: res.eventId, email: user.email, newUser: res.newUser, duplicate: res.duplicate, accessUrl };
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message, values };
+    if (e instanceof AppError) return { error: e.text("en"), values };
     console.error("createOrder gagal", e instanceof Error ? e.message : e);
-    return { error: "Pesanan gagal disimpan dan tidak ada data yang tercatat. Periksa isian lalu tekan Simpan lagi.", values };
+    return { error: "The order could not be saved and nothing was recorded. Check the fields and press Save again.", values };
   }
 }
 
@@ -51,19 +51,19 @@ export async function updateOrderAction(_: SimpleState, fd: FormData): Promise<S
     });
     revalidatePath(`/admin/pesanan/${id}`);
     revalidatePath("/admin");
-    return { ok: "Perubahan tersimpan dan langsung berlaku untuk client serta halaman tamu." };
+    return { ok: "Changes saved. They apply immediately for the client and the guest pages." };
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
-    return { error: "Perubahan gagal disimpan. Coba lagi." };
+    if (e instanceof AppError) return { error: e.text("en") };
+    return { error: "Changes could not be saved. Please try again." };
   }
 }
 
 export async function newAccessLinkAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
   await requireAdmin();
   const ev = await getEvent(await getDb(), String(fd.get("eventId")));
-  if (!ev) return { error: "Pesanan tidak ditemukan." };
+  if (!ev) return { error: "Order not found." };
   const token = await createAccessLink(await getDb(), ev.owner_user_id);
-  return { ok: "Link akses baru dibuat (berlaku 7 hari, sekali pakai).", url: `${appUrl()}/masuk/${token}` };
+  return { ok: "New access link created (valid for 7 days, single-use).", url: `${appUrl()}/masuk/${token}` };
 }
 
 export async function updatePackageAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
@@ -71,8 +71,8 @@ export async function updatePackageAction(_: SimpleState, fd: FormData): Promise
   try {
     await updatePackage(await getDb(), String(fd.get("code")), Number(fd.get("price")), Number(fd.get("quota")));
     revalidatePath("/admin/paket");
-    return { ok: "Konfigurasi paket tersimpan. Harga baru berlaku untuk pesanan berikutnya." };
+    return { ok: "Package settings saved. New prices apply to future orders." };
   } catch (e) {
-    return { error: e instanceof AppError ? e.message : "Gagal menyimpan." };
+    return { error: e instanceof AppError ? e.text("en") : "Could not save." };
   }
 }

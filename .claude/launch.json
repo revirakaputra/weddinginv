@@ -1,6 +1,8 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "undangan", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    { "name": "undangan", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "undangan-uji", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000,
+      "env": { "DATABASE_URL": "file:C:/Users/Revi Raka Putra/OneDrive - PT Metra TV/File Backup/Application/data/uji-bahasa.db", "DATABASE_AUTH_TOKEN": "", "R2_ACCOUNT_ID": "", "R2_ACCESS_KEY_ID": "", "R2_SECRET_ACCESS_KEY": "", "NEXT_DIST_DIR": ".next-uji" } }
   ]
 }

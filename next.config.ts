@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@libsql/client", "libsql", "sharp"],
+  // Folder build terpisah untuk server uji lokal (agar tidak bentrok dengan server dev lain).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
   async headers() {

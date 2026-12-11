@@ -1,8 +1,12 @@
-export default function Kosong() {
+import { currentLocale } from "@/lib/auth";
+import { dashT } from "@/lib/i18n/dash";
+
+export default async function Kosong() {
+  const t = dashT(await currentLocale());
   return (
     <div className="card p-8 text-center">
-      <h1 className="text-xl font-bold">Belum ada acara</h1>
-      <p className="mt-2 text-sm text-stone-600">Akun Anda belum terhubung dengan pesanan undangan. Hubungi penjual untuk mengaktifkan paket.</p>
+      <h1 className="text-xl font-bold">{t.empty.title}</h1>
+      <p className="mt-2 text-sm text-stone-600">{t.empty.body}</p>
     </div>
   );
 }

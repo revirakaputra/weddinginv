@@ -89,3 +89,8 @@ export async function allGuestSecrets() {
     .filter((c) => c.name.startsWith("inv_"))
     .map((c) => c.value);
 }
+
+/** Bahasa dashboard user yang sedang login (default Indonesia). */
+export async function currentLocale(): Promise<"id" | "en"> {
+  return (await currentUser())?.locale ?? "id";
+}

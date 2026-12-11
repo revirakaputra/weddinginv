@@ -6,6 +6,7 @@ import { toInvitationData } from "@/lib/view";
 import InvitationView from "@/components/invitation/InvitationView";
 import { CoverPage, ExpiredPage, InvalidPage, LockedPage } from "@/components/invitation/GuestStates";
 import { normalizeWhatsapp } from "@/lib/format";
+import { guestT } from "@/lib/i18n/guest";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +15,10 @@ type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ bantu
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const r = await resolveLink(await getDb(), token);
+  const t = guestT(r?.event.invitation_locale ?? "id");
   return {
-    title: r ? `Undangan Pernikahan ${r.event.couple_label}` : "Undangan Pernikahan",
-    description: "Undangan pribadi. Buka untuk melihat detail acara.",
+    title: r ? t.title(r.event.couple_label) : t.titlePlain,
+    description: t.description,
     robots: { index: false, follow: false },
   };
 }
@@ -34,11 +36,11 @@ export default async function GuestPage({ params, searchParams }: Props) {
     case "invalid":
       return <InvalidPage />;
     case "expired":
-      return <ExpiredPage couple={v.event.couple_label} />;
+      return <ExpiredPage couple={v.event.couple_label} locale={v.event.invitation_locale} />;
     case "cover":
-      return <CoverPage token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv)} pax={v.inv.pax} />;
+      return <CoverPage token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;
     case "locked":
-      return <LockedPage token={token} hasHelp={!!normalizeWhatsapp(v.event.help_whatsapp)} requested={bantuan === "1" || !!v.inv.help_requested_at} />;
+      return <LockedPage token={token} hasHelp={!!normalizeWhatsapp(v.event.help_whatsapp)} requested={bantuan === "1" || !!v.inv.help_requested_at} locale={v.event.invitation_locale} />;
     case "open":
       return <InvitationView mode="live" token={token} data={await toInvitationData(db, v.event, v.inv)} />;
   }

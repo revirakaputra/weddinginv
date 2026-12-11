@@ -4,6 +4,7 @@ import { authorizeEvent } from "@/lib/auth";
 import { SAMPLE_RECIPIENT, toInvitationData } from "@/lib/view";
 import InvitationView from "@/components/invitation/InvitationView";
 import PreviewBanner from "@/components/invitation/PreviewBanner";
+import { guestT } from "@/lib/i18n/guest";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pratinjau undangan", robots: { index: false } };
@@ -16,7 +17,7 @@ export default async function PreviewEvent({ params, searchParams }: { params: P
   if (!auth) notFound();
   return (
     <>
-      {!bingkai && <PreviewBanner text="Pratinjau dengan tamu contoh “Amar Maulana”, 2 orang." />}
+      {!bingkai && <PreviewBanner mode={guestT(auth.event.invitation_locale).previewMode} text={guestT(auth.event.invitation_locale).previewSample} />}
       <InvitationView mode="preview" data={await toInvitationData(await getDb(), auth.event, SAMPLE_RECIPIENT)} />
     </>
   );

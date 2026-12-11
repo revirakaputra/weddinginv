@@ -15,6 +15,11 @@ import {
   submitRsvp,
   updateOrderConfig,
   usedLinks,
+  AppError,
+  getEvent,
+  setInvitationLocale,
+  setUserLocale,
+  getUserByEmail,
 } from "@/lib/services";
 import { salutation, normalizeWhatsapp, formatRupiah, formatTanggal } from "@/lib/format";
 import { routeUrl, validateMapsUrl } from "@/lib/maps";
@@ -216,5 +221,31 @@ describe("tempel dari Excel", () => {
       { name: "Sinta", pax: "1" },
     ]);
     expect(salutation("Keluarga Ibu Wulan", 4)).toBe("Keluarga Ibu Wulan");
+  });
+});
+
+describe("dua bahasa", () => {
+  it("sapaan, tanggal, dan jam mengikuti bahasa undangan", () => {
+    expect(salutation("Amar", 2, null, "en")).toBe("Amar & Partner");
+    expect(salutation("Budi", 4, null, "en")).toBe("Budi & Family");
+    expect(salutation("Budi", 4, null, "id")).toBe("Budi & Keluarga");
+    expect(formatTanggal("2027-02-14", true, "en")).toBe("Sunday, 14 February 2027");
+    expect(formatTanggal("2027-02-14")).toBe("Minggu, 14 Februari 2027");
+  });
+  it("pesan error tersedia dalam dua bahasa", async () => {
+    const e = await addGuests(db, eventId, []).catch((x) => x);
+    expect(e).toBeInstanceOf(AppError);
+    expect(e.text("id")).toBe("Tidak ada baris tamu untuk disimpan.");
+    expect(e.text("en")).toBe("There are no guest rows to save.");
+  });
+  it("bahasa undangan default Indonesia, bisa diganti; bahasa dashboard awalnya kosong", async () => {
+    expect((await getEvent(db, eventId))!.invitation_locale).toBe("id");
+    await setInvitationLocale(db, eventId, "en");
+    expect((await getEvent(db, eventId))!.invitation_locale).toBe("en");
+    await expect(setInvitationLocale(db, eventId, "fr")).rejects.toThrow();
+    const u = (await getUserByEmail(db, "rani@contoh.test"))!;
+    expect(u.locale).toBeNull();
+    await setUserLocale(db, u.id, "en");
+    expect((await getUserByEmail(db, "rani@contoh.test"))!.locale).toBe("en");
   });
 });

@@ -5,7 +5,7 @@ import UsageCard from "@/components/admin/UsageCard";
 import { eventStatus, formatTanggal } from "@/lib/format";
 import { PackageBadge, PaymentBadge, StatusBadge } from "@/components/admin/Badges";
 
-export const metadata = { title: "Pesanan — Area Penjual" };
+export const metadata = { title: "Orders — Seller Area" };
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ q?: string; paket?: string; status?: string }> }) {
   const sp = await searchParams;
@@ -19,18 +19,18 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Area Penjual</p>
-          <h1 className="text-2xl font-bold text-ink">Pesanan &amp; client</h1>
+          <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Seller Area</p>
+          <h1 className="text-2xl font-bold text-ink">Orders &amp; clients</h1>
         </div>
-        <Link href="/admin/pesanan/baru" className="btn-primary">+ Buat pesanan</Link>
+        <Link href="/admin/pesanan/baru" className="btn-primary">+ New order</Link>
       </div>
 
-      <section aria-label="Ringkasan" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          ["Client", stats.clients, "akun pasangan"],
-          ["Acara aktif", stats.active, "masih bisa dibuka tamu"],
-          ["Segera berakhir", stats.soon, "≤ 7 hari lagi"],
-          ["Kedaluwarsa", stats.expired, "masa aktif habis"],
+          ["Clients", stats.clients, "couple accounts"],
+          ["Active events", stats.active, "guests can still open"],
+          ["Ending soon", stats.soon, "≤ 7 days left"],
+          ["Expired", stats.expired, "active period ended"],
         ].map(([label, n, hint]) => (
           <div key={label as string} className="card p-4">
             <p className="text-xs font-medium text-stone-500">{label}</p>
@@ -44,36 +44,36 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <form className="card flex flex-wrap items-end gap-3 p-3" role="search">
         <div className="min-w-48 flex-1">
-          <label htmlFor="q" className="label">Cari</label>
-          <input id="q" name="q" defaultValue={sp.q} placeholder="Nama pasangan atau email client" className="input" />
+          <label htmlFor="q" className="label">Search</label>
+          <input id="q" name="q" defaultValue={sp.q} placeholder="Couple name or client email" className="input" />
         </div>
         <div>
-          <label htmlFor="paket" className="label">Paket</label>
+          <label htmlFor="paket" className="label">Package</label>
           <select id="paket" name="paket" defaultValue={sp.paket ?? ""} className="input">
-            <option value="">Semua</option>
-            <option value="klasik">Klasik</option>
-            <option value="potret">Potret</option>
+            <option value="">All</option>
+            <option value="klasik">Classic</option>
+            <option value="potret">Portrait</option>
           </select>
         </div>
         <div>
           <label htmlFor="status" className="label">Status</label>
           <select id="status" name="status" defaultValue={sp.status ?? ""} className="input">
-            <option value="">Semua</option>
-            <option value="aktif">Aktif</option>
-            <option value="segera">Segera berakhir</option>
-            <option value="kedaluwarsa">Kedaluwarsa</option>
-            <option value="belum-bayar">Belum bayar</option>
+            <option value="">All</option>
+            <option value="aktif">Active</option>
+            <option value="segera">Ending soon</option>
+            <option value="kedaluwarsa">Expired</option>
+            <option value="belum-bayar">Unpaid</option>
           </select>
         </div>
-        <button className="btn-secondary">Terapkan</button>
+        <button className="btn-secondary">Apply</button>
         {filtered && <Link href="/admin" className="btn text-stone-600">Reset</Link>}
       </form>
 
       {rows.length === 0 ? (
         <div className="card p-10 text-center">
-          <p className="font-semibold text-ink">{filtered ? "Tidak ada pesanan yang cocok." : "Belum ada pesanan."}</p>
-          <p className="mt-1 text-sm text-stone-600">{filtered ? "Ubah kata kunci atau filter." : "Mulai dengan membuat pesanan pertama untuk client Anda."}</p>
-          {!filtered && <Link href="/admin/pesanan/baru" className="btn-primary mt-4">Buat pesanan pertama</Link>}
+          <p className="font-semibold text-ink">{filtered ? "No matching orders." : "No orders yet."}</p>
+          <p className="mt-1 text-sm text-stone-600">{filtered ? "Try a different keyword or filter." : "Start by creating the first order for your client."}</p>
+          {!filtered && <Link href="/admin/pesanan/baru" className="btn-primary mt-4">Create first order</Link>}
         </div>
       ) : (
         <>
@@ -82,14 +82,14 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <table className="w-full text-left text-sm">
               <thead className="bg-stone-100 text-xs uppercase tracking-wide text-stone-500">
                 <tr>
-                  <th className="px-4 py-3">Pasangan</th>
-                  <th className="px-4 py-3">Akun client</th>
-                  <th className="px-4 py-3">Paket</th>
-                  <th className="px-4 py-3">Link</th>
-                  <th className="px-4 py-3">Tanggal acara</th>
-                  <th className="px-4 py-3">Berakhir</th>
+                  <th className="px-4 py-3">Couple</th>
+                  <th className="px-4 py-3">Client account</th>
+                  <th className="px-4 py-3">Package</th>
+                  <th className="px-4 py-3">Links</th>
+                  <th className="px-4 py-3">Event date</th>
+                  <th className="px-4 py-3">Ends</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3"><span className="sr-only">Tindakan</span></th>
+                  <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -99,10 +99,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                     <td className="px-4 py-3 text-stone-600">{r.client_email}</td>
                     <td className="px-4 py-3"><PackageBadge code={r.package_code} /></td>
                     <td className="px-4 py-3 tabular-nums">{r.used}/{r.link_quota}</td>
-                    <td className="px-4 py-3">{formatTanggal(r.event_date, false)}</td>
-                    <td className="px-4 py-3">{formatTanggal(r.active_until, false)}</td>
+                    <td className="px-4 py-3">{formatTanggal(r.event_date, false, "en")}</td>
+                    <td className="px-4 py-3">{formatTanggal(r.active_until, false, "en")}</td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} /><PaymentBadge status={r.payment_status} /></div></td>
-                    <td className="px-4 py-3 text-right"><Link href={`/admin/pesanan/${r.id}`} className="btn-secondary btn-sm">Kelola</Link></td>
+                    <td className="px-4 py-3 text-right"><Link href={`/admin/pesanan/${r.id}`} className="btn-secondary btn-sm">Manage</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -120,13 +120,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <PackageBadge code={r.package_code} />
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                  <div><dt className="text-stone-500">Link</dt><dd className="font-semibold tabular-nums">{r.used}/{r.link_quota}</dd></div>
-                  <div><dt className="text-stone-500">Acara</dt><dd className="font-semibold">{formatTanggal(r.event_date, false)}</dd></div>
-                  <div><dt className="text-stone-500">Berakhir</dt><dd className="font-semibold">{formatTanggal(r.active_until, false)}</dd></div>
+                  <div><dt className="text-stone-500">Links</dt><dd className="font-semibold tabular-nums">{r.used}/{r.link_quota}</dd></div>
+                  <div><dt className="text-stone-500">Event</dt><dd className="font-semibold">{formatTanggal(r.event_date, false, "en")}</dd></div>
+                  <div><dt className="text-stone-500">Ends</dt><dd className="font-semibold">{formatTanggal(r.active_until, false, "en")}</dd></div>
                 </dl>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} /><PaymentBadge status={r.payment_status} /></div>
-                  <Link href={`/admin/pesanan/${r.id}`} className="btn-primary btn-sm">Kelola</Link>
+                  <Link href={`/admin/pesanan/${r.id}`} className="btn-primary btn-sm">Manage</Link>
                 </div>
               </li>
             ))}

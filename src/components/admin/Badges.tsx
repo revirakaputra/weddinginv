@@ -1,12 +1,17 @@
-import { STATUS_LABEL, type EventStatus } from "@/lib/format";
+import { statusLabel, type EventStatus } from "@/lib/format";
+
+/** Deskripsi paket dalam bahasa Inggris untuk area penjual (deskripsi di database berbahasa Indonesia). */
+export function packageDescriptionEn(code: string) {
+  return code === "potret" ? "Everything in Classic plus one couple cover photo." : "Text-only invitation with frame and floral ornaments.";
+}
 
 export function StatusBadge({ status }: { status: EventStatus }) {
   const cls = { aktif: "bg-olive-100 text-olive-700", segera: "bg-amber-100 text-amber-800", kedaluwarsa: "bg-stone-200 text-stone-600" }[status];
-  return <span className={`badge ${cls}`}>{STATUS_LABEL[status]}</span>;
+  return <span className={`badge ${cls}`}>{statusLabel(status, "en")}</span>;
 }
 export function PackageBadge({ code }: { code: string }) {
-  return <span className={`badge ${code === "potret" ? "bg-gold-300/40 text-gold-700" : "bg-ivory-200 text-stone-700"}`}>{code === "potret" ? "Potret" : "Klasik"}</span>;
+  return <span className={`badge ${code === "potret" ? "bg-gold-300/40 text-gold-700" : "bg-ivory-200 text-stone-700"}`}>{code === "potret" ? "Portrait" : "Classic"}</span>;
 }
 export function PaymentBadge({ status }: { status: string }) {
-  return status === "lunas" ? <span className="badge bg-emerald-50 text-emerald-700">Lunas</span> : <span className="badge bg-red-50 text-red-700">Belum bayar</span>;
+  return status === "lunas" ? <span className="badge bg-emerald-50 text-emerald-700">Paid</span> : <span className="badge bg-red-50 text-red-700">Unpaid</span>;
 }

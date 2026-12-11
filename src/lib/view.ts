@@ -28,9 +28,10 @@ export async function toInvitationData(
     photoUrl: pkg?.allows_photo ? photoUrl(event) : null,
     focusX: event.photo_focus_x,
     focusY: event.photo_focus_y,
-    salutation: guestSalutation(recipient),
+    salutation: guestSalutation(recipient, event.invitation_locale),
     pax: recipient.pax,
     rsvp: recipient.rsvp,
+    locale: event.invitation_locale,
   };
 }
 

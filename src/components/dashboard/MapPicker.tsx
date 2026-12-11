@@ -1,4 +1,6 @@
 "use client";
+
+import { useDash } from "./Locale";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Mode peta interaktif opsional. Hanya dimuat di dashboard dan hanya bila kunci API tersedia.
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +28,7 @@ export default function MapPicker({ apiKey, value, onChange, onPlace }: {
   onChange: (c: { lat: number; lng: number }) => void;
   onPlace: (p: { name?: string; address?: string }) => void;
 }) {
+  const t = useDash();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mapEl = useRef<HTMLDivElement>(null);
@@ -64,23 +67,23 @@ export default function MapPicker({ apiKey, value, onChange, onPlace }: {
           cb.current.onPlace({ name: place.name, address: place.formatted_address });
         });
       })
-      .catch(() => setError("Peta interaktif gagal dimuat. Periksa kunci API, atau gunakan mode tempel link di bawah."));
+      .catch(() => setError(t.map.failed));
     return () => { cancelled = true; };
-  }, [open, apiKey]);
+  }, [open, apiKey, t.map.failed]);
 
   if (!open) {
     return (
       <button type="button" className="btn-secondary btn-sm" onClick={() => setOpen(true)}>
-        Pilih titik di peta interaktif
+        {t.map.open}
       </button>
     );
   }
   return (
     <div className="space-y-2 rounded-xl border border-olive-200 p-3">
-      <label htmlFor="map-search" className="label">Cari tempat atau alamat</label>
+      <label htmlFor="map-search" className="label">{t.map.search}</label>
       <input id="map-search" ref={searchEl} className="input" placeholder="Contoh: Gedung Serbaguna Melati" onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
-      <div ref={mapEl} className="h-72 w-full rounded-lg bg-stone-100" role="application" aria-label="Peta lokasi acara" />
-      <p className="hint">Geser pin sampai tepat di pintu masuk. Koordinat tersimpan saat Anda menekan “Simpan acara”.</p>
+      <div ref={mapEl} className="h-72 w-full rounded-lg bg-stone-100" role="application" aria-label={t.map.aria} />
+      <p className="hint">{t.map.hint}</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </div>
   );

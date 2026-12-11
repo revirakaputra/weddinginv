@@ -12,7 +12,9 @@ import {
   replaceLink,
   resetAccess,
   saveFocus,
+  setInvitationLocale,
   setRsvpManual,
+  setUserLocale,
   setSent,
   updateEventDetails,
   updateGuest,
@@ -21,11 +23,32 @@ import {
 } from "@/lib/services";
 import { saveCoverPhoto } from "@/lib/photos";
 import { validateMapsUrl } from "@/lib/maps";
-import { normalizeWhatsapp, TIMEZONES } from "@/lib/format";
+import { isLocale, normalizeWhatsapp, TIMEZONES, type Locale } from "@/lib/format";
+import { dashT } from "@/lib/i18n/dash";
 
 export type ActionState = null | { ok?: string; error?: string; fieldErrors?: Record<string, string> };
 
-const msg = (e: unknown, fallback: string) => (e instanceof AppError ? e.message : fallback);
+const msg = (e: unknown, fallback: string, l: Locale) => (e instanceof AppError ? e.text(l) : fallback);
+const loc = (u: { locale: Locale | null }): Locale => u.locale ?? "id";
+
+export async function setDashLocaleAction(locale: Locale) {
+  const user = await requireClient();
+  if (!isLocale(locale)) return;
+  await setUserLocale(await getDb(), user.id, locale);
+  revalidatePath("/dashboard", "layout");
+}
+
+export async function setInvitationLocaleAction(locale: Locale): Promise<{ ok?: string; error?: string }> {
+  const { user, event } = await requireClientEvent();
+  const t = dashT(loc(user));
+  try {
+    await setInvitationLocale(await getDb(), event.id, locale);
+  } catch (e) {
+    return { error: msg(e, t.msg.saveFailed, loc(user)) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { ok: t.invLang.saved };
+}
 
 export async function selectEventAction(fd: FormData) {
   const user = await requireClient();
@@ -38,30 +61,31 @@ export async function selectEventAction(fd: FormData) {
 
 // Event ID tidak pernah diambil dari formulir: selalu acara milik client yang sedang login.
 export async function saveEventAction(_: ActionState, fd: FormData): Promise<ActionState> {
-  const { event } = await requireClientEvent();
+  const { user, event } = await requireClientEvent();
+  const t = dashT(loc(user));
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const fieldErrors: Record<string, string> = {};
-  if (!s("brideName")) fieldErrors.brideName = "Nama mempelai wajib diisi.";
-  if (!s("groomName")) fieldErrors.groomName = "Nama mempelai wajib diisi.";
-  if (s("brideName").length > 80 || s("groomName").length > 80) fieldErrors.brideName = "Nama maksimal 80 karakter.";
-  if (s("greeting").length > 400) fieldErrors.greeting = "Kalimat undangan maksimal 400 karakter.";
+  if (!s("brideName")) fieldErrors.brideName = t.msg.nameRequired;
+  if (!s("groomName")) fieldErrors.groomName = t.msg.nameRequired;
+  if (s("brideName").length > 80 || s("groomName").length > 80) fieldErrors.brideName = t.msg.nameMax;
+  if (s("greeting").length > 400) fieldErrors.greeting = t.msg.greetingMax;
   const date = s("eventDate");
   const time = s("eventTime");
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) fieldErrors.eventDate = "Tanggal tidak valid.";
-  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fieldErrors.eventTime = "Jam tidak valid.";
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) fieldErrors.eventDate = t.msg.dateInvalid;
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fieldErrors.eventTime = t.msg.timeInvalid;
   const tz = s("timezone") || "Asia/Jakarta";
-  if (!TIMEZONES.some((t) => t.value === tz)) fieldErrors.timezone = "Zona waktu tidak dikenal.";
-  if (s("address").length > 500) fieldErrors.address = "Alamat maksimal 500 karakter.";
+  if (!TIMEZONES.some((t) => t.value === tz)) fieldErrors.timezone = t.msg.tzUnknown;
+  if (s("address").length > 500) fieldErrors.address = t.msg.addressMax;
   const maps = validateMapsUrl(s("mapsUrl"));
-  if (!maps.ok) fieldErrors.mapsUrl = maps.error;
+  if (!maps.ok) fieldErrors.mapsUrl = t.maps[maps.code];
   const waRaw = s("helpWhatsapp");
   const wa = waRaw ? normalizeWhatsapp(waRaw) : "";
-  if (waRaw && !wa) fieldErrors.helpWhatsapp = "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.";
+  if (waRaw && !wa) fieldErrors.helpWhatsapp = t.msg.waInvalid;
   const lat = s("lat") ? Number(s("lat")) : null;
   const lng = s("lng") ? Number(s("lng")) : null;
   const coordsOk = lat === null || lng === null ? lat === lng : Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  if (!coordsOk) fieldErrors.mapsUrl = "Titik peta tidak valid.";
-  if (Object.keys(fieldErrors).length) return { error: "Periksa kembali isian yang ditandai.", fieldErrors };
+  if (!coordsOk) fieldErrors.mapsUrl = t.msg.pinInvalid;
+  if (Object.keys(fieldErrors).length) return { error: t.msg.fieldsInvalid, fieldErrors };
 
   try {
     await updateEventDetails(await getDb(), event.id, {
@@ -79,48 +103,51 @@ export async function saveEventAction(_: ActionState, fd: FormData): Promise<Act
       helpWhatsapp: wa || "",
     });
   } catch (e) {
-    return { error: msg(e, "Gagal menyimpan. Coba lagi.") };
+    return { error: msg(e, t.msg.saveFailed, loc(user)) };
   }
   revalidatePath("/dashboard", "layout");
-  return { ok: "Perubahan tersimpan. Semua undangan tamu langsung memakai data terbaru." };
+  return { ok: t.msg.saved };
 }
 
 export async function uploadPhotoAction(_: ActionState, fd: FormData): Promise<ActionState> {
-  const { event } = await requireClientEvent();
+  const { user, event } = await requireClientEvent();
+  const t = dashT(loc(user));
   const file = fd.get("photo");
-  if (!(file instanceof File) || file.size === 0) return { error: "Pilih file foto terlebih dahulu." };
+  if (!(file instanceof File) || file.size === 0) return { error: t.msg.choosePhoto };
   try {
     await saveCoverPhoto(await getDb(), event.id, Buffer.from(await file.arrayBuffer()), file.type);
   } catch (e) {
-    return { error: msg(e, "Foto gagal diproses. Foto sebelumnya tetap dipakai.") };
+    return { error: msg(e, t.msg.photoFailed, loc(user)) };
   }
   revalidatePath("/dashboard", "layout");
-  return { ok: "Foto tersimpan. Atur titik fokus agar wajah tetap terlihat di semua ukuran layar." };
+  return { ok: t.msg.photoSaved };
 }
 
 export async function saveFocusAction(_: ActionState, fd: FormData): Promise<ActionState> {
-  const { event } = await requireClientEvent();
+  const { user, event } = await requireClientEvent();
+  const t = dashT(loc(user));
   const x = Number(fd.get("x"));
   const y = Number(fd.get("y"));
-  if (![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) return { error: "Titik fokus tidak valid." };
+  if (![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) return { error: t.msg.focusInvalid };
   await saveFocus(await getDb(), event.id, x, y);
   revalidatePath("/dashboard", "layout");
-  return { ok: "Titik fokus tersimpan." };
+  return { ok: t.msg.focusSaved };
 }
 
 export type AddGuestsState = null | { ok?: string; error?: string; rowErrors?: RowError[] };
 
 export async function addGuestsAction(rows: GuestInput[]): Promise<AddGuestsState> {
-  const { event } = await requireClientEvent();
-  if (!Array.isArray(rows)) return { error: "Data tidak valid." };
+  const { user, event } = await requireClientEvent();
+  const t = dashT(loc(user));
+  if (!Array.isArray(rows)) return { error: t.msg.badData };
   const clean = rows.map((r) => ({ name: String(r?.name ?? ""), pax: Number(r?.pax) }));
   try {
     const res = await addGuests(await getDb(), event.id, clean);
-    if (!res.ok) return { error: "Ada baris yang perlu diperbaiki. Belum ada tamu yang disimpan.", rowErrors: res.rowErrors };
+    if (!res.ok) return { error: t.msg.rowsInvalid, rowErrors: res.rowErrors };
     revalidatePath("/dashboard/tamu");
-    return { ok: `${res.ids.length} tamu berhasil ditambahkan.` };
+    return { ok: t.msg.guestsAdded(res.ids.length) };
   } catch (e) {
-    return { error: msg(e, "Gagal menyimpan. Tidak ada tamu yang ditambahkan, silakan coba lagi.") };
+    return { error: msg(e, t.msg.guestsFailed, loc(user)) };
   }
 }
 
@@ -130,47 +157,51 @@ export async function guestAction(
   op: "sent" | "unsent" | "rsvp" | "reset" | "replace" | "edit" | "delete",
   payload?: { rsvp?: string; name?: string; pax?: number; salutation?: string },
 ): Promise<{ ok?: string; error?: string }> {
+  let l: Locale = "id";
   try {
     const { user } = await authorizeInvitation(invId);
-    if (user.role !== "client") return { error: "Tindakan ini khusus client." };
+    l = loc(user);
+    const t = dashT(l);
+    if (user.role !== "client") return { error: t.msg.clientOnly };
     const db = await getDb();
-    let ok = "Tersimpan.";
+    let ok = t.msg.savedShort;
     switch (op) {
       case "sent":
         await setSent(db, invId, true);
-        ok = "Ditandai sudah dikirim.";
+        ok = t.msg.markedSent;
         break;
       case "unsent":
         await setSent(db, invId, false);
-        ok = "Ditandai belum dikirim.";
+        ok = t.msg.markedUnsent;
         break;
       case "rsvp": {
         const v = payload?.rsvp;
-        if (v !== "belum" && v !== "hadir" && v !== "tidak") return { error: "Pilihan RSVP tidak valid." };
+        if (v !== "belum" && v !== "hadir" && v !== "tidak") return { error: t.msg.rsvpInvalid };
         await setRsvpManual(db, invId, v);
-        ok = "RSVP diperbarui.";
+        ok = t.msg.rsvpUpdated;
         break;
       }
       case "reset":
         await resetAccess(db, invId);
-        ok = "Akses direset. Link tetap sama; browser berikutnya yang menekan “Buka Undangan” akan mendapat akses.";
+        ok = t.msg.resetDone;
         break;
       case "replace":
         await replaceLink(db, invId);
-        ok = "Link baru dibuat. Link lama tidak berlaku lagi. Kirim ulang link baru ke tamu.";
+        ok = t.msg.replaceDone;
         break;
       case "edit":
         await updateGuest(db, invId, { name: payload?.name ?? "", pax: Number(payload?.pax), customSalutation: payload?.salutation ?? "" });
-        ok = "Data tamu diperbarui.";
+        ok = t.msg.guestUpdated;
         break;
       case "delete":
         await deleteGuest(db, invId);
-        ok = "Tamu dihapus dan kuota dikembalikan.";
+        ok = t.msg.guestDeleted;
         break;
     }
     revalidatePath("/dashboard/tamu");
     return { ok };
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Tindakan gagal. Coba lagi." };
+    if (e instanceof AppError) return { error: e.text(l) };
+    return { error: e instanceof Error ? e.message : dashT(l).msg.actionFailed };
   }
 }

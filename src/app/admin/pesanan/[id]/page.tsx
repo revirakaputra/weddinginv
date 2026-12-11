@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getEvent, listGuests, listPackages } from "@/lib/services";
-import { eventStatus, formatJam, formatRupiah, formatTanggal, tzAbbr } from "@/lib/format";
+import { eventStatus, formatJam, formatRupiah, formatTanggal, packageName, tzAbbr } from "@/lib/format";
 import { PackageBadge, PaymentBadge, StatusBadge } from "@/components/admin/Badges";
 import { OrderConfigForm, AccessLinkForm } from "./Forms";
 
-export const metadata = { title: "Detail pesanan — Area Penjual" };
+export const metadata = { title: "Order details — Seller Area" };
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,15 +15,15 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
   if (!ev) notFound();
   const owner = (await db.get<{ email: string; name: string; has_pw: number }>("SELECT email, name, password_hash IS NOT NULL AS has_pw FROM users WHERE id = ?", ev.owner_user_id))!;
   const guests = await listGuests(db, id);
-  const packages = (await listPackages(db)).map((p) => ({ code: p.code, name: p.name }));
+  const packages = (await listPackages(db)).map((p) => ({ code: p.code, name: packageName(p.code, "en") }));
   const count = (f: (g: (typeof guests)[number]) => boolean) => guests.filter(f).length;
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-olive-700 hover:underline">← Kembali ke pesanan</Link>
+      <Link href="/admin" className="text-sm text-olive-700 hover:underline">← Back to orders</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Detail pesanan</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Order details</p>
           <h1 className="text-2xl font-bold text-ink">{ev.couple_label}</h1>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <PackageBadge code={ev.package_code} />
@@ -31,37 +31,37 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <PaymentBadge status={ev.payment_status} />
           </div>
         </div>
-        <a href={`/pratinjau/acara/${ev.id}`} target="_blank" className="btn-secondary">Pratinjau undangan ↗</a>
+        <a href={`/pratinjau/acara/${ev.id}`} target="_blank" className="btn-secondary">Preview invitation ↗</a>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <section className="card p-5">
-          <h2 className="font-bold text-ink">Paket, kuota &amp; masa aktif</h2>
+          <h2 className="font-bold text-ink">Package, quota &amp; active period</h2>
           <p className="mb-4 text-sm text-stone-600">
-            Harga saat dipesan: {formatRupiah(ev.price_idr)} · Berakhir: <strong>{formatTanggal(ev.active_until)}</strong>
+            Price at order: {formatRupiah(ev.price_idr)} · Ends: <strong>{formatTanggal(ev.active_until, true, "en")}</strong>
           </p>
           <OrderConfigForm eventId={ev.id} packages={packages} pkg={ev.package_code} quota={ev.link_quota} used={guests.length} activeUntil={ev.active_until} payment={ev.payment_status} />
         </section>
 
         <div className="space-y-6">
           <section className="card p-5">
-            <h2 className="font-bold text-ink">Akun client</h2>
+            <h2 className="font-bold text-ink">Client account</h2>
             <p className="mt-1 text-sm">{owner.email}</p>
-            <p className="text-xs text-stone-500">{owner.has_pw ? "Sudah membuat kata sandi." : "Belum pernah masuk / belum membuat kata sandi."}</p>
+            <p className="text-xs text-stone-500">{owner.has_pw ? "Password set." : "Has not signed in / no password yet."}</p>
             <AccessLinkForm eventId={ev.id} />
           </section>
 
           <section className="card p-5">
-            <h2 className="font-bold text-ink">Ringkasan acara</h2>
+            <h2 className="font-bold text-ink">Event summary</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <div><dt className="text-xs text-stone-500">Jadwal</dt><dd>{ev.event_date ? `${formatTanggal(ev.event_date)}, ${formatJam(ev.event_time)} ${tzAbbr(ev.timezone)}` : "Belum diisi"}</dd></div>
-              <div><dt className="text-xs text-stone-500">Tempat</dt><dd>{ev.venue_name || "Belum diisi"}</dd></div>
-              <div><dt className="text-xs text-stone-500">Link terpakai</dt><dd className="font-semibold">{guests.length} dari {ev.link_quota}</dd></div>
-              <div><dt className="text-xs text-stone-500">Sudah dikirim</dt><dd>{count((g) => !!g.sent_at)}</dd></div>
-              <div><dt className="text-xs text-stone-500">Hadir / Tidak</dt><dd>{count((g) => g.rsvp === "hadir")} / {count((g) => g.rsvp === "tidak")} undangan</dd></div>
-              <div><dt className="text-xs text-stone-500">Foto sampul</dt><dd>{ev.photo_path ? "Sudah diunggah" : "Belum ada"}</dd></div>
+              <div><dt className="text-xs text-stone-500">Schedule</dt><dd>{ev.event_date ? `${formatTanggal(ev.event_date, true, "en")}, ${formatJam(ev.event_time, "en")} ${tzAbbr(ev.timezone)}` : "Not set"}</dd></div>
+              <div><dt className="text-xs text-stone-500">Venue</dt><dd>{ev.venue_name || "Not set"}</dd></div>
+              <div><dt className="text-xs text-stone-500">Links used</dt><dd className="font-semibold">{guests.length} of {ev.link_quota}</dd></div>
+              <div><dt className="text-xs text-stone-500">Sent</dt><dd>{count((g) => !!g.sent_at)}</dd></div>
+              <div><dt className="text-xs text-stone-500">Attending / Not</dt><dd>{count((g) => g.rsvp === "hadir")} / {count((g) => g.rsvp === "tidak")} invitations</dd></div>
+              <div><dt className="text-xs text-stone-500">Cover photo</dt><dd>{ev.photo_path ? "Uploaded" : "None yet"}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-stone-500">Data tamu dikelola oleh client. Pratinjau tidak mengaktifkan atau mengunci link tamu.</p>
+            <p className="mt-3 text-xs text-stone-500">Guest data is managed by the client. Previewing does not activate or lock guest links.</p>
           </section>
         </div>
       </div>

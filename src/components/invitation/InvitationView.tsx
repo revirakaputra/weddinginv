@@ -1,5 +1,6 @@
 // Komponen undangan yang SAMA dipakai halaman tamu dan pratinjau dashboard.
-import { formatJam, formatTanggal, paxLabel, tzAbbr } from "@/lib/format";
+import { formatJam, formatTanggal, paxLabel, tzAbbr, type Locale } from "@/lib/format";
+import { guestT } from "@/lib/i18n/guest";
 import { BatikCorner, FloralCluster, GoldDivider } from "@/components/ornaments";
 import RsvpButtons from "./RsvpButtons";
 
@@ -21,6 +22,7 @@ export type InvitationData = {
   salutation: string;
   pax: number;
   rsvp: "belum" | "hadir" | "tidak";
+  locale: Locale;
 };
 
 function names(d: InvitationData): [string, string] {
@@ -45,32 +47,33 @@ function CoupleNames({ d, size = "lg" }: { d: InvitationData; size?: "lg" | "xl"
 }
 
 function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mode: "live" | "preview"; token?: string; centered?: boolean }) {
+  const t = guestT(d.locale);
   const align = centered ? "text-center items-center" : "text-center items-center lg:text-left lg:items-start";
   return (
     <div className={`flex flex-col gap-5 ${align}`}>
-      <section aria-label="Penerima" className="w-full rounded-xl border border-gold-300/70 bg-ivory-50/70 px-4 py-4">
-        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Kepada Yth.</p>
+      <section aria-label={t.recipient} className="w-full rounded-xl border border-gold-300/70 bg-ivory-50/70 px-4 py-4">
+        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">{t.dear}</p>
         <p className="mt-1 font-serif text-2xl font-semibold text-ink break-words hyphens-auto sm:text-[1.7rem]">{d.salutation}</p>
-        <p className="mt-1 text-sm font-medium text-olive-600">{paxLabel(d.pax)}</p>
+        <p className="mt-1 text-sm font-medium text-olive-600">{paxLabel(d.pax, d.locale)}</p>
       </section>
 
-      <section aria-label="Waktu acara" className="w-full">
-        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Waktu</p>
+      <section aria-label={t.whenAria} className="w-full">
+        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">{t.when}</p>
         {d.eventDate ? (
           <>
-            <p className="mt-1 font-serif text-2xl font-semibold text-ink">{formatTanggal(d.eventDate)}</p>
+            <p className="mt-1 font-serif text-2xl font-semibold text-ink">{formatTanggal(d.eventDate, true, d.locale)}</p>
             <p className="text-base text-stone-700">
-              Pukul {formatJam(d.eventTime)} {tzAbbr(d.timezone)}
+              {t.at(formatJam(d.eventTime, d.locale), tzAbbr(d.timezone))}
             </p>
           </>
         ) : (
-          <p className="mt-1 text-stone-500">Jadwal akan segera diumumkan</p>
+          <p className="mt-1 text-stone-500">{t.tba}</p>
         )}
       </section>
 
-      <section aria-label="Lokasi" className="w-full">
-        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Tempat</p>
-        <p className="mt-1 font-serif text-2xl font-semibold text-ink break-words">{d.venueName || "Lokasi akan segera diumumkan"}</p>
+      <section aria-label={t.whereAria} className="w-full">
+        <p className="text-xs uppercase tracking-[0.2em] text-stone-500">{t.where}</p>
+        <p className="mt-1 font-serif text-2xl font-semibold text-ink break-words">{d.venueName || t.venueTba}</p>
         {d.address && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-stone-700 break-words">{d.address}</p>}
         {d.routeUrl && (
           <a
@@ -83,15 +86,15 @@ function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mod
               <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
               <circle cx="12" cy="9.5" r="2.5" />
             </svg>
-            Buka Rute
+            {t.route}
           </a>
         )}
       </section>
 
       <div className="w-full">
         <div className="gold-rule mb-4" />
-        <p className="mb-3 text-sm text-stone-600">Mohon konfirmasi kehadiran Anda</p>
-        <RsvpButtons mode={mode} token={token} initial={d.rsvp} />
+        <p className="mb-3 text-sm text-stone-600">{t.confirm}</p>
+        <RsvpButtons mode={mode} token={token} initial={d.rsvp} locale={d.locale} />
       </div>
     </div>
   );
@@ -100,7 +103,7 @@ function InfoBlock({ d, mode, token, centered = true }: { d: InvitationData; mod
 function Header({ d }: { d: InvitationData }) {
   return (
     <>
-      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">Undangan Pernikahan</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">{guestT(d.locale).kicker}</p>
       <div className="mt-4">
         <CoupleNames d={d} />
       </div>
@@ -116,7 +119,7 @@ function Photo({ d, variant }: { d: InvitationData; variant: "arch" | "banner" }
     return (
       <div className="banner-frame relative">
         <div className="arch-inner aspect-[16/8]">
-          <img src={d.photoUrl!} alt={`Foto ${d.coupleLabel}`} className="h-full w-full object-cover" style={{ objectPosition: pos }} />
+          <img src={d.photoUrl!} alt={guestT(d.locale).photoAlt(d.coupleLabel)} className="h-full w-full object-cover" style={{ objectPosition: pos }} />
         </div>
         <FloralCluster className="pointer-events-none absolute -bottom-6 -left-6 w-36" />
         <FloralCluster flip className="pointer-events-none absolute -bottom-6 -right-6 w-36" />
@@ -127,7 +130,7 @@ function Photo({ d, variant }: { d: InvitationData; variant: "arch" | "banner" }
     <div className="relative mx-auto w-full max-w-[22rem] lg:max-w-none">
       <div className="arch-frame">
         <div className="arch-inner aspect-[4/5] lg:aspect-[3/4]">
-          <img src={d.photoUrl!} alt={`Foto ${d.coupleLabel}`} className="h-full w-full object-cover" style={{ objectPosition: pos }} />
+          <img src={d.photoUrl!} alt={guestT(d.locale).photoAlt(d.coupleLabel)} className="h-full w-full object-cover" style={{ objectPosition: pos }} />
         </div>
       </div>
       <FloralCluster className="pointer-events-none absolute -bottom-5 -left-7 w-32 sm:w-40 lg:-left-12 lg:w-56" />
@@ -192,7 +195,7 @@ function Monogram({ d }: { d: InvitationData }) {
             {ib}
           </p>
           <GoldDivider className="relative my-5" />
-          <p className="relative text-xs uppercase tracking-[0.35em] text-gold-600">{d.eventDate ? formatTanggal(d.eventDate, false) : "Simpan tanggalnya"}</p>
+          <p className="relative text-xs uppercase tracking-[0.35em] text-gold-600">{d.eventDate ? formatTanggal(d.eventDate, false, d.locale) : guestT(d.locale).saveDate}</p>
         </div>
       </div>
       <FloralCluster className="pointer-events-none absolute -left-14 -top-4 w-64 -scale-y-100" />
@@ -214,7 +217,7 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
             <FloralCluster className="w-40 -scale-y-100 sm:w-52" />
             <FloralCluster flip className="w-40 -scale-y-100 sm:w-52" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">Undangan Pernikahan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">{guestT(d.locale).kicker}</p>
           <div className="mt-5">
             <CoupleNames d={d} size="xl" />
           </div>
@@ -233,5 +236,9 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
   const usePhoto = data.packageCode === "potret" && !!data.photoUrl;
-  return usePhoto ? <PotretLayout d={data} mode={mode} token={token} /> : <KlasikLayout d={data} mode={mode} token={token} />;
+  return (
+    <div lang={data.locale}>
+      {usePhoto ? <PotretLayout d={data} mode={mode} token={token} /> : <KlasikLayout d={data} mode={mode} token={token} />}
+    </div>
+  );
 }

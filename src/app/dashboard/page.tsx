@@ -1,16 +1,22 @@
 import { getDb } from "@/lib/db";
-import { requireClientEvent } from "@/lib/auth";
+import { currentLocale, requireClientEvent } from "@/lib/auth";
 import { getPackage, usedLinks } from "@/lib/services";
-import { formatTanggal, eventStatus } from "@/lib/format";
+import { formatTanggal, eventStatus, packageName } from "@/lib/format";
+import { dashT } from "@/lib/i18n/dash";
+import InvitationLanguage from "@/components/dashboard/InvitationLanguage";
 import { photoUrl } from "@/lib/view";
 import EventForm from "@/components/dashboard/EventForm";
 import PhotoManager from "@/components/dashboard/PhotoManager";
 import { selectEventAction } from "./actions";
 
-export const metadata = { title: "Acara Saya — Undangan Saya" };
+export async function generateMetadata() {
+  return { title: dashT((await currentLocale())).metaTitle.event };
+}
 
 export default async function AcaraSaya() {
-  const { event, events } = await requireClientEvent();
+  const { user, event, events } = await requireClientEvent();
+  const l = user.locale ?? "id";
+  const t = dashT(l);
   const db = await getDb();
   const pkg = (await getPackage(db, event.package_code))!;
   const status = eventStatus(event.active_until);
@@ -21,42 +27,44 @@ export default async function AcaraSaya() {
       {events.length > 1 && (
         <form action={selectEventAction} className="card flex flex-wrap items-end gap-2 p-3">
           <div className="flex-1">
-            <label htmlFor="eventId" className="label">Pilih acara</label>
+            <label htmlFor="eventId" className="label">{t.event.choose}</label>
             <select id="eventId" name="eventId" defaultValue={event.id} className="input">
               {events.map((e) => <option key={e.id} value={e.id}>{e.couple_label}</option>)}
             </select>
           </div>
-          <button className="btn-secondary">Buka</button>
+          <button className="btn-secondary">{t.event.open}</button>
         </form>
       )}
 
       <section className="card flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
         <div>
-          <p className="text-xs text-stone-500">Paket aktif</p>
-          <p className="font-semibold text-olive-800">{pkg.name}</p>
+          <p className="text-xs text-stone-500">{t.event.activePackage}</p>
+          <p className="font-semibold text-olive-800">{packageName(pkg.code, l)}</p>
         </div>
         <div>
-          <p className="text-xs text-stone-500">Link</p>
-          <p className="font-semibold">{used} dari {event.link_quota} digunakan</p>
+          <p className="text-xs text-stone-500">{t.event.links}</p>
+          <p className="font-semibold">{t.event.usedOf(used, event.link_quota)}</p>
         </div>
         <div>
-          <p className="text-xs text-stone-500">Undangan aktif sampai</p>
+          <p className="text-xs text-stone-500">{t.event.activeUntil}</p>
           <p className={`font-semibold ${status === "kedaluwarsa" ? "text-red-700" : status === "segera" ? "text-amber-700" : ""}`}>
-            {formatTanggal(event.active_until)}{status === "kedaluwarsa" ? " (berakhir)" : ""}
+            {formatTanggal(event.active_until, true, l)}{status === "kedaluwarsa" ? t.event.ended : ""}
           </p>
         </div>
       </section>
 
       <div>
-        <h1 className="text-2xl font-bold text-ink">Acara Saya</h1>
-        <p className="text-sm text-stone-600">Perubahan di sini langsung berlaku untuk semua link tamu.</p>
+        <h1 className="text-2xl font-bold text-ink">{t.event.title}</h1>
+        <p className="text-sm text-stone-600">{t.event.subtitle}</p>
       </div>
+
+      <InvitationLanguage value={event.invitation_locale} />
 
       {pkg.allows_photo ? (
         <PhotoManager url={photoUrl(event)} focusX={event.photo_focus_x} focusY={event.photo_focus_y} />
       ) : (
         <section className="card border-dashed p-4 text-sm text-stone-600">
-          Paket Klasik menampilkan undangan berbasis tipografi dan ornamen floral tanpa foto. Ingin menambahkan foto sampul? Hubungi penjual untuk beralih ke Paket Potret.
+          {t.event.classicNote}
         </section>
       )}
 

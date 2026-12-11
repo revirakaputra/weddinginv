@@ -4,6 +4,7 @@ import { authorizeInvitation } from "@/lib/auth";
 import { toInvitationData } from "@/lib/view";
 import InvitationView from "@/components/invitation/InvitationView";
 import PreviewBanner from "@/components/invitation/PreviewBanner";
+import { guestT } from "@/lib/i18n/guest";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pratinjau undangan tamu", robots: { index: false } };
@@ -14,7 +15,7 @@ export default async function PreviewGuest({ params }: { params: Promise<{ invId
   if (!auth) notFound();
   return (
     <>
-      <PreviewBanner text="Pratinjau personal. Link tamu tidak terkunci dan jawaban tidak disimpan." />
+      <PreviewBanner mode={guestT(auth.event.invitation_locale).previewMode} text={guestT(auth.event.invitation_locale).previewGuest} />
       <InvitationView mode="preview" data={await toInvitationData(await getDb(), auth.event, { ...auth.inv, rsvp: "belum" })} />
     </>
   );

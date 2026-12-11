@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { clearSessionCookie, currentUser, sessionToken, startSession } from "@/lib/auth";
 import { consumeAccessLink, deleteAuthSession, getUserByEmail, setPassword } from "@/lib/services";
 import { verifyPassword } from "@/lib/util";
+import { dashT } from "@/lib/i18n/dash";
 
 export type FormState = { error?: string; ok?: string } | null;
 
@@ -38,13 +39,14 @@ export async function consumeLinkAction(fd: FormData) {
 
 export async function setPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
   const u = await currentUser();
-  if (!u) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!u) return { error: "Sesi berakhir. Silakan masuk kembali. / Your session has ended. Please log in again." };
+  const t = dashT(u.locale ?? "id");
   const p1 = String(fd.get("password") ?? "");
   const p2 = String(fd.get("password2") ?? "");
-  if (p1.length < 8) return { error: "Kata sandi minimal 8 karakter." };
-  if (p1 !== p2) return { error: "Konfirmasi kata sandi tidak sama." };
+  if (p1.length < 8) return { error: t.msg.pwMin };
+  if (p1 !== p2) return { error: t.msg.pwMismatch };
   await setPassword(await getDb(), u.id, p1);
-  return { ok: "Kata sandi tersimpan. Berikutnya Anda bisa masuk dengan email dan kata sandi ini." };
+  redirect(u.role === "admin" ? "/admin" : "/dashboard");
 }
 
 export async function logoutAction() {

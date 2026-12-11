@@ -1,11 +1,11 @@
 // Logika bisnis inti. Semua fungsi menerima koneksi DB agar bisa diuji.
 // Otorisasi (siapa boleh memanggil) dilakukan oleh pemanggil di server actions.
 import type { Database, Db } from "./db";
-import { addDays, eventStatus, salutation } from "./format";
+import { addDays, eventStatus, isLocale, salutation, type Locale } from "./format";
 import { hashPassword, isEmail, newId, nowIso, randomToken, sha256 } from "./util";
 
 
-export type User = { id: string; email: string; name: string; role: "admin" | "client"; password_hash: string | null };
+export type User = { id: string; email: string; name: string; role: "admin" | "client"; password_hash: string | null; locale: Locale | null };
 export type PackageRow = {
   code: "klasik" | "potret";
   name: string;
@@ -40,6 +40,7 @@ export type EventRow = {
   photo_version: number;
   link_quota: number;
   active_until: string;
+  invitation_locale: Locale;
   created_at: string;
   updated_at: string;
 };
@@ -59,7 +60,17 @@ export type InvitationRow = {
   created_at: string;
 };
 
-export class AppError extends Error {}
+/** Error yang aman ditampilkan ke pengguna, dalam dua bahasa. `message` = Indonesia. */
+export class AppError extends Error {
+  en: string;
+  constructor(id: string, en?: string) {
+    super(id);
+    this.en = en ?? id;
+  }
+  text(locale: "id" | "en") {
+    return locale === "en" ? this.en : this.message;
+  }
+}
 
 // ---------- Paket ----------
 export async function listPackages(db: Db) {
@@ -69,10 +80,10 @@ export async function getPackage(db: Db, code: string) {
   return db.get<PackageRow>("SELECT * FROM packages WHERE code = ?", code);
 }
 export async function updatePackage(db: Db, code: string, priceIdr: number, defaultQuota: number) {
-  if (!Number.isInteger(priceIdr) || priceIdr < 0) throw new AppError("Harga harus berupa angka bulat ≥ 0.");
-  if (!Number.isInteger(defaultQuota) || defaultQuota < 1 || defaultQuota > 1000) throw new AppError("Kuota default harus 1–1000.");
+  if (!Number.isInteger(priceIdr) || priceIdr < 0) throw new AppError("Harga harus berupa angka bulat ≥ 0.", "Price must be a whole number ≥ 0.");
+  if (!Number.isInteger(defaultQuota) || defaultQuota < 1 || defaultQuota > 1000) throw new AppError("Kuota default harus 1–1000.", "Default quota must be 1–1000.");
   const r = await db.run("UPDATE packages SET price_idr = ?, default_quota = ? WHERE code = ?", priceIdr, defaultQuota, code);
-  if (r.changes === 0) throw new AppError("Paket tidak ditemukan.");
+  if (r.changes === 0) throw new AppError("Paket tidak ditemukan.", "Package not found.");
 }
 
 // ---------- Pengguna ----------
@@ -80,11 +91,11 @@ export async function getUserByEmail(db: Db, email: string) {
   return db.get<User>("SELECT * FROM users WHERE email = ?", email.trim());
 }
 export async function createAdmin(db: Db, email: string, name: string, password: string) {
-  if (!isEmail(email)) throw new AppError("Email tidak valid.");
-  if (password.length < 8) throw new AppError("Kata sandi minimal 8 karakter.");
+  if (!isEmail(email)) throw new AppError("Email tidak valid.", "Invalid email.");
+  if (password.length < 8) throw new AppError("Kata sandi minimal 8 karakter.", "Password must be at least 8 characters.");
   const existing = await getUserByEmail(db, email);
   if (existing) {
-    if (existing.role !== "admin") throw new AppError("Email sudah dipakai akun client.");
+    if (existing.role !== "admin") throw new AppError("Email sudah dipakai akun client.", "This email is already used by a client account.");
     await db.run("UPDATE users SET password_hash = ?, name = ? WHERE id = ?", hashPassword(password), name, existing.id);
     return existing.id;
   }
@@ -93,7 +104,7 @@ export async function createAdmin(db: Db, email: string, name: string, password:
   return id;
 }
 export async function setPassword(db: Db, userId: string, password: string) {
-  if (password.length < 8) throw new AppError("Kata sandi minimal 8 karakter.");
+  if (password.length < 8) throw new AppError("Kata sandi minimal 8 karakter.", "Password must be at least 8 characters.");
   await db.run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(password), userId);
 }
 
@@ -170,24 +181,24 @@ const isYmd = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date
 export async function createOrder(db: Database, input: CreateOrderInput): Promise<CreateOrderResult> {
   const coupleLabel = input.coupleLabel.trim();
   const email = input.clientEmail.trim().toLowerCase();
-  if (!input.idempotencyKey) throw new AppError("Formulir kedaluwarsa. Muat ulang halaman.");
+  if (!input.idempotencyKey) throw new AppError("Formulir kedaluwarsa. Muat ulang halaman.", "This form has expired. Please reload the page.");
   const findDup = (d: Db) => d.get<{ id: string; owner_user_id: string }>("SELECT id, owner_user_id FROM events WHERE idempotency_key = ?", input.idempotencyKey);
   const dup = await findDup(db);
   if (dup) return { eventId: dup.id, userId: dup.owner_user_id, newUser: false, duplicate: true };
 
-  if (coupleLabel.length < 3) throw new AppError("Nama pasangan wajib diisi, misalnya “Rani & Arga”.");
-  if (!isEmail(email)) throw new AppError("Email client tidak valid.");
+  if (coupleLabel.length < 3) throw new AppError("Nama pasangan wajib diisi, misalnya “Rani & Arga”.", "Couple name is required, e.g. “Rani & Arga”.");
+  if (!isEmail(email)) throw new AppError("Email client tidak valid.", "Invalid client email.");
   const pkg = await getPackage(db, input.packageCode);
-  if (!pkg) throw new AppError("Pilih paket Klasik atau Potret.");
-  if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.");
-  if (input.eventDate && !isYmd(input.eventDate)) throw new AppError("Tanggal acara tidak valid.");
+  if (!pkg) throw new AppError("Pilih paket Klasik atau Potret.", "Choose the Classic or Portrait package.");
+  if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.", "Link quota must be 1–1000.");
+  if (input.eventDate && !isYmd(input.eventDate)) throw new AppError("Tanggal acara tidak valid.", "Invalid event date.");
   let activeUntil = input.activeUntil?.trim();
   if (activeUntil) {
-    if (!isYmd(activeUntil)) throw new AppError("Tanggal berakhir tidak valid.");
+    if (!isYmd(activeUntil)) throw new AppError("Tanggal berakhir tidak valid.", "Invalid end date.");
   } else if (input.eventDate) {
     activeUntil = addDays(input.eventDate, pkg.default_active_days_after_event);
   } else {
-    throw new AppError("Isi tanggal acara atau tanggal berakhir masa aktif.");
+    throw new AppError("Isi tanggal acara atau tanggal berakhir masa aktif.", "Fill in the event date or the active-until date.");
   }
 
   const [bride, groom] = coupleLabel.split(/\s*&\s*/);
@@ -198,7 +209,7 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
     if (again) return { eventId: again.id, userId: again.owner_user_id, newUser: false, duplicate: true };
     let user = await getUserByEmail(t, email);
     let newUser = false;
-    if (user && user.role !== "client") throw new AppError("Email tersebut milik akun penjual, gunakan email lain.");
+    if (user && user.role !== "client") throw new AppError("Email tersebut milik akun penjual, gunakan email lain.", "That email belongs to a seller account; use another email.");
     if (!user) {
       const id = newId();
       await t.run("INSERT INTO users (id, email, name, role) VALUES (?, ?, ?, 'client')", id, email, input.clientName?.trim() || coupleLabel);
@@ -290,20 +301,23 @@ export async function updateOrderConfig(
   input: { packageCode: string; linkQuota: number; activeUntil: string; paymentStatus: string },
 ) {
   const pkg = await getPackage(db, input.packageCode);
-  if (!pkg) throw new AppError("Paket tidak dikenal.");
-  if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.");
-  if (!isYmd(input.activeUntil)) throw new AppError("Tanggal berakhir tidak valid.");
-  if (input.paymentStatus !== "belum" && input.paymentStatus !== "lunas") throw new AppError("Status pembayaran tidak valid.");
+  if (!pkg) throw new AppError("Paket tidak dikenal.", "Unknown package.");
+  if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.", "Link quota must be 1–1000.");
+  if (!isYmd(input.activeUntil)) throw new AppError("Tanggal berakhir tidak valid.", "Invalid end date.");
+  if (input.paymentStatus !== "belum" && input.paymentStatus !== "lunas") throw new AppError("Status pembayaran tidak valid.", "Invalid payment status.");
   await db.tx(async (t) => {
     const used = await usedLinks(t, eventId);
     if (input.linkQuota < used) {
-      throw new AppError(`Kuota tidak bisa dikurangi menjadi ${input.linkQuota} karena client sudah memakai ${used} link. Kuota minimal ${used}.`);
+      throw new AppError(
+        `Kuota tidak bisa dikurangi menjadi ${input.linkQuota} karena client sudah memakai ${used} link. Kuota minimal ${used}.`,
+        `Quota cannot be reduced to ${input.linkQuota} because the client has already used ${used} links. Minimum quota is ${used}.`,
+      );
     }
     const r = await t.run(
       "UPDATE events SET package_code = ?, link_quota = ?, active_until = ?, payment_status = ?, updated_at = ? WHERE id = ?",
       pkg.code, input.linkQuota, input.activeUntil, input.paymentStatus, nowIso(), eventId,
     );
-    if (r.changes === 0) throw new AppError("Pesanan tidak ditemukan.");
+    if (r.changes === 0) throw new AppError("Pesanan tidak ditemukan.", "Order not found.");
   });
 }
 
@@ -337,33 +351,36 @@ export async function saveFocus(db: Db, eventId: string, x: number, y: number) {
 
 // ---------- Undangan tamu ----------
 export type GuestInput = { name: string; pax: number };
-export type RowError = { index: number; message: string };
+export type RowError = { index: number; message: string; en: string };
 
 export function validateGuestRows(rows: GuestInput[]): RowError[] {
   const errs: RowError[] = [];
   rows.forEach((r, i) => {
     const name = (r.name ?? "").trim();
-    if (!name) errs.push({ index: i, message: "Nama penerima wajib diisi." });
-    else if (name.length > 120) errs.push({ index: i, message: "Nama terlalu panjang (maks. 120 karakter)." });
-    if (!Number.isInteger(r.pax) || r.pax < 1 || r.pax > 50) errs.push({ index: i, message: "Jumlah orang harus angka 1–50." });
+    if (!name) errs.push({ index: i, message: "Nama penerima wajib diisi.", en: "Recipient name is required." });
+    else if (name.length > 120) errs.push({ index: i, message: "Nama terlalu panjang (maks. 120 karakter).", en: "Name is too long (max. 120 characters)." });
+    if (!Number.isInteger(r.pax) || r.pax < 1 || r.pax > 50) errs.push({ index: i, message: "Jumlah orang harus angka 1–50.", en: "Number of people must be 1–50." });
   });
   return errs;
 }
 
 /** Menambah banyak tamu secara atomik: semua masuk atau tidak sama sekali. */
 export async function addGuests(db: Database, eventId: string, rows: GuestInput[]) {
-  if (rows.length === 0) throw new AppError("Tidak ada baris tamu untuk disimpan.");
-  if (rows.length > 500) throw new AppError("Maksimal 500 baris sekali simpan.");
+  if (rows.length === 0) throw new AppError("Tidak ada baris tamu untuk disimpan.", "There are no guest rows to save.");
+  if (rows.length > 500) throw new AppError("Maksimal 500 baris sekali simpan.", "You can save at most 500 rows at a time.");
   const errs = validateGuestRows(rows);
   if (errs.length) return { ok: false as const, rowErrors: errs };
   try {
     const ids = await db.tx(async (t) => {
       const ev = await getEvent(t, eventId);
-      if (!ev) throw new AppError("Acara tidak ditemukan.");
+      if (!ev) throw new AppError("Acara tidak ditemukan.", "Event not found.");
       const used = await usedLinks(t, eventId);
       const left = ev.link_quota - used;
       if (rows.length > left) {
-        throw new AppError(`Sisa kuota hanya ${left} link, sedangkan Anda menambahkan ${rows.length} tamu. Kurangi baris atau minta penjual menambah kuota.`);
+        throw new AppError(
+          `Sisa kuota hanya ${left} link, sedangkan Anda menambahkan ${rows.length} tamu. Kurangi baris atau minta penjual menambah kuota.`,
+          `Only ${left} links left, but you are adding ${rows.length} guests. Remove some rows or ask the seller for more quota.`,
+        );
       }
       const out: string[] = [];
       for (const r of rows) {
@@ -377,7 +394,7 @@ export async function addGuests(db: Database, eventId: string, rows: GuestInput[
     return { ok: true as const, ids };
   } catch (e) {
     if (e instanceof Error && e.message.includes("QUOTA_EXCEEDED")) {
-      throw new AppError("Kuota link sudah habis. Tidak ada tamu yang disimpan.");
+      throw new AppError("Kuota link sudah habis. Tidak ada tamu yang disimpan.", "The link quota is used up. No guests were saved.");
     }
     throw e;
   }
@@ -400,8 +417,8 @@ export async function activeToken(db: Db, invitationId: string) {
 
 export async function updateGuest(db: Db, invId: string, d: { name: string; pax: number; customSalutation: string }) {
   const errs = validateGuestRows([{ name: d.name, pax: d.pax }]);
-  if (errs.length) throw new AppError(errs.map((e) => e.message).join(" "));
-  if (d.customSalutation.length > 120) throw new AppError("Sapaan terlalu panjang (maks. 120 karakter).");
+  if (errs.length) throw new AppError(errs.map((e) => e.message).join(" "), errs.map((e) => e.en).join(" "));
+  if (d.customSalutation.length > 120) throw new AppError("Sapaan terlalu panjang (maks. 120 karakter).", "Salutation is too long (max. 120 characters).");
   await db.run("UPDATE invitations SET recipient_name = ?, pax = ?, custom_salutation = ? WHERE id = ?", d.name.trim(), d.pax, d.customSalutation.trim(), invId);
 }
 export async function setSent(db: Db, invId: string, sent: boolean) {
@@ -423,7 +440,7 @@ export async function deleteGuest(db: Database, invId: string) {
       "SELECT id FROM invitations WHERE id = ? AND sent_at IS NULL AND activated_at IS NULL AND rsvp = 'belum'",
       invId,
     );
-    if (!inv) throw new AppError("Tamu yang sudah dikirimi, sudah membuka, atau sudah menjawab tidak bisa dihapus.");
+    if (!inv) throw new AppError("Tamu yang sudah dikirimi, sudah membuka, atau sudah menjawab tidak bisa dihapus.", "Guests who were already sent, opened, or replied cannot be deleted.");
     // Hapus turunan secara eksplisit (tidak bergantung pada PRAGMA foreign_keys per koneksi).
     await t.run("DELETE FROM guest_sessions WHERE invitation_id = ?", invId);
     await t.run("DELETE FROM invitation_links WHERE invitation_id = ?", invId);
@@ -553,6 +570,16 @@ export async function guestSecretsAllowEvent(db: Db, eventId: string, secrets: s
   return false;
 }
 
-export function guestSalutation(inv: Pick<InvitationRow, "recipient_name" | "pax" | "custom_salutation">) {
-  return salutation(inv.recipient_name, inv.pax, inv.custom_salutation);
+export function guestSalutation(inv: Pick<InvitationRow, "recipient_name" | "pax" | "custom_salutation">, locale: Locale = "id") {
+  return salutation(inv.recipient_name, inv.pax, inv.custom_salutation, locale);
+}
+
+// ---------- Bahasa ----------
+export async function setUserLocale(db: Db, userId: string, locale: string) {
+  if (!isLocale(locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
+  await db.run("UPDATE users SET locale = ? WHERE id = ?", locale, userId);
+}
+export async function setInvitationLocale(db: Db, eventId: string, locale: string) {
+  if (!isLocale(locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
+  await db.run("UPDATE events SET invitation_locale = ?, updated_at = ? WHERE id = ?", locale, nowIso(), eventId);
 }
