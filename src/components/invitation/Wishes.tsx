@@ -19,6 +19,9 @@ export default function Wishes({ mode, token, from, initial, locale }: { mode: "
     setMsg(null);
     if (!text.trim() || pending) return;
     if (mode === "preview") {
+      // Pratinjau: tampilkan di daftar agar terlihat hasilnya, tetapi tidak disimpan.
+      setList((l) => [{ id: `pratinjau-${Date.now()}`, name: from, message: text.trim(), created_at: new Date().toISOString() }, ...l]);
+      setText("");
       setMsg({ ok: t.wishPreview });
       return;
     }
@@ -58,7 +61,10 @@ export default function Wishes({ mode, token, from, initial, locale }: { mode: "
         {list.map((w) => (
           <li key={w.id} className="rounded-xl border border-gold-300/60 bg-ivory-50/80 px-4 py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-semibold text-olive-800 break-words">{w.name}</p>
+              <p className="font-semibold text-olive-800 break-words">
+                {w.name}
+                {w.id.startsWith("pratinjau-") && <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-500">{t.previewTag}</span>}
+              </p>
               <p className="text-[11px] text-stone-500">{fmt.format(new Date(w.created_at))}</p>
             </div>
             <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-stone-700 break-words">{w.message}</p>
