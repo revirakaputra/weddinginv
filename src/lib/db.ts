@@ -101,6 +101,10 @@ export async function migrate(db: Database) {
 
 export function databaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  // Hosting serverless tidak punya disk permanen: database lokal tidak boleh dipakai di sana.
+  if (process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    throw new Error("DATABASE_URL belum diisi di pengaturan hosting (Netlify → Environment variables).");
+  }
   return "file:" + path.join(process.cwd(), "data", "undangan.db").replace(/\\/g, "/");
 }
 
