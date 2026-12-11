@@ -1,0 +1,7 @@
+# Netlify: migration ke Turso dijalankan sebelum build (aman diulang), lalu build Next.js.
+[build]
+  command = "npm run db:migrate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -1,0 +1,14 @@
+Seed demo selesai.
+Penjual : admin@undangan.test / admin12345  -> http://localhost:3000/admin
+Client A: rani.arga@contoh.test / client12345 (Potret) -> http://localhost:3000/dashboard
+Client B: laras.dimas@contoh.test / client12345 (Klasik) -> http://localhost:3000/dashboard
+
+Link tamu Rani & Arga (Potret):
+  - Sinta Dewi (1 orang): http://localhost:3000/u/LFg0XAlUwIiEEbuhaYlcNItdoG0jKkVqtcslIDLxEUk
+  - Budi Santoso (2 orang): http://localhost:3000/u/q_f1sbVr-r3b03I3mvhjAIgxTDlVkbPu2Uag3cSL8VQ
+  - Bapak Hartono (4 orang): http://localhost:3000/u/vlnx3tLKpfleuWOrm5prnD03MuPSXuyCEJ_2kyWUY9Y
+
+Link tamu Laras & Dimas (Klasik):
+  - Rina Marlina (1 orang): http://localhost:3000/u/jK_iJFzJ8aPejGFTMKm9ZaTwVDda6PuDzRO_cSwzDbY
+  - Yoga Pratama (2 orang): http://localhost:3000/u/ejR3zf5KPAq6NN7ejzNtQjXHdx24wd0Gnx9Xk7XBKx0
+  - Keluarga Bapak Sutrisno Wibowo Hadikusumo (4 orang): http://localhost:3000/u/o6RxycCV_DSF-1aAjR_1TR6jqIHuHvFVSiQxRjMDTDk
