@@ -25,6 +25,7 @@ describe("katalog", () => {
   it("desain bawaan terbit dengan harga mulai dari paket termurah", async () => {
     const ds = await publishedDesigns(db, "id");
     expect(ds.map((d) => d.slug).sort()).toEqual(["burgundy", "klasik", "tirai-beludru"]);
+    expect(ds.find((d) => d.slug === "tirai-beludru")?.featured).toBe(true);
     expect(ds.every((d) => d.fromPrice === 29000)).toBe(true);
     expect(categoriesOf(ds).map((c) => c.key).sort()).toEqual(["classic", "luxury", "vintage"]);
     // Bagian "terbaru" tidak mengulang daftar unggulan.
