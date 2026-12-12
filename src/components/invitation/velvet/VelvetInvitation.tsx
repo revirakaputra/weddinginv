@@ -3,6 +3,7 @@ import { guestT } from "@/lib/i18n/guest";
 import { GUEST_EXTRA } from "@/lib/i18n/guestExtra";
 import { InfoBlock, MoreSections, names, type InvitationData } from "../InvitationView";
 import MusicPlayer from "../MusicPlayer";
+import VelvetDance from "./VelvetDance";
 import VelvetEntrance from "./VelvetEntrance";
 import "./velvet.css";
 
@@ -23,6 +24,7 @@ export default function VelvetInvitation({ data: d, mode, token }: { data: Invit
   const content = (
     <>
       <header className="velvet-hero">
+        <VelvetDance locale={d.locale} />
         <div className="velvet-hero-copy">
           <p className="velvet-kicker">{t.kicker}</p>
           <h1 className="velvet-names">{couple}</h1>
