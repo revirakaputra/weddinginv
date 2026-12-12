@@ -5,9 +5,8 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { checkDiscountAction, startCheckoutAction, type DiscountCheck } from "@/app/beli/actions";
 import { formatRupiah, type Locale } from "@/lib/format";
 import { STORE } from "@/lib/i18n/store";
-import type { Theme } from "@/lib/services";
 
-type Props = { locale: Locale; theme: Theme; pkg: "klasik" | "potret"; price: number; initialCode: string; ready: boolean; sandbox: boolean; devSim: boolean };
+type Props = { locale: Locale; design: string; designName: string; pkg: "klasik" | "potret"; price: number; initialCode: string; ready: boolean; sandbox: boolean; devSim: boolean };
 
 export default function CheckoutForm(p: Props) {
   const t = STORE[p.locale];
@@ -37,16 +36,16 @@ export default function CheckoutForm(p: Props) {
 
   return (
     <form action={action} className="mt-8 space-y-5">
-      <input type="hidden" name="theme" value={p.theme} />
+      <input type="hidden" name="design" value={p.design} />
       <input type="hidden" name="package" value={p.pkg} />
       <input type="hidden" name="discount" value={okDisc ? okDisc.code : ""} />
 
       <section className="card flex items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-stone-500">{t.yourDesign}</p>
-          <p className="font-semibold text-ink">{t.themes[p.theme].name} · {t.packages[p.pkg].name}</p>
+          <p className="font-semibold text-ink">{p.designName} · {t.packages[p.pkg].name}</p>
         </div>
-        <Link href="/#desain" className="text-sm font-medium text-olive-700 underline">{t.change}</Link>
+        <Link href={`/desain/${p.design}`} className="text-sm font-medium text-olive-700 underline">{t.change}</Link>
       </section>
 
       <section className="card space-y-4 p-5">

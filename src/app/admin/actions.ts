@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { AppError, createAccessLink, createOrder, getEvent, getUserByEmail, updateOrderConfig, updatePackage } from "@/lib/services";
 import { appUrl } from "@/lib/util";
+import { redirect } from "next/navigation";
+import { saveDesign, saveStorefront } from "@/lib/catalog";
 import { deleteDiscount, getCheckout, savePromo, saveDiscount, sendAccessEmail, setDiscountActive, type Promo } from "@/lib/store";
 
 export type OrderState =
@@ -131,4 +133,69 @@ export async function resendEmailAction(_: SimpleState, fd: FormData): Promise<S
   const r = await sendAccessEmail(db, id);
   if (co.event_id) revalidatePath(`/admin/pesanan/${co.event_id}`);
   return r.ok ? { ok: `Email sent to ${co.email}.` } : { error: `Email failed: ${r.error}` };
+}
+
+// ---------- Etalase: desain & pengaturan ----------
+function revalidateStore(slug?: string) {
+  revalidatePath("/");
+  revalidatePath("/desain");
+  if (slug) revalidatePath(`/desain/${slug}`);
+  revalidatePath("/admin/desain");
+}
+
+export async function saveDesignAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
+  await requireAdmin();
+  const g = (k: string) => String(fd.get(k) ?? "");
+  const isNew = g("isNew") === "1";
+  let slug: string;
+  try {
+    slug = await saveDesign(await getDb(), {
+      slug: g("slug"), theme: g("theme"), nameId: g("name_id"), nameEn: g("name_en"), descId: g("desc_id"), descEn: g("desc_en"),
+      category: g("category"), colors: g("colors"), packages: fd.getAll("packages").map(String), thumbnail: g("thumbnail"),
+      gallery: g("gallery"), demoUrl: g("demo_url"), featured: fd.get("featured") === "on", published: fd.get("published") === "on",
+      sortOrder: Number(g("sort_order") || "100"),
+    }, isNew);
+  } catch (e) {
+    return { error: e instanceof AppError ? e.text("en") : "Could not save the design." };
+  }
+  revalidateStore(slug);
+  if (isNew) redirect(`/admin/desain/${slug}?baru=1`);
+  return { ok: "Design saved." };
+}
+
+export async function quickDesignAction(fd: FormData) {
+  await requireAdmin();
+  const slug = String(fd.get("slug") ?? "");
+  const op = String(fd.get("op") ?? "");
+  const db = await getDb();
+  if (op === "publish") await db.run("UPDATE designs SET published = 1, published_at = COALESCE(published_at, ?) WHERE slug = ?", new Date().toISOString(), slug);
+  if (op === "unpublish") await db.run("UPDATE designs SET published = 0 WHERE slug = ?", slug);
+  if (op === "feature") await db.run("UPDATE designs SET featured = 1 - featured WHERE slug = ?", slug);
+  revalidateStore(slug);
+}
+
+export async function saveStorefrontAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
+  await requireAdmin();
+  const g = (k: string) => String(fd.get(k) ?? "");
+  const pair = (k: string) => ({ id: g(`${k}_id`), en: g(`${k}_en`) });
+  const n = Math.min(8, Number(g("bcount")) || 0);
+  const banners = [];
+  for (let i = 0; i < n; i++) {
+    if (fd.get(`b${i}_remove`) === "on") continue;
+    banners.push({
+      label: pair(`b${i}_label`), title: pair(`b${i}_title`), body: pair(`b${i}_body`), cta: pair(`b${i}_cta`), ctaUrl: g(`b${i}_ctaUrl`),
+      cta2: pair(`b${i}_cta2`), cta2Url: g(`b${i}_cta2Url`), design: g(`b${i}_design`), image: g(`b${i}_image`),
+    });
+  }
+  await saveStorefront(await getDb(), {
+    announcement: { enabled: fd.get("ann_enabled") === "on", text: pair("ann_text"), link: g("ann_link"), linkLabel: pair("ann_linkLabel") },
+    banners,
+    support: { whatsapp: g("whatsapp"), email: g("support_email"), instagram: g("instagram"), tiktok: g("tiktok") },
+    about: pair("about"),
+    privacy: pair("privacy"),
+    terms: pair("terms"),
+  });
+  revalidateStore();
+  revalidatePath("/admin/toko");
+  return { ok: "Storefront saved. Invalid links (not starting with / or https://) were removed." };
 }

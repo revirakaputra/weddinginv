@@ -1,5 +1,7 @@
 import { getDb } from "@/lib/db";
-import { getPackage, isTheme } from "@/lib/services";
+import { notFound } from "next/navigation";
+import { getPackage } from "@/lib/services";
+import { getPublishedDesign } from "@/lib/catalog";
 import { storeLocale } from "@/lib/storeLocale";
 import { STORE } from "@/lib/i18n/store";
 import { midtransConfigured, midtransSandbox } from "@/lib/midtrans";
@@ -12,13 +14,15 @@ export async function generateMetadata() {
   return { title: STORE[await storeLocale()].checkoutTitle, robots: { index: false } };
 }
 
-export default async function Buy({ searchParams }: { searchParams: Promise<{ tema?: string; paket?: string; kode?: string }> }) {
+export default async function Buy({ searchParams }: { searchParams: Promise<{ desain?: string; tema?: string; paket?: string; kode?: string }> }) {
   const sp = await searchParams;
   const locale = await storeLocale();
   const t = STORE[locale];
-  const theme = isTheme(sp.tema) ? sp.tema : "klasik";
-  const pkgCode = sp.paket === "potret" ? "potret" : "klasik";
-  const pkg = (await getPackage(await getDb(), pkgCode))!;
+  const db = await getDb();
+  const design = await getPublishedDesign(db, String(sp.desain ?? sp.tema ?? ""), locale);
+  if (!design) notFound();
+  const pkgCode = design.packages.includes(sp.paket as "potret") ? (sp.paket as "klasik" | "potret") : design.packages[0];
+  const pkg = (await getPackage(db, pkgCode))!;
   const ready = midtransConfigured();
   const devSim = !ready && process.env.NODE_ENV !== "production";
   return (
@@ -28,7 +32,8 @@ export default async function Buy({ searchParams }: { searchParams: Promise<{ te
         <h1 className="text-center font-serif text-4xl italic text-olive-800">{t.checkoutTitle}</h1>
         <CheckoutForm
           locale={locale}
-          theme={theme}
+          design={design.slug}
+          designName={design.name}
           pkg={pkgCode}
           price={pkg.price_idr}
           initialCode={typeof sp.kode === "string" ? sp.kode.slice(0, 24) : ""}

@@ -94,9 +94,9 @@ export type CheckoutRow = {
   id: string; email: string; name: string; couple_label: string; event_date: string; package_code: string; theme: Theme; locale: Locale;
   price_idr: number; discount_code: string | null; discount_idr: number; amount_idr: number;
   status: "pending" | "paid" | "failed" | "expired"; payment_type: string | null; event_id: string | null;
-  email_sent_at: string | null; email_error: string | null; created_at: string; paid_at: string | null;
+  email_sent_at: string | null; email_error: string | null; created_at: string; paid_at: string | null; design_slug: string | null;
 };
-export type CheckoutInput = { email: string; name: string; coupleLabel: string; eventDate: string; packageCode: string; theme: string; locale: string; discountCode?: string };
+export type CheckoutInput = { email: string; name: string; coupleLabel: string; eventDate: string; packageCode: string; design: string; locale: string; discountCode?: string };
 
 export async function createCheckout(db: Db, input: CheckoutInput, now = new Date()): Promise<CheckoutRow> {
   const email = input.email.trim().toLowerCase();
@@ -106,10 +106,12 @@ export async function createCheckout(db: Db, input: CheckoutInput, now = new Dat
   if (name.length < 2) throw new AppError("Nama pemesan wajib diisi.", "Please enter your name.");
   if (couple.length < 3) throw new AppError("Nama pasangan wajib diisi, misalnya “Rani & Arga”.", "Couple name is required, e.g. “Rani & Arga”.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.eventDate) || input.eventDate < todayWib(now)) throw new AppError("Tanggal acara tidak valid atau sudah lewat.", "The event date is invalid or in the past.");
-  if (!isTheme(input.theme)) throw new AppError("Desain tidak dikenal.", "Unknown design.");
+  const design = await db.get<{ slug: string; theme: string; packages: string }>("SELECT slug, theme, packages FROM designs WHERE slug = ? AND published = 1", String(input.design ?? ""));
+  if (!design || !isTheme(design.theme)) throw new AppError("Desain tidak dikenal.", "Unknown design.");
   if (!isLocale(input.locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
   const pkg = await getPackage(db, input.packageCode);
   if (!pkg) throw new AppError("Paket tidak dikenal.", "Unknown package.");
+  if (!design.packages.split(",").map((x) => x.trim()).includes(pkg.code)) throw new AppError("Paket ini tidak tersedia untuk desain tersebut.", "This package is not available for that design.");
   const seller = await getUserByEmail(db, email);
   if (seller && seller.role !== "client") throw new AppError("Gunakan email lain.", "Please use a different email.");
 
@@ -124,9 +126,9 @@ export async function createCheckout(db: Db, input: CheckoutInput, now = new Dat
   const { discount, amount } = applyPercent(pkg.price_idr, percent);
   const id = `UND-${now.getTime().toString(36).toUpperCase()}-${newId().slice(0, 6).toUpperCase()}`;
   await db.run(
-    `INSERT INTO checkouts (id, email, name, couple_label, event_date, package_code, theme, locale, price_idr, discount_code, discount_idr, amount_idr)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    id, email, name, couple, input.eventDate, pkg.code, input.theme, input.locale, pkg.price_idr, code, discount, amount,
+    `INSERT INTO checkouts (id, email, name, couple_label, event_date, package_code, theme, design_slug, locale, price_idr, discount_code, discount_idr, amount_idr)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id, email, name, couple, input.eventDate, pkg.code, design.theme, design.slug, input.locale, pkg.price_idr, code, discount, amount,
   );
   return (await getCheckout(db, id))!;
 }

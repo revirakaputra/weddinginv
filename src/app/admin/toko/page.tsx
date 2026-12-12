@@ -8,12 +8,14 @@ import { emailConfigured } from "@/lib/email";
 import { discountToggleAction } from "../actions";
 import PackageForm from "../paket/PackageForm";
 import { DiscountForm, PromoForm } from "./Forms";
+import StorefrontForm from "./StorefrontForm";
+import { allDesignRows, getStorefront } from "@/lib/catalog";
 
 export const metadata = { title: "Store & promo — Seller Area" };
 
 export default async function StorePage() {
   const db = await getDb();
-  const [pkgs, promo, codes] = await Promise.all([listPackages(db), getPromo(db), listDiscounts(db)]);
+  const [pkgs, promo, codes, sf, designRows] = await Promise.all([listPackages(db), getPromo(db), listDiscounts(db), getStorefront(db), allDesignRows(db)]);
   const pay = midtransConfigured();
   const mail = emailConfigured();
   return (
@@ -35,6 +37,12 @@ export default async function StorePage() {
           <p className={`font-semibold ${mail ? "text-olive-700" : "text-amber-700"}`}>{mail ? "Connected" : "Not connected"}</p>
           {!mail && <p className="hint">Add RESEND_API_KEY and EMAIL_FROM in Netlify environment variables.</p>}
         </div>
+      </section>
+
+      <section className="card p-5" aria-labelledby="sf-h">
+        <h2 id="sf-h" className="font-bold text-ink">Storefront</h2>
+        <p className="mb-4 text-sm text-stone-600">Announcement bar, hero banners, contacts and legal pages. Designs are managed on the Designs page.</p>
+        <StorefrontForm sf={sf} designs={designRows.filter((d) => d.published).map((d) => ({ slug: d.slug, name: d.name_en || d.name_id }))} />
       </section>
 
       <section className="card p-5" aria-labelledby="promo-h">

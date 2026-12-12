@@ -10,6 +10,7 @@ import { isLocale } from "@/lib/format";
 import { appUrl } from "@/lib/util";
 import { storeLocale } from "@/lib/storeLocale";
 import { STORE } from "@/lib/i18n/store";
+import { designName } from "@/lib/designName";
 
 export async function setStoreLocaleAction(locale: string) {
   if (!isLocale(locale)) return;
@@ -44,7 +45,7 @@ export async function startCheckoutAction(_: CheckoutState, fd: FormData): Promi
       coupleLabel: values.couple ?? "",
       eventDate: values.eventDate ?? "",
       packageCode: values.package ?? "",
-      theme: values.theme ?? "",
+      design: values.design ?? "",
       locale: values.invLocale ?? locale,
       discountCode: values.discount,
     });
@@ -61,7 +62,7 @@ export async function startCheckoutAction(_: CheckoutState, fd: FormData): Promi
 
   let url: string;
   try {
-    const theme = t.themes[co.theme].name;
+    const theme = (await designName(db, co.design_slug ?? co.theme, locale)) ?? co.theme;
     const pkg = t.packages[co.package_code as "klasik" | "potret"].name;
     url = (
       await createSnapTransaction({

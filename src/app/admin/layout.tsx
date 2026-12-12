@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
           <nav className="flex gap-4 text-sm" aria-label="Seller menu">
             <Link href="/admin" className="hover:underline">Dashboard</Link>
+            <Link href="/admin/desain" className="hover:underline">Designs</Link>
             <Link href="/admin/toko" className="hover:underline">Store &amp; promo</Link>
             <a href="/" target="_blank" className="hover:underline">View store ↗</a>
           </nav>

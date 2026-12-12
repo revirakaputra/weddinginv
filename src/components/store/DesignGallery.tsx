@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+import PhoneMockup from "./PhoneMockup";
+
+type Labels = { mobile: string; gallery: string; showImage: string /* "{n}" = nomor gambar */; previewOf: string };
+
+/** Area pratinjau: undangan asli di bingkai HP (dimuat saat dipilih), gambar bawaan, dan galeri dari penjual. */
+export default function DesignGallery({ name, live, art, images, labels }: { name: string; live: string; art: React.ReactNode; images: string[]; labels: Labels }) {
+  const [sel, setSel] = useState(0); // 0 = HP (live), 1 = gambar bawaan, 2.. = galeri
+  const [loaded, setLoaded] = useState(false);
+  const thumbs = 2 + images.length;
+  return (
+    <div>
+      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl border border-gold-300/60 bg-gradient-to-br from-ivory-100 to-olive-50 p-4 sm:aspect-[5/5]">
+        {sel === 0 && (
+          <PhoneMockup className="h-full">
+            <div className="relative h-full w-full">
+              {!loaded && <div className="absolute inset-0">{art}</div>}
+              <iframe src={live} title={labels.previewOf} loading="lazy" onLoad={() => setLoaded(true)} className="relative h-full w-full border-0" />
+            </div>
+          </PhoneMockup>
+        )}
+        {sel === 1 && <div className="h-full w-full overflow-hidden rounded-2xl">{art}</div>}
+        {sel >= 2 && <img src={images[sel - 2]} alt={`${name} ${sel - 1}`} className="max-h-full w-auto rounded-2xl object-contain" />}
+      </div>
+      <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label={labels.gallery}>
+        {Array.from({ length: thumbs }, (_, k) => (
+          <li key={k} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => setSel(k)}
+              aria-label={k === 0 ? labels.mobile : labels.showImage.replace("{n}", String(k))}
+              aria-pressed={sel === k}
+              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-xl border-2 bg-white text-[0.6rem] font-semibold text-olive-800 ${sel === k ? "border-olive-700" : "border-stone-200 hover:border-olive-400"}`}
+            >
+              {k === 0 ? "▶ HP" : k === 1 ? <span className="pointer-events-none h-full w-full">{art}</span> : <img src={images[k - 2]} alt="" loading="lazy" className="h-full w-full object-cover" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

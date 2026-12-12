@@ -4,6 +4,7 @@ import { getCheckout } from "@/lib/store";
 import { syncCheckout } from "@/lib/storeSync";
 import { storeLocale } from "@/lib/storeLocale";
 import { STORE } from "@/lib/i18n/store";
+import { designName } from "@/lib/designName";
 import { formatRupiah } from "@/lib/format";
 import StoreHeader from "@/components/store/StoreHeader";
 import AutoRefresh from "@/components/store/AutoRefresh";
@@ -33,14 +34,14 @@ export default async function Done({ searchParams }: { searchParams: Promise<{ o
           <div className="card mt-8 p-5 text-left text-sm">
             <p className="text-stone-500">{t.orderNo}</p>
             <p className="font-mono font-semibold text-ink">{co.id}</p>
-            <p className="mt-3 text-stone-700">{co.couple_label} · {t.themes[co.theme].name} · {t.packages[co.package_code as "klasik" | "potret"].name}</p>
+            <p className="mt-3 text-stone-700">{co.couple_label} · {(await designName(await getDb(), co.design_slug ?? co.theme, locale)) ?? co.theme} · {t.packages[co.package_code as "klasik" | "potret"].name}</p>
             <p className="font-semibold text-ink">{formatRupiah(co.amount_idr)}</p>
             {state === "paid" && !co.email_sent_at && <p className="mt-3 text-amber-700">{t.emailPending}</p>}
           </div>
         )}
         {state === "pending" && <AutoRefresh seconds={6} />}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {state === "failed" && <Link href="/#desain" className="btn-primary">{t.tryAgain}</Link>}
+          {state === "failed" && <Link href="/desain" className="btn-primary">{t.tryAgain}</Link>}
           <Link href="/" className="btn-secondary">{t.home}</Link>
         </div>
       </main>

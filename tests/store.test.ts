@@ -29,7 +29,7 @@ afterEach(() => {
 
 const input = (over: Partial<Parameters<typeof createCheckout>[1]> = {}) => ({
   email: "Beli@Contoh.test", name: "Sari", coupleLabel: "Sari & Bayu", eventDate: "2099-03-20",
-  packageCode: "potret", theme: "burgundy", locale: "en", ...over,
+  packageCode: "potret", design: "burgundy", locale: "en", ...over,
 });
 
 describe("toko", () => {

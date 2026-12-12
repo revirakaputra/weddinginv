@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 /** Pop-up promo saat pertama kali membuka situs (sekali per sesi browser). Diatur penjual di /admin/toko. */
@@ -55,7 +56,7 @@ export default function PromoPopup(p: { title: string; body: string; code: strin
           </button>
         )}
         {copied && <p role="status" className="mt-2 text-xs text-olive-700">{p.copiedLabel}</p>}
-        <a href="#desain" onClick={close} className="btn-primary mt-6 w-full rounded-full py-3">{p.cta}</a>
+        <Link href="/desain" onClick={close} className="btn-primary mt-6 w-full rounded-full py-3">{p.cta}</Link>
       </div>
     </dialog>
   );

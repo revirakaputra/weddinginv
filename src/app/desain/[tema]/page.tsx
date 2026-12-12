@@ -1,82 +1,88 @@
-// Pratinjau desain untuk calon pembeli: data contoh, tanpa database & tanpa menyimpan apa pun.
+// Halaman detail desain (seperti halaman produk): galeri pratinjau, pilih paket, pesan, dan desain terkait.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import InvitationView, { type InvitationData } from "@/components/invitation/InvitationView";
-import { isTheme } from "@/lib/services";
+import { getDb } from "@/lib/db";
+import { listPackages } from "@/lib/services";
+import { getPromo } from "@/lib/store";
+import { categoryLabel, colorLabel, getPublishedDesign, publishedDesigns, relatedDesigns } from "@/lib/catalog";
 import { storeLocale } from "@/lib/storeLocale";
-import { STORE } from "@/lib/i18n/store";
-import { salutation, type Locale } from "@/lib/format";
-import { DEFAULT_MUSIC_URL } from "@/lib/music";
+import { SF } from "@/lib/i18n/storefront";
+import StoreHeader from "@/components/store/StoreHeader";
+import StoreFooter from "@/components/store/StoreFooter";
+import ProductCard from "@/components/store/ProductCard";
+import DesignGallery from "@/components/store/DesignGallery";
+import PackagePicker from "@/components/store/PackagePicker";
+import DesignArt from "@/components/store/DesignArt";
 
 export const dynamic = "force-dynamic";
-export const metadata = { robots: { index: false } };
 
-function sample(theme: InvitationData["theme"], pkg: "klasik" | "potret", locale: Locale): InvitationData {
-  const d = new Date(Date.now() + 75 * 86400000);
-  const date = d.toISOString().slice(0, 10);
-  const id = locale === "id";
-  return {
-    packageCode: pkg,
-    theme,
-    brideName: "Rani",
-    groomName: "Arga",
-    coupleLabel: "Rani & Arga",
-    greeting: id
-      ? "Dengan memohon rahmat Tuhan, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami."
-      : "With joyful hearts, we request the pleasure of your company on our wedding day.",
-    eventDate: date,
-    eventTime: "11:00",
-    timezone: "Asia/Jakarta",
-    venueName: "Pendopo Sekar Melati",
-    address: "Jl. Kenanga Raya No. 12, Jakarta Selatan",
-    routeUrl: null,
-    photoUrl: pkg === "potret" ? "/showcase/couple.svg" : null,
-    focusX: 50,
-    focusY: 35,
-    salutation: salutation("Amar Maulana", 2, "", locale),
-    pax: 2,
-    rsvp: "belum",
-    locale,
-    extras: {
-      opening: id ? "Assalamu'alaikum Wr. Wb." : "",
-      brideFull: "Rani Puspitasari",
-      groomFull: "Arga Wiratama",
-      brideParents: id ? "Putri dari Bapak Hartono & Ibu Sri" : "Daughter of Mr. Hartono & Mrs. Sri",
-      groomParents: id ? "Putra dari Bapak Wijaya & Ibu Lestari" : "Son of Mr. Wijaya & Mrs. Lestari",
-      akad: { enabled: true, date, time: "08:00", venue: "Masjid Al-Ikhlas", address: "Jl. Melati No. 3, Jakarta Selatan", mapsUrl: "" },
-      livestreamUrl: "https://youtube.com/",
-      story: [
-        { title: id ? "Pertama bertemu" : "How we met", date: "2019", text: id ? "Bertemu di perpustakaan kampus." : "We met at the campus library." },
-        { title: id ? "Lamaran" : "The proposal", date: "2025", text: id ? "Di tepi pantai saat senja." : "On the beach at sunset." },
-      ],
-      gifts: [{ bank: "BCA", number: "1234567890", holder: "Rani Puspitasari" }],
-      wishesEnabled: true,
-    },
-    akadRouteUrl: null,
-    countdown: `${date}T08:00`,
-    tzOffsetMin: 420,
-    calendarUrl: null,
-    musicUrl: DEFAULT_MUSIC_URL,
-    wishes: [{ id: "contoh-1", name: "Budi & Partner", message: id ? "Selamat menempuh hidup baru!" : "Congratulations to you both!", created_at: new Date().toISOString() }],
-  };
+export async function generateMetadata({ params }: { params: Promise<{ tema: string }> }) {
+  const d = await getPublishedDesign(await getDb(), (await params).tema, await storeLocale());
+  return d ? { title: d.name, description: d.description } : {};
 }
 
-export default async function DesignPreview({ params, searchParams }: { params: Promise<{ tema: string }>; searchParams: Promise<{ paket?: string }> }) {
+export default async function DesignDetail({ params, searchParams }: { params: Promise<{ tema: string }>; searchParams: Promise<{ paket?: string }> }) {
   const { tema } = await params;
-  const { paket } = await searchParams;
-  if (!isTheme(tema)) notFound();
-  const pkg = paket === "potret" ? "potret" : "klasik";
+  const sp = await searchParams;
   const locale = await storeLocale();
-  const t = STORE[locale];
+  const t = SF[locale];
+  const db = await getDb();
+  const [design, all, pkgs, promo] = await Promise.all([getPublishedDesign(db, tema, locale), publishedDesigns(db, locale), listPackages(db), getPromo(db)]);
+  if (!design) notFound();
+  const offered = pkgs.filter((p) => design.packages.includes(p.code));
+  const related = relatedDesigns(all, design);
+  const initial = design.packages.includes(sp.paket as "potret") ? (sp.paket as "klasik" | "potret") : offered[0].code;
+  const embed = (pkg: string) => `/desain/${design.slug}/pratinjau?paket=${pkg}&embed=1`;
+
   return (
-    <>
-      <div className="fixed inset-x-0 top-0 z-[70] flex items-center gap-2 bg-ink/90 px-3 py-2 text-xs text-ivory-50 backdrop-blur sm:text-sm">
-        <Link href="/#desain" className="rounded-full px-2 py-1 hover:bg-white/10">{t.back}</Link>
-        <span className="hidden flex-1 truncate text-center sm:block">{t.demoBanner} · {t.themes[tema].name} · {t.packages[pkg].name}</span>
-        <span className="flex-1 sm:hidden" />
-        <Link href={`/beli?tema=${tema}&paket=${pkg}`} className="rounded-full bg-gold-400 px-4 py-1.5 font-semibold text-ink">{t.demoBuy}</Link>
-      </div>
-      <InvitationView mode="preview" data={sample(tema, pkg, locale)} />
-    </>
+    <div className="paper min-h-screen" lang={locale}>
+      <StoreHeader locale={locale} />
+      <main className="mx-auto max-w-7xl px-4 pb-4 pt-6">
+        <nav aria-label="Breadcrumb" className="text-sm text-stone-500">
+          <ol className="flex flex-wrap gap-2">
+            <li><Link href="/" className="hover:underline">{t.catalog.home}</Link></li><li aria-hidden>/</li>
+            <li><Link href="/desain" className="hover:underline">{t.catalog.title}</Link></li><li aria-hidden>/</li>
+            <li><Link href={`/desain?kategori=${design.category}`} className="hover:underline">{categoryLabel(design.category, locale)}</Link></li><li aria-hidden>/</li>
+            <li aria-current="page" className="text-ink">{design.name}</li>
+          </ol>
+        </nav>
+
+        <div className="mt-5 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+          <DesignGallery
+            name={design.name}
+            live={embed(initial)}
+            art={<DesignArt design={design} eager />}
+            images={design.gallery}
+            labels={{ mobile: t.detail.mobile, gallery: t.detail.gallery, showImage: t.detail.showImage, previewOf: t.detail.previewOf(design.name) }}
+          />
+
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-600">{categoryLabel(design.category, locale)}</p>
+            <h1 className="mt-1 font-serif text-4xl italic text-olive-800 sm:text-5xl">{design.name}</h1>
+            {design.description && <p className="mt-3 leading-relaxed text-stone-700">{design.description}</p>}
+            {design.colors.length > 0 && <p className="mt-2 text-sm text-stone-500">{design.colors.map((c) => colorLabel(c, locale)).join(" · ")}</p>}
+
+            <PackagePicker
+              locale={locale}
+              design={design.slug}
+              demo={design.demoUrl}
+              initial={initial}
+              code={promo.enabled ? promo.code : ""}
+              packages={offered.map((p) => ({ code: p.code, price: p.price_idr, photo: !!p.allows_photo, quota: p.default_quota, days: p.default_active_days_after_event }))}
+            />
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section aria-labelledby="terkait" className="mt-16">
+            <h2 id="terkait" className="mb-5 font-serif text-3xl italic text-olive-800">{t.detail.related}</h2>
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {related.map((d) => <li key={d.slug}><ProductCard d={d} locale={locale} now={Date.now()} /></li>)}
+            </ul>
+          </section>
+        )}
+      </main>
+      <StoreFooter locale={locale} />
+    </div>
   );
 }
