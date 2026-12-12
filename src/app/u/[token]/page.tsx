@@ -8,6 +8,7 @@ import { CoverPage, ExpiredPage, InvalidPage, LockedPage } from "@/components/in
 import { normalizeWhatsapp } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
 import { BurgundyCover } from "@/components/invitation/burgundy/BurgundyInvitation";
+import { VelvetCover } from "@/components/invitation/velvet/VelvetInvitation";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,9 @@ export default async function GuestPage({ params, searchParams }: Props) {
     case "expired":
       return <ExpiredPage couple={v.event.couple_label} locale={v.event.invitation_locale} />;
     case "cover":
+      if (v.event.theme === "tirai-beludru") {
+        return <VelvetCover token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;
+      }
       if (v.event.theme === "burgundy") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name, v.event.groom_name] : v.event.couple_label.split(/\s*&\s*/);
         return <BurgundyCover token={token} names={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} note={guestT(v.event.invitation_locale).coverNote} />;

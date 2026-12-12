@@ -5,6 +5,14 @@ export default function DesignArt({ design, className = "", eager = false }: { d
   if (design.thumbnail) {
     return <img src={design.thumbnail} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={`h-full w-full object-cover ${className}`} />;
   }
+  if (design.theme === "tirai-beludru") {
+    return (
+      <div className={`@container relative grid h-full w-full place-items-center overflow-hidden bg-[#260a13] ${className}`}>
+        <img src="/themes/tirai-beludru/curtain.webp" alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <span className="relative bg-[#240912]/65 px-2 py-1 text-center font-serif text-[10cqw] italic leading-none text-[#fff2d9]">{design.name}</span>
+      </div>
+    );
+  }
   if (design.theme === "burgundy") {
     return (
       <div className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-[#3a0d16] ${className}`}>

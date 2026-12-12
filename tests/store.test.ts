@@ -42,16 +42,16 @@ describe("toko", () => {
     expect(applyPercent(49000, 60)).toEqual({ discount: 29400, amount: 19600 });
   });
 
-  it("checkout lunas membuat client + acara sekali saja, memakai kuota kode", async () => {
+  it.each(["burgundy", "tirai-beludru"])("checkout %s membuat client + acara sekali saja, memakai kuota kode", async (design) => {
     await saveDiscount(db, { code: "DISKON60", percent: 60, maxUses: 1, expiresOn: null });
-    const co = await createCheckout(db, input({ discountCode: "diskon60" }));
+    const co = await createCheckout(db, input({ design, discountCode: "diskon60" }));
     expect(co.amount_idr).toBe(19600);
     const a = await fulfillCheckout(db, co.id, "qris");
     const b = await fulfillCheckout(db, co.id, "qris"); // webhook + halaman selesai
     expect(a?.status).toBe("paid");
     expect(b?.event_id).toBe(a?.event_id);
     const ev = (await getEvent(db, a!.event_id!))!;
-    expect(ev.theme).toBe("burgundy");
+    expect(ev.theme).toBe(design);
     expect(ev.invitation_locale).toBe("en");
     expect(ev.payment_status).toBe("lunas");
     expect((await db.all("SELECT id FROM events")).length).toBe(1);

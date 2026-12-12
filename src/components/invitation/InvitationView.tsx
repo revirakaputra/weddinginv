@@ -10,6 +10,7 @@ import Countdown from "./Countdown";
 import CopyButton from "./CopyButton";
 import Wishes from "./Wishes";
 import BurgundyInvitation from "./burgundy/BurgundyInvitation";
+import VelvetInvitation from "./velvet/VelvetInvitation";
 import type { Theme } from "@/lib/services";
 
 export type InvitationData = {
@@ -252,6 +253,7 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
+  if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;
   const usePhoto = data.packageCode === "potret" && !!data.photoUrl;
   const x = GUEST_EXTRA[data.locale];
   return (
