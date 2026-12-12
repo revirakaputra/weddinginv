@@ -186,8 +186,7 @@ menang), hapus tamu, reset, ganti link, kedaluwarsa, aturan foto per paket, dan 
 
 ## Online gratis: Netlify + Turso + Cloudflare R2
 
-Paket gratis ketiganya cukup untuk tahap awal. Biaya hanya domain (opsional). Lihat juga kartu
-**"Pemakaian bulan ini"** di `/admin` untuk memantau perkiraan kuota.
+Paket gratis ketiganya cukup untuk tahap awal. Biaya hanya domain (opsional).
 
 > Perhatian: Vercel paket Hobby tidak boleh dipakai untuk usaha; karena itu panduan ini memakai Netlify.
 > Netlify tidak punya disk permanen, jadi **database harus Turso dan foto harus R2** (aplikasi menolak menyimpan
@@ -239,7 +238,6 @@ Jangan jalankan `db:seed` ke Turso (itu data demo). Setelah selesai, kembalikan 
 
 - Netlify → **Usage & billing** (kredit bulanan; situs berhenti sementara bila habis, terisi ulang tiap siklus).
 - Cloudflare → **R2 → Overview**; Turso → database → **Usage**.
-- Kartu **Pemakaian bulan ini** di `/admin`: jumlah undangan dibuka, RSVP, dan perkiraan kredit (status Aman / Waspada ≥70% / Kritis ≥90%).
 - Hemat kredit: kumpulkan perubahan lalu deploy sekaligus; foto diambil langsung dari R2 lewat link bertanda tangan
   (berlaku 10 menit), jadi tidak membebani bandwidth Netlify.
 

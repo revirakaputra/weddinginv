@@ -286,10 +286,7 @@ export async function adminStats(db: Db) {
   return { clients, active, soon, expired, total: all.length };
 }
 
-/**
- * Pemakaian bulan berjalan (zona WIB) untuk memantau kuota hosting gratis.
- * Dihitung dari data aplikasi sendiri, jadi hanya perkiraan; angka resmi ada di dashboard Netlify.
- */
+/** Aktivitas undangan bulan berjalan (zona WIB) dan jumlah foto yang tersimpan. */
 export async function monthlyUsage(db: Db, now = new Date()) {
   const wib = new Date(now.getTime() + 7 * 3600000);
   const startWib = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), 1) - 7 * 3600000;
