@@ -15,8 +15,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <span className="font-serif text-xl italic">Digital Invitations</span>
           </Link>
           <nav className="flex gap-4 text-sm" aria-label="Seller menu">
-            <Link href="/admin" className="hover:underline">Orders</Link>
-            <Link href="/admin/paket" className="hover:underline">Packages &amp; pricing</Link>
+            <Link href="/admin" className="hover:underline">Dashboard</Link>
+            <Link href="/admin/toko" className="hover:underline">Store &amp; promo</Link>
+            <a href="/" target="_blank" className="hover:underline">View store ↗</a>
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-olive-100 sm:inline">{user.email}</span>

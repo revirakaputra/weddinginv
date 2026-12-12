@@ -6,9 +6,9 @@ import { newAccessLinkAction, updateOrderAction } from "../../actions";
 import SubmitButton from "@/components/SubmitButton";
 import CopyButton from "@/components/CopyButton";
 
-export function OrderConfigForm(p: { eventId: string; packages: { code: string; name: string }[]; pkg: string; quota: number; used: number; activeUntil: string; payment: string }) {
+export function OrderConfigForm(p: { eventId: string; packages: { code: string; name: string }[]; pkg: string; quota: number; used: number; activeUntil: string }) {
   const { state, pending, onSubmit } = useStableAction(updateOrderAction, null);
-  const [v, setV] = useState({ package: p.pkg, quota: String(p.quota), activeUntil: p.activeUntil, payment: p.payment });
+  const [v, setV] = useState({ package: p.pkg, quota: String(p.quota), activeUntil: p.activeUntil });
   const bind = (k: keyof typeof v) => ({ name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV({ ...v, [k]: e.target.value }) });
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -30,13 +30,6 @@ export function OrderConfigForm(p: { eventId: string; packages: { code: string; 
           <label htmlFor="activeUntil" className="label">Active until</label>
           <input id="activeUntil" {...bind("activeUntil")} type="date" required className="input" />
         </div>
-      </div>
-      <div>
-        <label htmlFor="payment" className="label">Payment status</label>
-        <select id="payment" {...bind("payment")} className="input">
-          <option value="belum">Unpaid</option>
-          <option value="lunas">Paid</option>
-        </select>
       </div>
       {state?.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       {state?.ok && <p role="status" className="rounded-lg bg-olive-50 px-3 py-2 text-sm text-olive-700">{state.ok}</p>}

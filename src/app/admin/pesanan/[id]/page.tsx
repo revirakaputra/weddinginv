@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getEvent, listGuests, listPackages } from "@/lib/services";
 import { eventStatus, formatJam, formatRupiah, formatTanggal, packageName, tzAbbr } from "@/lib/format";
-import { PackageBadge, PaymentBadge, StatusBadge } from "@/components/admin/Badges";
+import { PackageBadge, StatusBadge } from "@/components/admin/Badges";
 import { OrderConfigForm, AccessLinkForm } from "./Forms";
+import ResendEmailForm from "./ResendEmailForm";
+import type { CheckoutRow } from "@/lib/store";
 
 export const metadata = { title: "Order details — Seller Area" };
 
@@ -16,11 +18,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
   const owner = (await db.get<{ email: string; name: string; has_pw: number }>("SELECT email, name, password_hash IS NOT NULL AS has_pw FROM users WHERE id = ?", ev.owner_user_id))!;
   const guests = await listGuests(db, id);
   const packages = (await listPackages(db)).map((p) => ({ code: p.code, name: packageName(p.code, "en") }));
+  const co = await db.get<CheckoutRow>("SELECT * FROM checkouts WHERE event_id = ? AND status = 'paid'", id);
   const count = (f: (g: (typeof guests)[number]) => boolean) => guests.filter(f).length;
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-olive-700 hover:underline">← Back to orders</Link>
+      <Link href="/admin" className="text-sm text-olive-700 hover:underline">← Back to dashboard</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Order details</p>
@@ -28,7 +31,6 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <div className="mt-2 flex flex-wrap gap-1.5">
             <PackageBadge code={ev.package_code} />
             <StatusBadge status={eventStatus(ev.active_until)} />
-            <PaymentBadge status={ev.payment_status} />
           </div>
         </div>
         <a href={`/pratinjau/acara/${ev.id}`} target="_blank" className="btn-secondary">Preview invitation ↗</a>
@@ -40,10 +42,23 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <p className="mb-4 text-sm text-stone-600">
             Price at order: {formatRupiah(ev.price_idr)} · Ends: <strong>{formatTanggal(ev.active_until, true, "en")}</strong>
           </p>
-          <OrderConfigForm eventId={ev.id} packages={packages} pkg={ev.package_code} quota={ev.link_quota} used={guests.length} activeUntil={ev.active_until} payment={ev.payment_status} />
+          <OrderConfigForm eventId={ev.id} packages={packages} pkg={ev.package_code} quota={ev.link_quota} used={guests.length} activeUntil={ev.active_until} />
         </section>
 
         <div className="space-y-6">
+          {co && (
+            <section className="card p-5">
+              <h2 className="font-bold text-ink">Store purchase</h2>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-xs text-stone-500">Order no.</dt><dd className="font-mono text-xs">{co.id}</dd></div>
+                <div><dt className="text-xs text-stone-500">Paid</dt><dd className="font-semibold">{formatRupiah(co.amount_idr)}{co.discount_code ? ` (code ${co.discount_code})` : ""}</dd></div>
+                <div><dt className="text-xs text-stone-500">Method</dt><dd>{co.payment_type ?? "—"}</dd></div>
+                <div><dt className="text-xs text-stone-500">Access email</dt><dd>{co.email_sent_at ? "Sent" : <span className="text-amber-700">Not sent{co.email_error ? `: ${co.email_error}` : ""}</span>}</dd></div>
+              </dl>
+              <ResendEmailForm checkoutId={co.id} />
+            </section>
+          )}
+
           <section className="card p-5">
             <h2 className="font-bold text-ink">Client account</h2>
             <p className="mt-1 text-sm">{owner.email}</p>

@@ -3,9 +3,10 @@ import { getDb } from "@/lib/db";
 import { adminStats, listOrders, monthlyUsage } from "@/lib/services";
 import UsageCard from "@/components/admin/UsageCard";
 import { eventStatus, formatTanggal } from "@/lib/format";
-import { PackageBadge, PaymentBadge, StatusBadge } from "@/components/admin/Badges";
+import { PackageBadge, StatusBadge } from "@/components/admin/Badges";
+import { formatRupiah } from "@/lib/format";
 
-export const metadata = { title: "Orders — Seller Area" };
+export const metadata = { title: "Dashboard — Seller Area" };
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ q?: string; paket?: string; status?: string }> }) {
   const sp = await searchParams;
@@ -14,16 +15,27 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const usage = await monthlyUsage(db);
   const rows = await listOrders(db, { q: sp.q?.trim(), pkg: sp.paket, status: sp.status });
   const filtered = !!(sp.q || sp.paket || sp.status);
+  const sales = (await db.get<{ n: number; total: number | null; month: number | null }>(
+    "SELECT COUNT(*) AS n, SUM(amount_idr) AS total, SUM(CASE WHEN paid_at >= ? THEN amount_idr ELSE 0 END) AS month FROM checkouts WHERE status = 'paid'",
+    new Date(Date.now() - 30 * 86400000).toISOString(),
+  ))!;
+  const emailIssues = new Set((await db.all<{ event_id: string }>("SELECT event_id FROM checkouts WHERE status = 'paid' AND email_sent_at IS NULL")).map((r) => r.event_id));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-olive-600">Seller Area</p>
-          <h1 className="text-2xl font-bold text-ink">Orders &amp; clients</h1>
+          <h1 className="text-2xl font-bold text-ink">Dashboard &amp; clients</h1>
+          <p className="text-sm text-stone-600">Clients are created automatically when they pay in the store.</p>
         </div>
-        <Link href="/admin/pesanan/baru" className="btn-primary">+ New order</Link>
       </div>
+
+      <section aria-label="Sales" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Paid orders</p><p className="mt-1 text-3xl font-bold text-olive-700">{sales.n}</p></div>
+        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Revenue (all time)</p><p className="mt-1 text-2xl font-bold text-olive-700">{formatRupiah(sales.total ?? 0)}</p></div>
+        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Revenue (last 30 days)</p><p className="mt-1 text-2xl font-bold text-olive-700">{formatRupiah(sales.month ?? 0)}</p></div>
+      </section>
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
@@ -62,7 +74,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <option value="aktif">Active</option>
             <option value="segera">Ending soon</option>
             <option value="kedaluwarsa">Expired</option>
-            <option value="belum-bayar">Unpaid</option>
           </select>
         </div>
         <button className="btn-secondary">Apply</button>
@@ -72,8 +83,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {rows.length === 0 ? (
         <div className="card p-10 text-center">
           <p className="font-semibold text-ink">{filtered ? "No matching orders." : "No orders yet."}</p>
-          <p className="mt-1 text-sm text-stone-600">{filtered ? "Try a different keyword or filter." : "Start by creating the first order for your client."}</p>
-          {!filtered && <Link href="/admin/pesanan/baru" className="btn-primary mt-4">Create first order</Link>}
+          <p className="mt-1 text-sm text-stone-600">{filtered ? "Try a different keyword or filter." : "New clients appear here automatically after they pay in the store."}</p>
         </div>
       ) : (
         <>
@@ -101,7 +111,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                     <td className="px-4 py-3 tabular-nums">{r.used}/{r.link_quota}</td>
                     <td className="px-4 py-3">{formatTanggal(r.event_date, false, "en")}</td>
                     <td className="px-4 py-3">{formatTanggal(r.active_until, false, "en")}</td>
-                    <td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} /><PaymentBadge status={r.payment_status} /></div></td>
+                    <td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} />{emailIssues.has(r.id) && <span className="badge bg-amber-100 text-amber-800">Email not sent</span>}</div></td>
                     <td className="px-4 py-3 text-right"><Link href={`/admin/pesanan/${r.id}`} className="btn-secondary btn-sm">Manage</Link></td>
                   </tr>
                 ))}
@@ -125,7 +135,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <div><dt className="text-stone-500">Ends</dt><dd className="font-semibold">{formatTanggal(r.active_until, false, "en")}</dd></div>
                 </dl>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} /><PaymentBadge status={r.payment_status} /></div>
+                  <div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} />{emailIssues.has(r.id) && <span className="badge bg-amber-100 text-amber-800">Email not sent</span>}</div>
                   <Link href={`/admin/pesanan/${r.id}`} className="btn-primary btn-sm">Manage</Link>
                 </div>
               </li>

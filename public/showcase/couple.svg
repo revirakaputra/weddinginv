@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c8"/><stop offset="0.6" stop-color="#e9c99a"/><stop offset="1" stop-color="#b9a27a"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.38" r="0.35"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#sky)"/>
+  <rect width="1200" height="1500" fill="url(#sun)"/>
+  <path d="M0 1150 C 300 1080, 500 1120, 700 1090 S 1100 1060, 1200 1100 V1500 H0Z" fill="#7d8656"/>
+  <path d="M0 1260 C 350 1200, 700 1250, 1200 1210 V1500 H0Z" fill="#5d6740"/>
+  <g fill="#3b3527">
+    <circle cx="520" cy="470" r="78"/>
+    <path d="M430 560 Q520 530 610 560 L650 900 Q520 940 400 900 Z"/>
+    <path d="M400 880 Q520 920 650 880 L720 1250 Q520 1300 330 1250 Z" fill="#fbf6ea"/>
+    <circle cx="700" cy="450" r="74"/>
+    <path d="M620 540 Q700 515 790 540 L800 1240 L740 1240 L705 900 L680 1240 L615 1240 Z" fill="#2f3a28"/>
+  </g>
+  <path d="M440 520 Q520 420 600 520" fill="#fbf6ea" opacity="0.85"/>
+</svg>

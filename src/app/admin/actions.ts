@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { AppError, createAccessLink, createOrder, getEvent, getUserByEmail, updateOrderConfig, updatePackage } from "@/lib/services";
 import { appUrl } from "@/lib/util";
+import { deleteDiscount, getCheckout, savePromo, saveDiscount, sendAccessEmail, setDiscountActive, type Promo } from "@/lib/store";
 
 export type OrderState =
   | null
@@ -47,7 +48,7 @@ export async function updateOrderAction(_: SimpleState, fd: FormData): Promise<S
       packageCode: String(fd.get("package")),
       linkQuota: Number(fd.get("quota")),
       activeUntil: String(fd.get("activeUntil")),
-      paymentStatus: String(fd.get("payment")),
+      paymentStatus: "lunas",
     });
     revalidatePath(`/admin/pesanan/${id}`);
     revalidatePath("/admin");
@@ -75,4 +76,59 @@ export async function updatePackageAction(_: SimpleState, fd: FormData): Promise
   } catch (e) {
     return { error: e instanceof AppError ? e.text("en") : "Could not save." };
   }
+}
+
+// ---------- Toko: promo, kode diskon, email ----------
+export async function savePromoAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
+  await requireAdmin();
+  const g = (k: string) => String(fd.get(k) ?? "");
+  const p: Promo = {
+    enabled: fd.get("enabled") === "on",
+    title: { id: g("title_id"), en: g("title_en") },
+    body: { id: g("body_id"), en: g("body_en") },
+    code: g("code"),
+    cta: { id: g("cta_id"), en: g("cta_en") },
+  };
+  await savePromo(await getDb(), p);
+  revalidatePath("/admin/toko");
+  revalidatePath("/");
+  return { ok: p.enabled ? "Pop-up saved and shown to new visitors." : "Pop-up saved (turned off)." };
+}
+
+export async function saveDiscountAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
+  await requireAdmin();
+  try {
+    const max = String(fd.get("maxUses") ?? "").trim();
+    const code = await saveDiscount(await getDb(), {
+      code: String(fd.get("code") ?? ""),
+      percent: Number(fd.get("percent")),
+      maxUses: max ? Number(max) : null,
+      expiresOn: String(fd.get("expiresOn") ?? "") || null,
+    });
+    revalidatePath("/admin/toko");
+    return { ok: `Code ${code} saved.` };
+  } catch (e) {
+    return { error: e instanceof AppError ? e.text("en") : "Could not save the code." };
+  }
+}
+
+export async function discountToggleAction(fd: FormData) {
+  await requireAdmin();
+  const code = String(fd.get("code") ?? "");
+  const op = String(fd.get("op") ?? "");
+  const db = await getDb();
+  if (op === "delete") await deleteDiscount(db, code);
+  else await setDiscountActive(db, code, op === "on");
+  revalidatePath("/admin/toko");
+}
+
+export async function resendEmailAction(_: SimpleState, fd: FormData): Promise<SimpleState> {
+  await requireAdmin();
+  const id = String(fd.get("checkoutId") ?? "");
+  const db = await getDb();
+  const co = await getCheckout(db, id);
+  if (!co) return { error: "Order not found." };
+  const r = await sendAccessEmail(db, id);
+  if (co.event_id) revalidatePath(`/admin/pesanan/${co.event_id}`);
+  return r.ok ? { ok: `Email sent to ${co.email}.` } : { error: `Email failed: ${r.error}` };
 }
