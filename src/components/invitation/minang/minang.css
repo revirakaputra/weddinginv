@@ -1,0 +1,153 @@
+@font-face {
+  font-family: "Minang Script";
+  src: url('/themes/minangkabau/pinyon-script.woff2') format("woff2");
+  font-display: swap;
+}
+.theme-minang {
+  --mn-wine: #582631;
+  --mn-cream: #f5e9d6;
+  --mn-print: #97674727;
+  min-height: 100svh;
+  background: linear-gradient(#2c211b60,#2c211ba0), url('/themes/minangkabau/sianok.webp') center / cover fixed;
+  color: #2d201e;
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+.theme-minang > :not(.mn-cover) { width: min(100%, 38rem); margin-inline: auto; background: var(--mn-cream); }
+.theme-minang .mn-kicker { font: 600 .73rem/1.5 system-ui, sans-serif; letter-spacing: .17em; text-transform: uppercase; }
+.theme-minang .mn-names { font: 400 clamp(3.2rem, 11vw, 5.8rem)/1.12 "Minang Script", cursive; overflow-wrap: anywhere; }
+.mn-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: min(840px, 100svh);
+  padding: clamp(4.1rem, 12vh, 6rem) 1rem 2rem;
+  text-align: center;
+  color: var(--mn-wine);
+  background: linear-gradient(transparent 72%, #442b2080), url('/themes/minangkabau/landskap-utama.webp') center 62% / cover;
+}
+.mn-hero h1 { margin: .7rem 0 .5rem; position: relative; z-index: 1; }
+.mn-hero > img { position: absolute; bottom: 0; width: 43%; mask-image: linear-gradient(to top, transparent, #000 25%); animation: mn-sway 7s ease-in-out infinite alternate; }
+.mn-hero-fern { left: -11%; }
+.mn-hero-bloom { right: -4%; animation-direction: alternate-reverse !important; }
+.mn-sky, .mn-hero-leaves { position: absolute; inset: 0; pointer-events: none; }
+.mn-sky i { position: absolute; left: -24px; top: 36%; width: 19px; height: 9px; opacity: 0; animation: mn-flight 14s -1.1s linear infinite; }
+.mn-sky i:nth-child(2) { top: 40%; scale: .72; animation-delay: 0s; }
+.mn-sky i:nth-child(3) { top: 38%; scale: .58; animation-delay: .7s; }
+.mn-sky i::before, .mn-sky i::after {
+  position: absolute; top: 0; width: 52%; height: 100%; content: ""; background: #5d483c;
+  clip-path: polygon(0 15%, 34% 22%, 66% 40%, 100% 53%, 93% 67%, 63% 56%, 28% 35%);
+  animation: mn-wing .7s ease-in-out infinite alternate;
+}
+.mn-sky i::before { left: 0; transform-origin: right center; }
+.mn-sky i::after { right: 0; scale: -1 1; transform-origin: left center; }
+.mn-hero-leaves i {
+  position: absolute; top: -14px; left: 11%; width: 8px; height: 11px; opacity: 0;
+  background: #886948; border-radius: 80% 8% 75% 10%; animation: mn-fall 12s -4s linear infinite;
+}
+.mn-hero-leaves i:nth-child(2) { left: 87%; animation-duration: 14s; animation-delay: -1s; background: #a46654; }
+.mn-hero-leaves i:nth-child(3) { left: 19%; scale: .7; animation-duration: 9s; animation-delay: -5s; }
+.mn-hero-leaves i:nth-child(4) { left: 68%; scale: .65; animation-duration: 13s; animation-delay: -8s; }
+.mn-motion .mn-hero:not(.mn-in-view) :is(img, i),
+.mn-motion .mn-hero:not(.mn-in-view) .mn-sky i::before,
+.mn-motion .mn-hero:not(.mn-in-view) .mn-sky i::after { animation-play-state: paused; }
+@keyframes mn-flight {
+  9%, 63% { opacity: .62; }
+  73%, 100% { opacity: 0; transform: translate(min(108vw, 42rem), -42px); }
+}
+@keyframes mn-wing { from { transform: scaleY(.35); } to { transform: scaleY(1.2); } }
+@keyframes mn-fall {
+  12%, 78% { opacity: .55; }
+  43% { transform: translate(28px, 40vh) rotate(130deg); }
+  100% { opacity: 0; transform: translate(7px, min(105vh, 880px)) rotate(310deg); }
+}
+.mn-welcome, .mn-couple, .mn-info, .theme-minang .paper {
+  background-color: var(--mn-cream);
+  background-image: linear-gradient(90deg, transparent, var(--mn-cream) 32% 68%, transparent),
+    repeating-linear-gradient(45deg, transparent 0 20px, var(--mn-print) 20px 21px, transparent 21px 28px),
+    repeating-linear-gradient(-45deg, transparent 0 20px, var(--mn-print) 20px 21px, transparent 21px 28px);
+}
+.mn-welcome, .mn-couple, .mn-info { padding: 2.4rem clamp(1.2rem, 5vw, 2.5rem); text-align: center; }
+.mn-welcome p { font-size: 1.2rem; line-height: 1.4; margin-bottom: .5rem; }
+.mn-couple { overflow: hidden; }
+.mn-couple h2 { color: var(--mn-wine); font-size: clamp(2rem, 6vw, 2.8rem); }
+.mn-person { margin: 1.7rem auto 2.8rem; max-width: 28rem; color: var(--mn-wine); }
+.mn-person h3 { margin: .3rem 0 0; }
+.mn-full { font-size: 1.55rem; font-weight: 700; margin-top: .42rem; }
+.mn-parents { color: #2d201e; font-size: 1.1rem; max-width: 20rem; margin: .2rem auto; }
+.mn-scene { position: relative; isolation: isolate; height: clamp(17rem, 83vw, 23.5rem); }
+.mn-arch {
+  position: absolute; inset: 8% 19% 13%; border-radius: 47% 47% 41% 41% / 38% 38% 25% 25%;
+  border: 1px solid #9e7747a1; outline: 1px solid #a180515c; outline-offset: 4px;
+  background: radial-gradient(ellipse at 50% 36%, #fff1db 12%, #dab396 100%);
+}
+.mn-groom .mn-arch { background: radial-gradient(ellipse at 50% 36%, #fff1db 12%, #c6b68f 100%); }
+.mn-portrait {
+  position: absolute; z-index: 3; left: 22%; bottom: 14%; width: 56%; height: 76%;
+  object-fit: cover; object-position: center 30%; transform-origin: bottom center;
+  border-radius: 47% 47% 36% 36% / 38% 38% 22% 22%;
+  mask-image: linear-gradient(to top, transparent, #000 16%);
+}
+.mn-portrait.mn-sample { left: 11.5%; width: 77%; height: 94%; bottom: 5%; object-fit: contain; object-position: center bottom; border-radius: 0; }
+.mn-layer { position: absolute; width: 51%; transform-origin: 50% 92%; }
+.mn-layer img { width: 100%; animation: mn-sway 6.5s ease-in-out infinite alternate; animation-play-state: paused; transform-origin: inherit; }
+.mn-fern { --delay: 20ms; z-index: 1; left: -3%; bottom: 16%; rotate: -14deg; }
+.mn-rear { --delay: 95ms; z-index: 2; right: -4%; bottom: 22%; rotate: 12deg; scale: -1 1; }
+.mn-flowers { --delay: 210ms; z-index: 4; right: 0; bottom: 2%; rotate: -7deg; }
+.mn-front { --delay: 260ms; z-index: 5; left: -2%; bottom: 1%; }
+.mn-rear img, .mn-front img { animation-duration: 7.4s; animation-direction: alternate-reverse; }
+.mn-flowers img { animation-duration: 5.2s; }
+.mn-groom .mn-fern { left: auto; right: -3%; rotate: 14deg; scale: -1 1; }
+.mn-groom .mn-rear { right: auto; left: -4%; rotate: -12deg; scale: 1; }
+.mn-groom .mn-flowers { right: auto; left: 0; rotate: 7deg; scale: -1 1; }
+.mn-groom .mn-front { left: auto; right: -2%; scale: -1 1; }
+.mn-initial {
+  position: absolute; z-index: 7; bottom: 0; left: 50%; translate: -50% 0;
+  width: 2.25rem; aspect-ratio: 1; display: grid; place-items: center;
+  color: var(--mn-cream); background: var(--mn-wine); border: 1px solid #bd9d6b; border-radius: 50%;
+}
+.theme-minang .paper > div > section:last-child {
+  color: var(--mn-cream);
+  background: linear-gradient(#3d2027db, #3d2027eb), url('/themes/minangkabau/songket.webp') center / cover;
+}
+.theme-minang .paper > div > section:last-child :is(h2, p) { color: var(--mn-cream); }
+.mn-initial.mn-initial-empty { bottom: 50%; translate: -50% 50%; width: 4.4rem; font-size: 2.1rem; }
+.mn-petals { position: absolute; z-index: 6; inset: 0; pointer-events: none; }
+.mn-petals i { position: absolute; opacity: 0; top: 16%; left: 12%; width: 7px; height: 4px; border-radius: 90% 5% 80% 10%; background: #a76b55; animation: mn-drift 6s linear infinite; animation-play-state: paused; }
+.mn-petals i:nth-child(2) { top: 30%; left: 17%; animation-delay: -3s; }
+.mn-petals i:nth-child(3) { top: 22%; left: 81%; animation-delay: -2s; }
+.mn-petals i:nth-child(4) { top: 35%; left: 88%; animation-delay: -4s; }
+.mn-motion .mn-scene:not(.mn-reveal) :is(.mn-portrait, .mn-layer) { opacity: 0; translate: 0 1.5rem; }
+.mn-motion .mn-scene:not(.mn-reveal) .mn-portrait { scale: .77; }
+.mn-motion .mn-portrait { transition: opacity .3s, translate .55s cubic-bezier(.22,.73,.34,1.12), scale .6s cubic-bezier(.22,.73,.34,1.15); }
+.mn-motion .mn-layer { transition: opacity .36s var(--delay), translate .58s var(--delay); }
+.mn-motion .mn-in-view.mn-reveal :is(.mn-layer img, .mn-petals i) { animation-play-state: running; }
+.mn-motion :is(.mn-person > p, .mn-person > h3, .mn-welcome p, .mn-info, .paper section) {
+  transition: opacity .24s ease-out, translate .32s ease-out;
+}
+.mn-motion :is(.mn-person > p, .mn-person > h3, .mn-welcome p, .mn-info, .paper section):not(.mn-reveal, :focus-within) {
+  opacity: 0;
+  translate: 0 .75rem;
+}
+@keyframes mn-sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg) translate(3px,-3px); } }
+@keyframes mn-drift { 0%, 100% { opacity: 0; } 20%, 72% { opacity: .68; } 100% { transform: translate(16px,72px) rotate(210deg); } }
+.mn-cover { width: min(100%, 38rem); height: 100svh; position: relative; margin-inline: auto; overflow: hidden; perspective: 1150px; color: #f5e9d6; background: #4e2430; }
+.mn-cover-landscape { position: absolute; inset: 0; background: url('/themes/minangkabau/landskap-utama.webp') center 62% / cover; }
+.mn-door { position: absolute; top: 0; bottom: 0; width: 50.05%; backface-visibility: hidden; background: url('/themes/minangkabau/pintu.webp') center / 100% 100%; }
+.mn-door-left { left: 0; transform-origin: left center; }
+.mn-door-right { right: 0; transform-origin: right center; background: none; }
+.mn-door-right::before { content: ""; position: absolute; inset: 0; background: url('/themes/minangkabau/pintu.webp') center / 100% 100%; transform: scaleX(-1); }
+.mn-cover-copy { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.3rem; text-align: center; background: radial-gradient(ellipse, #220e19c4, #220e1955); }
+.mn-cover-copy h1 { margin: .5rem 0 .85rem; }
+.mn-cover-copy button { margin-top: .85rem; border: 1px solid #dec18f; background: #f1dcb1; color: #41252a; padding: .65rem 1.05rem; font: 600 .86rem/1.35 system-ui; }
+.mn-opening .mn-cover-copy { animation: mn-fade .5s both; }
+.mn-opening .mn-cover-landscape { animation: mn-dolly 2.45s .34s both; }
+.mn-opening .mn-door-left { animation: mn-door-left 1.75s .24s ease-in-out both; }
+.mn-opening .mn-door-right { animation: mn-door-right 1.75s .24s ease-in-out both; }
+@keyframes mn-door-left { to { transform: rotateY(-102deg); } }
+@keyframes mn-door-right { to { transform: rotateY(102deg); } }
+@keyframes mn-fade { to { opacity: 0; } }
+@keyframes mn-dolly { to { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) {
+  .theme-minang *, .theme-minang *::before, .theme-minang *::after { animation: none !important; transition: none !important; }
+  .mn-motion .mn-scene:not(.mn-reveal) :is(.mn-portrait, .mn-layer) { opacity: 1; translate: 0; scale: 1; }
+  .mn-motion :is(.mn-person > p, .mn-person > h3, .mn-welcome p, .mn-info, .paper section) { opacity: 1 !important; translate: none !important; }
+}

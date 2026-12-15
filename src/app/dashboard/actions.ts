@@ -26,7 +26,7 @@ import {
   type GuestInput,
   type RowError,
 } from "@/lib/services";
-import { saveCoverPhoto } from "@/lib/photos";
+import { isPortraitRole, MAX_PHOTO_BYTES, saveCoverPhoto, savePortraitPhoto } from "@/lib/photos";
 import { validateMapsUrl } from "@/lib/maps";
 import { isLocale, normalizeWhatsapp, TIMEZONES, type Locale } from "@/lib/format";
 import { dashT } from "@/lib/i18n/dash";
@@ -141,6 +141,24 @@ export async function uploadPhotoAction(_: ActionState, fd: FormData): Promise<A
   }
   revalidatePath("/dashboard", "layout");
   return { ok: t.msg.photoSaved };
+}
+
+export async function uploadPortraitAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { user, event } = await requireClientEvent();
+  const locale = loc(user);
+  const t = dashT(locale);
+  const role = fd.get("role");
+  const file = fd.get("photo");
+  if (!isPortraitRole(role)) return { error: t.msg.badData };
+  if (!(file instanceof File) || !file.size) return { error: t.msg.choosePhoto };
+  if (file.size > MAX_PHOTO_BYTES) return { error: t.photo.tooBig };
+  try {
+    await savePortraitPhoto(await getDb(), event.id, role, Buffer.from(await file.arrayBuffer()), file.type);
+  } catch (e) {
+    return { error: msg(e, t.msg.photoFailed, locale) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { ok: locale === "en" ? "Portrait saved." : "Foto mempelai tersimpan." };
 }
 
 export async function saveFocusAction(_: ActionState, fd: FormData): Promise<ActionState> {

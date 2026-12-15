@@ -6,12 +6,13 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
   const d = new Date(Date.now() + 75 * 86400000);
   const date = d.toISOString().slice(0, 10);
   const id = locale === "id";
+  const minang = theme === "minangkabau";
   return {
     packageCode: pkg,
     theme,
-    brideName: "Rani",
-    groomName: "Arga",
-    coupleLabel: "Rani & Arga",
+    brideName: minang ? "Nara" : "Rani",
+    groomName: minang ? "Rafi" : "Arga",
+    coupleLabel: minang ? "Nara & Rafi" : "Rani & Arga",
     greeting: id
       ? "Dengan memohon rahmat Tuhan, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami."
       : "With joyful hearts, we request the pleasure of your company on our wedding day.",
@@ -22,6 +23,7 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
     address: "Jl. Kenanga Raya No. 12, Jakarta Selatan",
     routeUrl: null,
     photoUrl: pkg === "potret" ? "/showcase/couple.svg" : null,
+    portraits: minang && pkg === "potret" ? { bride: "/themes/minangkabau/potret-nara.webp", groom: "/themes/minangkabau/potret-rafi.webp" } : undefined,
     focusX: 50,
     focusY: 35,
     salutation: salutation("Amar Maulana", 2, "", locale),
@@ -30,8 +32,8 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
     locale,
     extras: {
       opening: id ? "Assalamu'alaikum Wr. Wb." : "",
-      brideFull: "Rani Puspitasari",
-      groomFull: "Arga Wiratama",
+      brideFull: minang ? "Nara Ayuning Putri" : "Rani Puspitasari",
+      groomFull: minang ? "Rafi Aditya Pratama" : "Arga Wiratama",
       brideParents: id ? "Putri dari Bapak Hartono & Ibu Sri" : "Daughter of Mr. Hartono & Mrs. Sri",
       groomParents: id ? "Putra dari Bapak Wijaya & Ibu Lestari" : "Son of Mr. Wijaya & Mrs. Lestari",
       akad: { enabled: true, date, time: "08:00", venue: "Masjid Al-Ikhlas", address: "Jl. Melati No. 3, Jakarta Selatan", mapsUrl: "" },
@@ -40,7 +42,7 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
         { title: id ? "Pertama bertemu" : "How we met", date: "2019", text: id ? "Bertemu di perpustakaan kampus." : "We met at the campus library." },
         { title: id ? "Lamaran" : "The proposal", date: "2025", text: id ? "Di tepi pantai saat senja." : "On the beach at sunset." },
       ],
-      gifts: [{ bank: "BCA", number: "1234567890", holder: "Rani Puspitasari" }],
+      gifts: [{ bank: "BCA", number: "1234567890", holder: minang ? "Nara Ayuning Putri" : "Rani Puspitasari" }],
       wishesEnabled: true,
     },
     akadRouteUrl: null,

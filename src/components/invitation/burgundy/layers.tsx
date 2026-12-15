@@ -56,43 +56,11 @@ export function ParallaxBackground({ cfg = BURGUNDY }: { cfg?: EntranceConfig })
 }
 
 // ---------- BotanicalLayer ----------
-type Placement = { src: string; style: React.CSSProperties; flip?: string; origin: string; depth: number; sway: [number, number]; dur: number };
-
-function placements(cfg: EntranceConfig, variant: "entrance" | "page"): Placement[] {
-  const big = variant === "entrance" ? "clamp(150px, 36vw, 430px)" : "clamp(130px, 30vw, 360px)";
-  const branch = variant === "entrance" ? "clamp(110px, 26vw, 360px)" : "clamp(110px, 24vw, 320px)";
-  return [
-    { src: cfg.assets.flowerLeft, style: { left: "-5%", bottom: "-4%", width: big }, origin: "0% 100%", depth: 1.6, sway: [-2.5, 2.5], dur: 6.5 },
-    { src: cfg.assets.flowerRight, style: { right: "-5%", bottom: "-4%", width: big }, origin: "100% 100%", depth: 1.8, sway: [2.8, -2.2], dur: 7.8 },
-    { src: cfg.assets.branch, style: { left: "-6%", top: "-3%", width: branch }, flip: "scaleY(-1)", origin: "0% 0%", depth: 1, sway: [-3, 2], dur: 5.6 },
-    { src: cfg.assets.branch, style: { right: "-6%", top: "-3%", width: branch }, flip: "scale(-1, -1)", origin: "100% 0%", depth: 1.1, sway: [3, -2.4], dur: 8.6 },
-  ];
-}
-
-export function BotanicalLayer({ variant, cfg = BURGUNDY, className = "" }: { variant: "entrance" | "page"; cfg?: EntranceConfig; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const items = placements(cfg, variant);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reducedMotion()) return;
-    const ctx = gsap.context(() => {
-      el.querySelectorAll<HTMLElement>("[data-sway]").forEach((node, i) => {
-        const [a, b] = items[i].sway;
-        gsap.fromTo(node, { rotation: a, y: 0 }, { rotation: b, y: rand(5, 14) * (i % 2 ? -1 : 1), x: rand(-8, 8), duration: items[i].dur, ease: "sine.inOut", repeat: -1, yoyo: true, delay: i * 0.7 });
-      });
-    }, el);
-    return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+export function BotanicalLayer({ variant, cfg = BURGUNDY }: { variant: "entrance" | "page" | "closing"; cfg?: EntranceConfig }) {
   return (
-    <div ref={ref} className={`bd-botanical ${className}`} aria-hidden>
-      {items.map((p, i) => (
-        <div key={i} data-depth={p.depth} data-flower={i < 2 ? (i === 0 ? "left" : "right") : i === 2 ? "tl" : "tr"} className="bd-flower" style={p.style}>
-          <div data-sway style={{ transformOrigin: p.origin }}>
-            <img src={p.src} alt="" style={{ width: "100%", height: "auto", transform: p.flip }} />
-          </div>
-        </div>
-      ))}
+    <div className={`bd-botanical bd-botanical--${variant}`} aria-hidden="true">
+      <div className="bd-flower bd-flower--left"><img src={cfg.assets.floralSpray} alt="" /></div>
+      <div className="bd-flower bd-flower--right"><img src={cfg.assets.floralSpray} alt="" /></div>
     </div>
   );
 }

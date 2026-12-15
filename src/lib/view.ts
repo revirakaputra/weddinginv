@@ -1,4 +1,5 @@
 import type { InvitationData } from "@/components/invitation/InvitationView";
+import { portraitUrls } from "./photos";
 import type { Db } from "./db";
 import { getPackage, guestSalutation, listWishes, type EventRow, type InvitationRow } from "./services";
 import { routeUrl } from "./maps";
@@ -34,6 +35,7 @@ export async function toInvitationData(
     address: event.address,
     routeUrl: routeUrl(event),
     photoUrl: pkg?.allows_photo ? photoUrl(event) : null,
+    portraits: pkg?.allows_photo && event.theme === "minangkabau" ? await portraitUrls(db, event.id) : undefined,
     focusX: event.photo_focus_x,
     focusY: event.photo_focus_y,
     salutation: guestSalutation(recipient, event.invitation_locale),

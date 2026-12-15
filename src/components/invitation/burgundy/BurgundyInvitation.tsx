@@ -24,7 +24,7 @@ function Hero({ d }: { d: InvitationData }) {
   const pos = `${d.focusX}% ${d.focusY}%`;
   return (
     <header data-hero className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-20 text-center">
-      <BotanicalLayer variant="page" className="pointer-events-none absolute inset-0" />
+      <BotanicalLayer variant="page" />
       <div className="relative z-[2] flex flex-col items-center">
         {d.photoUrl && (
           <div data-hero-photo className="mb-7 w-[min(62vw,17rem)] rounded-t-full border border-[#c49a58]/70 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
@@ -82,7 +82,7 @@ export default function BurgundyInvitation({ data: d, mode, token, continueId }:
           <MoreSections d={d} mode={mode} token={token} />
         </div>
         <div data-closing className="relative h-[40vh] overflow-hidden" aria-hidden>
-          <BotanicalLayer variant="page" className="pointer-events-none absolute inset-0" />
+          <BotanicalLayer variant="closing" />
         </div>
       </ScrollReveal>
 

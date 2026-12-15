@@ -8,6 +8,7 @@ import { CoverPage, ExpiredPage, InvalidPage, LockedPage } from "@/components/in
 import { normalizeWhatsapp } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
 import { BurgundyCover } from "@/components/invitation/burgundy/BurgundyInvitation";
+import { MinangCover } from "@/components/invitation/minang/MinangInvitation";
 import { VelvetCover } from "@/components/invitation/velvet/VelvetInvitation";
 import { MountainCover } from "@/components/invitation/mountain/MountainInvitation";
 import { parseDesignStyle } from "@/lib/designStyle";
@@ -49,6 +50,9 @@ export default async function GuestPage({ params, searchParams }: Props) {
           : [first, second ?? ""] as const;
         return <MountainCover token={token} couple={couple} guest={guestSalutation(v.inv, v.event.invitation_locale)}
           eventDate={v.event.event_date} locale={v.event.invitation_locale} />;
+      }
+      if (v.event.theme === "minangkabau") {
+        return <MinangCover token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} />;
       }
       if (v.event.theme === "tirai-beludru") {
         return <VelvetCover token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;

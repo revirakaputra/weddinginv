@@ -69,7 +69,7 @@ export default function ScrollReveal({ children, id }: { children: React.ReactNo
   }, []);
 
   return (
-    <div ref={ref} id={id} className="bd-content">
+    <div ref={ref} id={id} tabIndex={id ? -1 : undefined} className="bd-content">
       {children}
     </div>
   );

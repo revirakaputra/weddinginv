@@ -28,8 +28,8 @@ export default function DesignArt({ design, className = "", eager = false }: { d
   if (design.theme === "burgundy") {
     return (
       <div aria-hidden className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-[#3a0d16] ${className}`}>
-        <img src="/themes/burgundy/backdrop.webp" alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        <img src="/themes/burgundy/frame.webp" alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="relative h-[82%] w-auto drop-shadow-2xl" />
+        <img src="/themes/burgundy/latar-burgundy.webp" alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <img src="/themes/burgundy/pintu-mahoni.webp" alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="relative h-[78%] w-auto border border-[#b28a5e]/70 object-contain drop-shadow-2xl" />
       </div>
     );
   }

@@ -11,12 +11,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { activateInvitationAction, openInvitationAction } from "@/app/u/actions";
 import { BURGUNDY, REVEAL_EVENT, continueKey, reducedMotion, type EntranceConfig } from "./config";
-import { cameraThrough, openDoors, revealPage, setOpened, type SceneEls } from "./cinematic";
+import { cameraThrough, openDoors, setOpened, type SceneEls } from "./cinematic";
+import { BotanicalLayer } from "./layers";
 import "@fontsource/great-vibes/400.css";
 import "@fontsource/montserrat/400.css";
 import "@fontsource/montserrat/600.css";
 import "./burgundy.css";
-import { BotanicalLayer, GoldenParticles, useMouseParallax } from "./layers";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -43,15 +43,15 @@ export default function DoorEntrance(p: Props) {
   const cfg = p.cfg ?? BURGUNDY;
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
+  const light = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
-  useMouseParallax(root, 14);
 
   function els(): SceneEls | null {
     const r = root.current;
-    if (!r) return null;
+    if (!r || !light.current) return null;
     const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!;
     return {
       root: r,
@@ -59,17 +59,11 @@ export default function DoorEntrance(p: Props) {
       scene: q(".bd-scene"),
       doorL: q("[data-door=left]"),
       doorR: q("[data-door=right]"),
-      shadeL: q("[data-door=left] .bd-door-shade"),
-      shadeR: q("[data-door=right] .bd-door-shade"),
       seam: q(".bd-seam"),
-      hole: q(".bd-hole"),
-      intro: Array.from(r.querySelectorAll<HTMLElement>("[data-intro]")),
-      flowers: {
-        left: r.querySelector("[data-flower=left]"),
-        right: r.querySelector("[data-flower=right]"),
-        tl: r.querySelector("[data-flower=tl]"),
-        tr: r.querySelector("[data-flower=tr]"),
-      },
+      room: q(".bd-room"),
+      roomArt: q(".bd-room img"),
+      light: light.current,
+      copy: Array.from(r.querySelectorAll<HTMLElement>("[data-intro]")),
     };
   }
 
@@ -83,11 +77,14 @@ export default function DoorEntrance(p: Props) {
 
   // Kunci scroll & sembunyikan isi dari pembaca layar selama intro tampil.
   useEffect(() => {
-    if (done) return;
+    const content = p.contentId ? document.getElementById(p.contentId) : null;
+    if (done) {
+      content?.focus({ preventScroll: true });
+      return;
+    }
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
-    const content = p.contentId ? document.getElementById(p.contentId) : null;
     if (content) content.inert = true;
     return () => {
       html.style.overflow = prev;
@@ -115,26 +112,21 @@ export default function DoorEntrance(p: Props) {
       return;
     }
     const tl = gsap.timeline({ onComplete: finish });
-    const T = cfg.timing;
     cameraThrough(tl, e, cfg, 0.15);
-    tl.call(() => window.dispatchEvent(new Event(REVEAL_EVENT + ":start")), [], 0.15 + T.reveal - T.camera);
-    revealPage(tl, e, cfg, 0.15 + T.reveal - T.camera);
     tlRef.current = tl;
     return () => {
       tl.kill();
     };
-  }, []);
+  }, [p.mode, p.continueId]);
 
   useEffect(() => () => { tlRef.current?.kill(); }, []);
 
   function play(e: SceneEls, whole: boolean, onDoorsOpen?: () => void) {
     const T = cfg.timing;
     const tl = gsap.timeline({ onComplete: whole ? finish : undefined });
-    openDoors(tl, e, cfg, 0);
+    openDoors(tl, e, cfg);
     if (whole) {
       cameraThrough(tl, e, cfg, T.camera);
-      tl.call(() => window.dispatchEvent(new Event(REVEAL_EVENT + ":start")), [], T.reveal);
-      revealPage(tl, e, cfg, T.reveal);
     } else if (onDoorsOpen) {
       tl.call(onDoorsOpen, [], T.doorsEnd);
     }
@@ -157,20 +149,27 @@ export default function DoorEntrance(p: Props) {
       return;
     }
 
-    // Halaman sampul: aktifkan link sambil pintu terbuka.
+    // Perubahan cookie dari server action dapat langsung mengganti halaman sampul.
+    // Selesaikan ayunan dan simpan posisi pintu sebelum meminta aktivasi.
     setBusy(true);
-    const doorsOpened = reducedMotion()
-      ? Promise.resolve()
-      : new Promise<void>((resolve) => play(e, false, resolve));
+    if (!reducedMotion()) {
+      await new Promise<void>((resolve) => play(e, false, resolve));
+    }
+    const key = continueKey(p.continueId);
+    try {
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch {}
     let ok = false;
     try {
       ok = (await activateInvitationAction(p.token ?? "")).ok;
     } catch {}
-    await doorsOpened;
-    if (ok) {
+    if (!ok) {
       try {
-        sessionStorage.setItem(continueKey(p.continueId), String(Date.now()));
+        sessionStorage.removeItem(key);
       } catch {}
+      tlRef.current?.reverse();
+      setBusy(false);
+      setPlaying(false);
     }
     router.refresh();
   }
@@ -187,83 +186,67 @@ export default function DoorEntrance(p: Props) {
   if (done) return null;
 
   const [a, b] = p.names;
-  const [hx0, hy0, hx1, hy1] = cfg.hole;
-  const doorShade = (src: string): React.CSSProperties => ({ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` });
+  const doorStyle = { "--bd-door-art": `url("${cfg.assets.doors}")` } as React.CSSProperties;
 
   const button = (
     <button type="submit" className="bd-open-btn" disabled={busy || playing} data-intro autoFocus>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <path d="M3 7l9 6 9-6" /><rect x="3" y="5" width="18" height="14" rx="2" />
-      </svg>
       {busy ? p.openingLabel : p.openLabel}
     </button>
   );
 
   return (
-    <div ref={root} className="bd-entrance" role="dialog" aria-modal="true" aria-label={p.dialogLabel}>
-      <div className="bd-entrance-bg" data-depth="0.3" aria-hidden>
-        <img src={cfg.assets.backdrop} alt="" fetchPriority="high" />
-      </div>
-      <div className="bd-entrance-light" aria-hidden />
-      <GoldenParticles cfg={cfg} />
+    <>
+      <div ref={root} className="bd-entrance" role="dialog" aria-modal="true" aria-label={p.dialogLabel}>
+        <div className="bd-entrance-bg" data-depth="0.3" aria-hidden>
+          <img src={cfg.assets.backdrop} alt="" fetchPriority="high" />
+        </div>
+        <BotanicalLayer variant="entrance" cfg={cfg} />
+        <div className="bd-stage">
+          <div className="bd-stage-title" data-intro>
+            <p className="bd-kicker">{p.kicker}</p>
+            <p className="bd-script bd-stage-names">
+              <span>{a}</span>
+              {b && <><span className="bd-stage-amp">&amp;</span><span>{b}</span></>}
+            </p>
+          </div>
 
-      <div className="bd-stage">
-        <div className="relative z-[4] max-w-[92vw] text-center" data-intro>
-          <p className="bd-kicker">{p.kicker}</p>
-          <p className="bd-script mt-1 text-[clamp(1.9rem,8.5vw,3.6rem)] leading-[1.1] text-[#f5e6d3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] break-words">
-            <span className="block">{a}</span>
-            {b && <span className="block"><span className="mr-2 text-[0.65em] text-[#c49a58]">&amp;</span>{b}</span>}
-          </p>
+          <div className="bd-scene" style={doorStyle} aria-hidden="true">
+            <div className="bd-doorway">
+              <div className="bd-room"><img src={cfg.assets.room} alt="" /></div>
+              <div className="bd-door" data-door="left" />
+              <div className="bd-door" data-door="right" />
+              <div className="bd-seam" />
+            </div>
+            <div className="bd-jamb" />
+          </div>
+
+          <div className="relative z-[4] flex w-full max-w-sm flex-col items-center gap-3 text-center" data-intro>
+            <div>
+              <p className="text-[0.7rem] uppercase tracking-[0.3em] text-[#d6b177]">{p.dear}</p>
+              <p className="bd-serif mt-1 text-2xl font-semibold leading-tight text-[#f5e6d3] break-words sm:text-3xl">{p.salutation}</p>
+              <p className="text-xs text-[#dcc3b3]">{p.pax}</p>
+            </div>
+          </div>
+          {p.mode === "cover" ? (
+            <form action={openInvitationAction} onSubmit={onOpen} className="relative z-[4]">
+              <input type="hidden" name="token" value={p.token} />
+              {button}
+            </form>
+          ) : (
+            <form onSubmit={onOpen} className="relative z-[4]">{button}</form>
+          )}
+          {p.note && (
+            <p data-intro className="relative z-[4] mx-auto max-w-xs rounded-lg bg-[#1a070b]/55 px-3 py-1.5 text-center text-[0.68rem] leading-relaxed text-[#cdb3a3]">{p.note}</p>
+          )}
         </div>
 
-        <div className="bd-scene z-[2]" data-depth="0.6">
-          {/* Lapisan 3: isi di balik pintu (cahaya hangat & latar) */}
-          <div className="bd-hole" style={{ left: `${hx0}%`, top: `${hy0}%`, width: `${hx1 - hx0}%`, height: `${hy1 - hy0}%` }} aria-hidden>
-            <img src={cfg.assets.backdrop} alt="" />
-          </div>
-          {/* Lapisan 4: daun pintu, berputar pada engsel masing-masing */}
-          <div className="bd-door" data-door="left" style={{ transformOrigin: `${cfg.hingeLeft}% 50%` }} aria-hidden>
-            <img src={cfg.assets.doorLeft} alt="" />
-            <div className="bd-door-shade" style={doorShade(cfg.assets.doorLeft)} />
-            <div className="bd-door-edge" style={{ left: `${cfg.seam}%`, top: `${hy0}%`, transformOrigin: "0% 50%", transform: "rotateY(90deg)" }} />
-          </div>
-          <div className="bd-door" data-door="right" style={{ transformOrigin: `${cfg.hingeRight}% 50%` }} aria-hidden>
-            <img src={cfg.assets.doorRight} alt="" />
-            <div className="bd-door-shade" style={doorShade(cfg.assets.doorRight)} />
-            <div className="bd-door-edge" style={{ right: `${100 - cfg.seam}%`, top: `${hy0}%`, transformOrigin: "100% 50%", transform: "rotateY(-90deg)" }} />
-          </div>
-          <div className="bd-seam" style={{ left: `${cfg.seam}%`, top: `${hy0 + 4}%`, height: `${hy1 - hy0 - 6}%` }} aria-hidden />
-          {/* Lapisan 5: bingkai diam */}
-          <img src={cfg.assets.frame} alt="" aria-hidden className="drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]" />
-        </div>
-
-        <div className="relative z-[4] flex w-full max-w-sm flex-col items-center gap-3 text-center" data-intro>
-          <div>
-            <p className="text-[0.7rem] uppercase tracking-[0.3em] text-[#d6b177]">{p.dear}</p>
-            <p className="bd-serif mt-1 text-2xl font-semibold leading-tight text-[#f5e6d3] break-words sm:text-3xl">{p.salutation}</p>
-            <p className="text-xs text-[#dcc3b3]">{p.pax}</p>
-          </div>
-        </div>
-        {p.mode === "cover" ? (
-          <form action={openInvitationAction} onSubmit={onOpen} className="relative z-[4]">
-            <input type="hidden" name="token" value={p.token} />
-            {button}
-          </form>
-        ) : (
-          <form onSubmit={onOpen} className="relative z-[4]">{button}</form>
-        )}
-        {p.note && (
-          <p data-intro className="relative z-[4] mx-auto max-w-xs rounded-lg bg-[#1a070b]/55 px-3 py-1.5 text-center text-[0.68rem] leading-relaxed text-[#cdb3a3]">{p.note}</p>
+        {p.mode !== "cover" && playing && (
+          <button type="button" className="bd-skip" onClick={skip}>
+            {p.skipLabel}
+          </button>
         )}
       </div>
-
-      <BotanicalLayer variant="entrance" cfg={cfg} className="pointer-events-none absolute inset-0 z-[3]" />
-
-      {p.mode !== "cover" && playing && (
-        <button type="button" className="bd-skip" onClick={skip}>
-          {p.skipLabel}
-        </button>
-      )}
-    </div>
+      <div ref={light} className="bd-transition-light" aria-hidden="true" />
+    </>
   );
 }

@@ -10,6 +10,7 @@ import Countdown from "./Countdown";
 import CopyButton from "./CopyButton";
 import Wishes from "./Wishes";
 import BurgundyInvitation from "./burgundy/BurgundyInvitation";
+import MinangInvitation from "./minang/MinangInvitation";
 import VelvetInvitation from "./velvet/VelvetInvitation";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
@@ -30,6 +31,7 @@ export type InvitationData = {
   address: string;
   routeUrl: string | null;
   photoUrl: string | null;
+  portraits?: { bride: string | null; groom: string | null };
   focusX: number;
   focusY: number;
   salutation: string;
@@ -255,6 +257,7 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 }
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
+  if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "taman-pegunungan") return <MountainInvitation data={data} mode={mode} token={token} />;
@@ -281,7 +284,7 @@ function Section({ title, children, label }: { title: string; children: React.Re
   );
 }
 
-export function MoreSections({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
+export function MoreSections({ d, mode, token, showProfile = true }: { d: InvitationData; mode: "live" | "preview"; token?: string; showProfile?: boolean }) {
   const x = GUEST_EXTRA[d.locale];
   const e = d.extras;
   const hasProfile = !!(e.brideFull || e.groomFull || e.brideParents || e.groomParents || e.opening);
@@ -290,7 +293,7 @@ export function MoreSections({ d, mode, token }: { d: InvitationData; mode: "liv
     <div className="paper relative overflow-hidden pb-24">
       <div className="pointer-events-none absolute inset-3 rounded-[18px] border border-gold-400/40 sm:inset-5" />
       <div className="relative">
-        {hasProfile && (
+        {showProfile && hasProfile && (
           <Section title={x.couple}>
             {e.opening && <p className="font-serif text-xl italic text-gold-700">{e.opening}</p>}
             <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_auto_1fr] sm:items-center">

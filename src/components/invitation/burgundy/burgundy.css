@@ -82,8 +82,54 @@
 }
 .bd-petal { position: absolute; top: -8vh; will-change: transform; }
 
-/* ---------- Bunga ---------- */
-.bd-flower { position: absolute; pointer-events: none; user-select: none; will-change: transform; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35)); }
+/* Sisakan margin untuk seluruh rangkaian, termasuk saat bergoyang. */
+.bd-botanical {
+  --floral-width: clamp(5.5rem, 26vw, 16rem);
+  --floral-edge: clamp(.8rem, 3.5vw, 3.75rem);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.bd-botanical--entrance {
+  --floral-width: clamp(5rem, 23vw, 14rem);
+  z-index: 1;
+}
+.bd-botanical--closing {
+  --floral-edge: max(1rem, calc(50% - 18rem));
+}
+.bd-flower {
+  position: absolute;
+  bottom: clamp(.9rem, 3.5svh, 2.8rem);
+  width: var(--floral-width);
+  opacity: .83;
+}
+.bd-botanical--entrance .bd-flower { bottom: clamp(1.5rem, 5svh, 3rem); }
+.bd-botanical--page .bd-flower {
+  top: clamp(16rem, calc(70vw + 10rem), 29rem);
+  bottom: auto;
+}
+.bd-flower--left { left: var(--floral-edge); }
+.bd-flower--right {
+  right: var(--floral-edge);
+  scale: -.91 .91;
+}
+.bd-flower img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 23% 78%;
+  filter: drop-shadow(0 6px 12px #1b0a1170);
+  animation: bd-floral-sway 7s ease-in-out infinite alternate;
+}
+.bd-flower--right img { animation-delay: -2.5s; animation-duration: 8.4s; }
+@keyframes bd-floral-sway {
+  from { transform: translateY(1px) rotate(-1.7deg); }
+  to { transform: translateY(-3px) rotate(2deg); }
+}
+@media (max-height: 560px) {
+  .bd-botanical--entrance { --floral-width: clamp(4.5rem, 22svh, 9rem); }
+}
 
 /* ---------- Intro pintu ---------- */
 .bd-entrance {
@@ -102,66 +148,130 @@
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse 75% 60% at 50% 50%, rgba(56, 21, 29, 0.05), rgba(24, 7, 11, 0.7) 75%, rgba(12, 3, 6, 0.92));
 }
-.bd-entrance-light {
-  position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 50% 35% at 50% 45%, rgba(255, 205, 140, 0.16), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 15% 5%, rgba(255, 214, 150, 0.2), transparent 70%);
-  mix-blend-mode: screen;
+.bd-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(.65rem, 1.65dvh, 1rem);
+  width: 100%;
+  padding-inline: 1rem;
 }
-.bd-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(0.5rem, 1.6dvh, 1.1rem); width: 100%; padding: 0 1rem; }
-
-/* Kotak pintu: semua lapisan memakai sistem koordinat kanvas yang sama (aspect-ratio bingkai). */
+.bd-stage-title { position: relative; z-index: 3; max-width: 35rem; text-align: center; }
+.bd-stage-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: .24em;
+  margin: .35rem 0 0;
+  color: #f5e6d3;
+  font-size: clamp(2.6rem, 9vw, 4.45rem);
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.bd-stage-amp { color: #c6a472; font-size: .64em; }
 .bd-scene {
   position: relative;
-  height: min(50vh, 120vw);
-  height: min(50dvh, 120vw);
-  aspect-ratio: 1024 / 1535;
-  perspective: 1300px;
-  perspective-origin: 50% 55%;
+  z-index: 2;
+  height: min(51dvh, 110vw, 32rem);
+  aspect-ratio: .72;
+  background: #281214;
+  box-shadow: 0 17px 42px #130709b0;
   will-change: transform;
 }
-@media (min-width: 768px) {
-  .bd-scene { height: min(52vh, 80vw); height: min(52dvh, 80vw); }
-}
-.bd-scene > * { position: absolute; inset: 0; }
-.bd-scene img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
-.bd-hole {
-  /* posisi diisi lewat style dari konfigurasi */
-  inset: auto;
-  border-radius: 50% 50% 0 0 / 18% 18% 0 0;
+.bd-doorway {
+  position: absolute;
+  inset: 4.4% 6.7% 3.8%;
   overflow: hidden;
-  background: #2a0d13;
+  perspective: 930px;
+  perspective-origin: 50% 54%;
+  isolation: isolate;
+  background: #32191a;
 }
-.bd-hole img { object-fit: cover; transform: scale(1.4); }
-.bd-hole::after {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 60% 55% at 50% 55%, rgba(255, 216, 160, 0.55), rgba(255, 190, 120, 0.12) 55%, rgba(30, 8, 12, 0.6));
+.bd-room { position: absolute; inset: 0; opacity: .52; }
+.bd-room img { width: 100%; height: 100%; object-fit: cover; }
+.bd-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, #d6aa7540, #30161c88 75%, #1b0c10d3);
 }
-.bd-door { transform-style: preserve-3d; will-change: transform; backface-visibility: visible; }
-.bd-door-shade {
-  position: absolute; inset: 0; background: #12050a; opacity: 0;
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+.bd-door {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background: #471f21 var(--bd-door-art) no-repeat;
+  background-size: 200% 100%;
+  backface-visibility: hidden;
+  will-change: transform;
 }
-.bd-door-edge { position: absolute; bottom: 0; width: 2.2%; background: linear-gradient(90deg, #2b160d, #5a3420 45%, #2b160d); }
+.bd-door[data-door="left"] { inset-inline-start: 0; background-position: left center; transform-origin: left center; }
+.bd-door[data-door="right"] { inset-inline-end: 0; background-position: right center; transform-origin: right center; }
+.bd-door::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 8px #1a080c70; }
 .bd-seam {
-  inset: auto; width: 2px; left: 50%; transform: translateX(-50%) scaleX(1);
-  background: linear-gradient(180deg, transparent, rgba(255, 226, 170, 0.95) 20%, rgba(255, 226, 170, 0.95) 85%, transparent);
-  box-shadow: 0 0 18px 6px rgba(255, 205, 130, 0.55);
-  opacity: 0; mix-blend-mode: screen;
+  position: absolute;
+  inset: 1% auto 1% calc(50% - .5px);
+  width: 1px;
+  background: linear-gradient(transparent, #e3c087 32% 67%, transparent);
+  box-shadow: 0 0 8px #e8c68a80;
+  opacity: 0;
 }
-
+.bd-jamb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid #a180586e;
+  box-shadow: inset 0 0 0 4px #382020, inset 0 0 0 5px #b48d5e80, inset 0 0 0 10px #4e2d2a;
+}
+.bd-jamb::before {
+  content: "";
+  position: absolute;
+  inset: 4% 6.2% 3.3%;
+  border: 1px solid #98714d8f;
+  box-shadow: 0 0 0 3px #311b1a, inset 0 0 9px #15090bc2;
+}
+.bd-jamb::after {
+  content: "";
+  position: absolute;
+  inset: auto 4.5% 1.8%;
+  height: 2px;
+  background: #ac85566b;
+}
 .bd-open-btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  min-height: 3rem; padding: 0.8rem 2rem; border-radius: 9999px;
-  font-family: "Montserrat", var(--font-sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
-  color: #2a0d13;
-  background: linear-gradient(135deg, #f3dca8, #c49a58 45%, #e9cd93 70%, #b6874a);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: .65rem 1.5rem;
+  border: 1px solid #d4b47d;
+  border-radius: 3px;
+  background: #dec69c;
+  color: #341a1d;
+  font: 600 .74rem/1.4 "Montserrat", var(--font-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: background-color .22s ease, color .22s ease;
 }
-.bd-open-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(231, 194, 126, 0.35); }
+.bd-open-btn:hover { background: #f4dfb7; }
+.bd-open-btn:focus-visible, .bd-skip:focus-visible { outline: 2px solid #ead4a8; outline-offset: 3px; }
 .bd-open-btn:disabled { cursor: progress; }
+.bd-transition-light {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+  opacity: 0;
+  background: #fff2de;
+}
+@media (max-height: 625px) {
+  .bd-stage { gap: .47rem; }
+  .bd-stage-names { font-size: clamp(2rem, 6.8vh, 2.9rem); }
+  .bd-scene { height: min(44dvh, 100vw); }
+}
+@media (max-height: 365px) {
+  .bd-entrance { overflow-y: auto; }
+}
 .bd-skip {
   position: absolute; z-index: 5; right: 1rem; top: 1rem;
   min-height: 2.5rem; padding: 0.4rem 1rem; border-radius: 9999px;
@@ -175,6 +285,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bd-particle, .bd-petal { display: none; }
+  .bd-flower img { animation: none; }
 }
 
 /* Teks yang memakai olive-600 sebagai warna huruf (bukan tombol) tetap terbaca di latar gelap. */

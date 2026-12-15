@@ -13,6 +13,7 @@ const TEXT = {
     burgundy: ["Vintage Burgundy", "Intro pintu kayu 3D yang terbuka, bunga marun, partikel emas."],
     "tirai-beludru": ["Tirai Beludru", "Tirai marun tersibak dari bawah, menampilkan ruang pesta bercahaya lilin."],
     "taman-pegunungan": ["Taman Pegunungan", "Pepohonan membuka jalan ke rumah panggung dan lembah berkabut."],
+    minangkabau: ["Adat Minangkabau", "Pintu ukir, Rumah Gadang, dan potret terpisah untuk kedua mempelai."],
     preview: "Lihat di Pratinjau setelah memilih.",
   },
   en: {
@@ -22,13 +23,15 @@ const TEXT = {
     burgundy: ["Vintage Burgundy", "3D wooden door intro, burgundy florals, golden particles."],
     "tirai-beludru": ["Velvet Curtain", "Burgundy curtains pull away from the hem to reveal a candlelit ballroom."],
     "taman-pegunungan": ["Mountain Garden", "A leafy grove opens onto a stilt house and a misty valley."],
+    minangkabau: ["Minangkabau Heritage", "Carved doors, a Rumah Gadang, and individual portraits."],
     preview: "Check it in Preview after choosing.",
   },
 } as const;
 
 const backgrounds: Record<Theme, string> = {
+  minangkabau: "url(/themes/minangkabau/landskap-utama.webp)",
   klasik: "linear-gradient(160deg,#fdfaf3,#efe4cc)",
-  burgundy: "url(/themes/burgundy/backdrop.webp)",
+  burgundy: "url(/themes/burgundy/latar-burgundy.webp)",
   "tirai-beludru": "url(/themes/tirai-beludru/curtain.webp)",
   "taman-pegunungan": "url(/themes/taman-pegunungan/pegunungan.webp)",
 };
@@ -74,7 +77,7 @@ export default function ThemePicker({ value }: { value: Theme }) {
               className="h-16 w-12 shrink-0 rounded-md border border-stone-200 bg-cover bg-center"
               style={{ backgroundImage: backgrounds[v] }}
             >
-              {v === "burgundy" && <img src="/themes/burgundy/frame.webp" alt="" className="h-full w-full object-contain p-1" />}
+              {v === "burgundy" && <img src="/themes/burgundy/pintu-mahoni.webp" alt="" className="h-full w-full object-contain p-1" />}
             </span>
             <span>
               <span className="block font-semibold text-ink">{t[v][0]}</span>

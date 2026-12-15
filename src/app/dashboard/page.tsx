@@ -9,6 +9,8 @@ import ExtrasForm from "@/components/dashboard/ExtrasForm";
 import MusicManager from "@/components/dashboard/MusicManager";
 import { parseExtras } from "@/lib/extras";
 import { musicUrl } from "@/lib/music";
+import { portraitUrls } from "@/lib/photos";
+import PortraitManager from "@/components/dashboard/PortraitManager";
 import { photoUrl } from "@/lib/view";
 import EventForm from "@/components/dashboard/EventForm";
 import PhotoManager from "@/components/dashboard/PhotoManager";
@@ -67,9 +69,11 @@ export default async function AcaraSaya() {
       <InvitationLanguage value={event.invitation_locale} />
       <MusicManager mode={event.music_mode} hasCustom={!!event.music_path} previewUrl={musicUrl(event)} />
 
-      {pkg.allows_photo ? (
-        <PhotoManager url={photoUrl(event)} focusX={event.photo_focus_x} focusY={event.photo_focus_y} />
+      {pkg.allows_photo ? (event.theme === "minangkabau" ? (
+        <PortraitManager photos={await portraitUrls(db, event.id)} />
       ) : (
+        <PhotoManager url={photoUrl(event)} focusX={event.photo_focus_x} focusY={event.photo_focus_y} />
+      )) : (
         <section className="card border-dashed p-4 text-sm text-stone-600">
           {t.event.classicNote}
         </section>
