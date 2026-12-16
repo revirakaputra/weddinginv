@@ -47,7 +47,7 @@ const backgrounds: Record<Theme, string> = {
   minangkabau: "url(/themes/minangkabau/landskap-utama.webp)",
   klasik: "linear-gradient(160deg,#fdfaf3,#efe4cc)",
   burgundy: "url(/themes/burgundy/latar-burgundy.webp)",
-  "tirai-beludru": "url(/themes/tirai-beludru/curtain.webp)",
+  "tirai-beludru": "url(/themes/tirai-beludru/sampul.webp)",
   "taman-pegunungan": "url(/themes/taman-pegunungan/pegunungan.webp)",
 };
 
