@@ -100,7 +100,7 @@ function archFrame(w: number, h: number, t: number, depth: number) {
   return new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 2, curveSegments: 28 });
 }
 
-export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean): StageScene {
+export function createVelvetBallroom(canvas: HTMLCanvasElement): StageScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const small = Math.min(innerWidth, innerHeight) < 600;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 2));
@@ -165,7 +165,7 @@ export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean
   function drape(open: number, time: number) {
     for (const { g, side } of curtains) {
       const p = g.attributes.position;
-      const half = reduced ? 0 : time;
+      const half = time;
       for (let i = 0; i < p.count; i++) {
         const u = (i % (COLS + 1)) / COLS, t = Math.floor(i / (COLS + 1)) / ROWS; // u: tengah ke tepi, t: atas ke bawah
         // Bagian bawah tertarik lebih dulu, lalu terikat setinggi dua pertiga tirai.
@@ -467,7 +467,7 @@ export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 
   function pose(time: number) {
-    const t = reduced ? 3.2 : time;
+    const t = time;
     const z = THREE.MathUtils.lerp(closedZ, END_Z, state.travel) - state.scroll * 2.2;
     stage.visible = z > -0.9;
     hall.visible = state.part > 0;
@@ -486,7 +486,7 @@ export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean
       }
     }
     const inside = THREE.MathUtils.smoothstep(state.part, 0.05, 0.7);
-    const flicker = reduced ? 1 : 1 + (Math.sin(t * 9) + Math.sin(t * 14.3 + 1)) * 0.018;
+    const flicker = 1 + (Math.sin(t * 9) + Math.sin(t * 14.3 + 1)) * 0.018;
     ambient.intensity = 0.4 + inside * 0.12;
     curtainLight.intensity = stage.visible ? 2.9 * (1 - 0.55 * inside) : 0;
     key.intensity = 62 * inside;
@@ -510,7 +510,7 @@ export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean
     pointer.sx += (pointer.x - pointer.sx) * 0.04;
     pointer.sy += (pointer.y - pointer.sy) * 0.04;
     const sway = 0.15 + 0.85 * Math.abs(state.travel * 2 - 1);
-    const drift = reduced ? 0 : Math.sin(t * 0.22) * 0.35 * state.travel * narrow;
+    const drift = Math.sin(t * 0.22) * 0.35 * state.travel * narrow;
     camera.position.set(pointer.sx * 0.4 * sway + drift, pointer.sy * 0.16 * sway - state.travel * 0.25 - state.scroll * 0.4, z);
     camera.lookAt(drift * 0.25, -0.05 - state.scroll * 0.6, z - 10);
   }
@@ -537,7 +537,6 @@ export function createVelvetBallroom(canvas: HTMLCanvasElement, reduced: boolean
     draw();
   }
   function setRunning(on: boolean) {
-    on = on && !reduced;
     if (on === running) return;
     running = on;
     cancelAnimationFrame(raf);

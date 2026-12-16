@@ -63,3 +63,5 @@
   .tk *, .tk *::before { animation: none !important; transition: none !important; }
 }
 .tk[data-long="true"] .tk-couple .tk-names { font-size: clamp(2.2rem, 10vw, 3.8rem); }
+/* Pilihan kedua di sampul untuk HP dengan "Kurangi Gerakan" */
+.tk .tk-cover button.tk-motion, .tk .tk-cover button.tk-motion:hover { display: block; margin: .25rem auto 0; background: none; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .25em; text-shadow: 0 1px 6px rgb(0 0 0 / .6); }

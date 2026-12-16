@@ -19,8 +19,13 @@ export default function IntroClip({ src, pauseLabel, playLabel }: { src: string;
 
   useEffect(() => {
     const v = video.current!;
-    if (visible && !paused) v.play().catch(() => {}); // Bila browser menolak, gambar diam tetap tampil.
-    else v.pause();
+    if (!visible || paused) { v.pause(); return; }
+    // Mode Daya Rendah di iPhone menolak putar otomatis: gambar diam tetap tampil, lalu dicoba lagi saat layar disentuh.
+    const play = () => { v.play().then(stop, () => {}); };
+    const stop = () => removeEventListener("touchend", play);
+    addEventListener("touchend", play, { passive: true });
+    play();
+    return stop;
   }, [visible, paused]);
 
   return (

@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { REVEAL_EVENT, reducedMotion } from "./config";
+import { REVEAL_EVENT } from "./config";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +23,7 @@ export default function ScrollReveal({ children, id }: { children: React.ReactNo
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || reducedMotion()) return;
+    if (!root) return;
     const ctx = gsap.context(() => {
       // ---- Hero ----
       const hero = root.querySelector<HTMLElement>("[data-hero]");

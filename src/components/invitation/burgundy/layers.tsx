@@ -38,10 +38,10 @@ export function ParallaxBackground({ cfg = BURGUNDY }: { cfg?: EntranceConfig })
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const img = ref.current?.querySelector("img");
-    if (!img || reducedMotion()) return;
+    if (!img) return;
     const ctx = gsap.context(() => {
       gsap.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 28, ease: "sine.inOut", repeat: -1, yoyo: true });
-      gsap.to(img, { yPercent: -4, ease: "none", scrollTrigger: { trigger: document.documentElement, start: 0, end: "max", scrub: 1.2 } });
+      if (!reducedMotion()) gsap.to(img, { yPercent: -4, ease: "none", scrollTrigger: { trigger: document.documentElement, start: 0, end: "max", scrub: 1.2 } });
     });
     return () => ctx.revert();
   }, []);
@@ -72,7 +72,6 @@ export function GoldenParticles({ cfg = BURGUNDY }: { cfg?: EntranceConfig }) {
   const ref = useRef<HTMLDivElement>(null);
   const [dots, setDots] = useState<Dot[]>([]);
   useEffect(() => {
-    if (reducedMotion()) return;
     const n = isMobile() ? cfg.particles.mobile : cfg.particles.desktop;
     setDots(Array.from({ length: n }, () => ({ left: rand(2, 98), top: rand(10, 100), size: rand(2, 6), o: rand(0.35, 0.9), dur: rand(7, 15), rise: rand(60, 220), drift: rand(-40, 40), depth: rand(0.4, 2) })));
   }, [cfg]);
@@ -104,7 +103,6 @@ export function FallingPetals({ cfg = BURGUNDY }: { cfg?: EntranceConfig }) {
   const ref = useRef<HTMLDivElement>(null);
   const [petals, setPetals] = useState<Petal[]>([]);
   useEffect(() => {
-    if (reducedMotion()) return;
     const n = isMobile() ? cfg.petals.mobile : cfg.petals.desktop;
     const colors = ["#7a2636", "#651e2c", "#e9d3c2", "#b98282", "#f5e6d3"];
     setPetals(Array.from({ length: n }, (_, i) => ({ left: rand(0, 100), size: rand(10, 22), color: colors[i % colors.length], dur: rand(11, 20), delay: rand(0, 12), sway: rand(30, 90), blur: Math.random() < 0.35 })));

@@ -10,8 +10,7 @@ export function MinangMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = root.current;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!element || motion.matches) return;
+    if (!element) return;
     const scenes = [...element.querySelectorAll(".mn-scene")];
     const content = [...element.querySelectorAll(".mn-person > p, .mn-person > h3, .mn-welcome p, .mn-info, .paper section")];
     const reveals = [...scenes, ...content];
@@ -59,8 +58,7 @@ export default function MinangEntrance({ couple, salutation, locale, token, chil
     pending.current = true;
     setPhase("opening");
     setError(false);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const animation = new Promise<void>((resolve) => { timer.current = setTimeout(resolve, reduced ? 0 : 2800); });
+    const animation = new Promise<void>((resolve) => { timer.current = setTimeout(resolve, 2800); });
     try {
       const [activation] = await Promise.all([token ? activateInvitationAction(token) : null, animation]);
       if (token) {

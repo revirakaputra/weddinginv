@@ -110,7 +110,7 @@ function honeycomb(rx: number, ry: number, fins = 18) {
   return merged;
 }
 
-export function createPaperGarden(canvas: HTMLCanvasElement, reduced: boolean): StageScene {
+export function createPaperGarden(canvas: HTMLCanvasElement): StageScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const small = Math.min(innerWidth, innerHeight) < 600;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -356,7 +356,7 @@ export function createPaperGarden(canvas: HTMLCanvasElement, reduced: boolean): 
   function pose(time: number) {
     for (const item of petals) {
       const k = ease(clamp(state.petals * 1.6 - (4 - item.ring) * 0.15));
-      const breath = reduced ? 0 : Math.sin(time * 1.1 + item.ring * 0.7) * 0.025 * (1 - k);
+      const breath = Math.sin(time * 1.1 + item.ring * 0.7) * 0.025 * (1 - k);
       item.pivot.position.y = item.r + (1.22 - item.r) * k;
       item.pivot.rotation.x = item.tilt * (1 - k) + (0.12 + item.ring * 0.14) * k + breath;
     }
@@ -430,7 +430,6 @@ export function createPaperGarden(canvas: HTMLCanvasElement, reduced: boolean): 
     draw();
   }
   function setRunning(on: boolean) {
-    on = on && !reduced;
     if (on === running) return;
     running = on;
     cancelAnimationFrame(raf);

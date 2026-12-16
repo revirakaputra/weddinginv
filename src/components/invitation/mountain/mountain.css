@@ -504,12 +504,7 @@
   .mountain-title h1 { font-size: min(16cqw, 4rem); }
   .mountain-flowers-top { top: -17%; }
 }
+/* "Kurangi Gerakan" di HP: hanya gerak kamera (zoom) yang dilewati; pembukaan dan gerak lembut tetap jalan. */
 @media (prefers-reduced-motion: reduce) {
-  .mountain-stage :where(.mountain-art *, .mountain-title, .mountain-details-link) {
-    animation-duration: .001ms !important;
-    transition: none !important;
-  }
-  .mountain-stage :is(.mountain-leaves, .mountain-plant img, .mountain-forest-crown, .mountain-branch-bank img, .mountain-cover-branch) { animation: none; }
-  .mountain-branch-bank { transition: none; }
-  .mountain-petals, .mountain-birds { display: none; }
+  .mountain-stage.mountain-revealed .mountain-landscape { animation: none; transform: translateY(.2%) scale(1.045); }
 }

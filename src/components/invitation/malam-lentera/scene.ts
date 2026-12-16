@@ -165,7 +165,7 @@ const WaterShader = {
     }`,
 };
 
-export function createLanternNight(canvas: HTMLCanvasElement, reduced: boolean): StageScene {
+export function createLanternNight(canvas: HTMLCanvasElement): StageScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const small = Math.min(innerWidth, innerHeight) < 600;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -455,13 +455,13 @@ export function createLanternNight(canvas: HTMLCanvasElement, reduced: boolean):
 
     if (cover.visible) {
       const still = 1 - clamp(state.unfold * 3);
-      const sway = reduced ? 0 : Math.sin(time * 0.8) * still;
+      const sway = Math.sin(time * 0.8) * still;
       cover.rotation.set(0, Math.PI / PANELS + sway * 0.16, sway * 0.018);
       for (const { hinge, order } of panels) hinge.rotation.x = ease(clamp(state.unfold * 1.5 - order * 0.4)) * 1.72;
       const lift = ease(clamp(state.unfold * 1.4));
       topCap.position.y = lift * 5;
       base.position.y = -lift * 0.25;
-      const pulse = reduced ? 1 : 1 + Math.sin(time * 1.6) * 0.04;
+      const pulse = 1 + Math.sin(time * 1.6) * 0.04;
       coverHalo.scale.setScalar(9 * pulse + state.unfold * 3);
       core.scale.setScalar(1.5 + state.unfold * 5);
       (core.material as THREE.MeshBasicMaterial).opacity = clamp(state.unfold * 2);
@@ -493,7 +493,7 @@ export function createLanternNight(canvas: HTMLCanvasElement, reduced: boolean):
         place(i++, f.x + Math.sin(time * 0.28 + f.a) * 0.35, WATER + 0.1 + k * f.top * up, f.z, f.s * fade, Math.sin(time * 0.6 + f.a) * 0.07);
       }
       for (const f of floating) place(i++, f.x + Math.sin(time * 0.2 + f.a) * 0.1, WATER + Math.sin(time * 0.9 + f.a) * 0.018, f.z, f.s, Math.sin(time * 0.8 + f.a) * 0.03, 0.75);
-      for (const [x, ly, lz] of lamps) place(i++, x, ly, lz, 0.4, 0, 1, 1 + (reduced ? 0 : Math.sin(time * 2.2 + x * 9 + lz) * 0.07));
+      for (const [x, ly, lz] of lamps) place(i++, x, ly, lz, 0.4, 0, 1, 1 + Math.sin(time * 2.2 + x * 9 + lz) * 0.07);
       lanterns.instanceMatrix.needsUpdate = halos.instanceMatrix.needsUpdate = true;
     }
   }
@@ -520,7 +520,6 @@ export function createLanternNight(canvas: HTMLCanvasElement, reduced: boolean):
     draw();
   }
   function setRunning(on: boolean) {
-    on = on && !reduced;
     if (on === running) return;
     running = on;
     cancelAnimationFrame(raf);

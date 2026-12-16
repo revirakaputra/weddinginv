@@ -30,4 +30,5 @@ export const continueKey = (id: string) => `pintu-terbuka:${id}`;
 export const REVEAL_EVENT = "burgundy:revealed";
 
 export const isMobile = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+/** "Kurangi Gerakan" di HP: hanya gerak kamera yang dilewati; pintu, kelopak, dan teks tetap bergerak. */
 export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

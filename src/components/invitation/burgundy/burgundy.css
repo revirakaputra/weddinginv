@@ -283,10 +283,5 @@
 .bd-mask { display: block; overflow: hidden; padding-bottom: 0.12em; }
 .bd-mask > span { display: block; }
 
-@media (prefers-reduced-motion: reduce) {
-  .bd-particle, .bd-petal { display: none; }
-  .bd-flower img { animation: none; }
-}
-
 /* Teks yang memakai olive-600 sebagai warna huruf (bukan tombol) tetap terbaca di latar gelap. */
 .theme-burgundy .text-olive-600 { color: #d9a9a4; }
