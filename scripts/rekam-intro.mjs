@@ -74,7 +74,8 @@ try {
     }
     const out = `public/themes/${slug}`;
     fs.mkdirSync(out, { recursive: true });
-    execFileSync("swift", ["scripts/rekam-intro.swift", dir, `${out}/intro.mp4`, String(FPS)], { stdio: ["ignore", "ignore", "inherit"] });
+    execFileSync("swift", ["scripts/rekam-intro.swift", dir, `${dir}/intro.mp4`, String(FPS)], { stdio: ["ignore", "ignore", "inherit"] });
+    fs.copyFileSync(`${dir}/intro.mp4`, `${out}/intro.mp4`); // ditulis di folder sementara dulu: perekam video meninggalkan berkas sisa
     console.log(slug, how, `${frames.length} bingkai`, `${Math.round(fs.statSync(`${out}/intro.mp4`).size / 1024)} KB`);
     if (process.env.KEEP) fs.cpSync(dir, path.join(process.env.KEEP, slug), { recursive: true });
   }
