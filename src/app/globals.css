@@ -83,6 +83,44 @@ body {
 .gold-text {
   color: #8a6a30;
 }
+.studio-design {
+  --color-ink: var(--design-ink);
+  --color-olive-800: var(--design-ink);
+  --color-olive-700: var(--design-ink);
+  --color-olive-600: var(--design-accent);
+  --color-gold-300: var(--design-accent);
+  --color-gold-400: var(--design-accent);
+  --color-gold-500: var(--design-accent);
+  --color-gold-600: var(--design-accent);
+  --color-gold-700: var(--design-accent);
+  --color-stone-500: var(--design-ink);
+  --color-stone-600: var(--design-ink);
+  --color-stone-700: var(--design-ink);
+  --color-ivory-50: var(--design-paper);
+  color: var(--design-ink);
+}
+.studio-design.paper, .studio-design .paper {
+  background: radial-gradient(ellipse at top left, var(--design-soft), transparent 65%), var(--design-paper);
+}
+.studio-design button.bg-olive-600 { background-color: var(--design-ink); color: var(--design-paper); }
+.studio-design .arch-frame, .studio-design .banner-frame { background: var(--design-accent); }
+.studio-design .gold-rule { background: var(--design-accent); }
+.studio-design[data-font="sans"] .design-names { font-family: "Plus Jakarta Sans", sans-serif; font-style: normal; }
+.studio-design[data-font="script"] .design-names { font-family: "Great Vibes", cursive; font-style: normal; font-weight: 400; }
+.studio-design[data-layout="editorial"] :is(.arch-frame, .arch-inner) { border-radius: 0.5rem; }
+.studio-design[data-layout="centered"] :is(.arch-frame, .arch-inner) { border-radius: 1.25rem; }
+.studio-design[data-layout="centered"] .design-hero { display: block; }
+.studio-design[data-layout="centered"] .design-hero > :first-child { margin-inline: auto; max-width: 24rem; }
+.studio-design[data-layout="centered"] .design-hero > :last-child { margin: 2rem auto 0; max-width: 40rem; }
+@media (min-width: 64rem) {
+  .studio-design[data-layout="editorial"] .design-hero > :last-child { grid-area: 1 / 1; }
+  .studio-design[data-layout="editorial"] .design-hero > :is(:nth-last-child(2)) { grid-area: 1 / 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-design[data-motion="fade"] .fade-up { animation-name: studio-fade; }
+}
+.studio-design[data-motion="still"] .fade-up { animation: none; }
+@keyframes studio-fade { from { opacity: 0; } to { opacity: 1; } }
 .gold-rule {
   height: 1px;
   background: linear-gradient(90deg, transparent, #b08a45 20%, #d8bf86 50%, #b08a45 80%, transparent);

@@ -8,6 +8,7 @@ import { categoryLabel, colorLabel, getPublishedDesign, publishedDesigns, relate
 import { storeLocale } from "@/lib/storeLocale";
 import { SF } from "@/lib/i18n/storefront";
 import StoreHeader from "@/components/store/StoreHeader";
+import StorefrontActivity from "@/components/store/StorefrontActivity";
 import StoreFooter from "@/components/store/StoreFooter";
 import ProductCard from "@/components/store/ProductCard";
 import DesignGallery from "@/components/store/DesignGallery";
@@ -35,10 +36,11 @@ export default async function DesignDetail({ params, searchParams }: { params: P
   const embed = (pkg: string) => `/desain/${design.slug}/pratinjau?paket=${pkg}&embed=1`;
 
   return (
-    <div className="paper min-h-screen" lang={locale}>
+    <div className="paper min-h-screen [&_p]:text-pretty" lang={locale}>
+      <StorefrontActivity stage="design" slug={design.slug} />
       <StoreHeader locale={locale} />
       <main className="mx-auto max-w-7xl px-4 pb-4 pt-6">
-        <nav aria-label="Breadcrumb" className="text-sm text-stone-500">
+        <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
           <ol className="flex flex-wrap gap-2">
             <li><Link href="/" className="hover:underline">{t.catalog.home}</Link></li><li aria-hidden>/</li>
             <li><Link href="/desain" className="hover:underline">{t.catalog.title}</Link></li><li aria-hidden>/</li>
@@ -57,10 +59,10 @@ export default async function DesignDetail({ params, searchParams }: { params: P
           />
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-600">{categoryLabel(design.category, locale)}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-700">{categoryLabel(design.category, locale)}</p>
             <h1 className="mt-1 font-serif text-4xl italic text-olive-800 sm:text-5xl">{design.name}</h1>
             {design.description && <p className="mt-3 leading-relaxed text-stone-700">{design.description}</p>}
-            {design.colors.length > 0 && <p className="mt-2 text-sm text-stone-500">{design.colors.map((c) => colorLabel(c, locale)).join(" · ")}</p>}
+            {design.colors.length > 0 && <p className="mt-2 text-sm text-stone-600">{design.colors.map((c) => colorLabel(c, locale)).join(" · ")}</p>}
 
             <PackagePicker
               locale={locale}

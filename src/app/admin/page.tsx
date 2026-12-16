@@ -1,25 +1,25 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { adminStats, listOrders, monthlyUsage } from "@/lib/services";
-import UsageCard from "@/components/admin/UsageCard";
+import { adminStats, listOrders } from "@/lib/services";
+import { sellerAnalytics } from "@/lib/analytics";
+import SellerAnalytics from "@/components/admin/SellerAnalytics";
 import { eventStatus, formatTanggal } from "@/lib/format";
 import { PackageBadge, StatusBadge } from "@/components/admin/Badges";
-import { formatRupiah } from "@/lib/format";
 
 export const metadata = { title: "Dashboard — Seller Area" };
 
-export default async function AdminHome({ searchParams }: { searchParams: Promise<{ q?: string; paket?: string; status?: string }> }) {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ q?: string; paket?: string; status?: string; bulan?: string }> }) {
   const sp = await searchParams;
   const db = await getDb();
-  const stats = await adminStats(db);
-  const usage = await monthlyUsage(db);
-  const rows = await listOrders(db, { q: sp.q?.trim(), pkg: sp.paket, status: sp.status });
+  const [stats, report, rows, missingEmails] = await Promise.all([
+    adminStats(db),
+    sellerAnalytics(db, sp.bulan),
+    listOrders(db, { q: sp.q?.trim(), pkg: sp.paket, status: sp.status }),
+    db.all<{ event_id: string }>("SELECT event_id FROM checkouts WHERE status = 'paid' AND email_sent_at IS NULL"),
+  ]);
   const filtered = !!(sp.q || sp.paket || sp.status);
-  const sales = (await db.get<{ n: number; total: number | null; month: number | null }>(
-    "SELECT COUNT(*) AS n, SUM(amount_idr) AS total, SUM(CASE WHEN paid_at >= ? THEN amount_idr ELSE 0 END) AS month FROM checkouts WHERE status = 'paid'",
-    new Date(Date.now() - 30 * 86400000).toISOString(),
-  ))!;
-  const emailIssues = new Set((await db.all<{ event_id: string }>("SELECT event_id FROM checkouts WHERE status = 'paid' AND email_sent_at IS NULL")).map((r) => r.event_id));
+  const emailIssues = new Set(missingEmails.map((r) => r.event_id));
+  const historicalMonth = report.periods.selected.month !== report.periods.current.month;
 
   return (
     <div className="space-y-6">
@@ -31,11 +31,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      <section aria-label="Sales" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Paid orders</p><p className="mt-1 text-3xl font-bold text-olive-700">{sales.n}</p></div>
-        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Revenue (all time)</p><p className="mt-1 text-2xl font-bold text-olive-700">{formatRupiah(sales.total ?? 0)}</p></div>
-        <div className="card p-4"><p className="text-xs font-medium text-stone-500">Revenue (last 30 days)</p><p className="mt-1 text-2xl font-bold text-olive-700">{formatRupiah(sales.month ?? 0)}</p></div>
-      </section>
+      <SellerAnalytics report={report} orderFilters={{ q: sp.q, paket: sp.paket, status: sp.status }} />
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
@@ -52,9 +48,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
       </section>
 
-      <UsageCard usage={usage} />
-
       <form className="card flex flex-wrap items-end gap-3 p-3" role="search">
+        {historicalMonth && <input type="hidden" name="bulan" value={report.periods.selected.month} />}
         <div className="min-w-48 flex-1">
           <label htmlFor="q" className="label">Search</label>
           <input id="q" name="q" defaultValue={sp.q} placeholder="Couple name or client email" className="input" />
@@ -77,7 +72,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </select>
         </div>
         <button className="btn-secondary">Apply</button>
-        {filtered && <Link href="/admin" className="btn text-stone-600">Reset</Link>}
+        {filtered && <Link href={historicalMonth ? `/admin?bulan=${report.periods.selected.month}` : "/admin"} className="btn text-stone-600">Reset</Link>}
       </form>
 
       {rows.length === 0 ? (

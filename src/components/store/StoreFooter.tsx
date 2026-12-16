@@ -48,7 +48,7 @@ export default async function StoreFooter({ locale }: { locale: Locale }) {
           </div>
         )}
       </div>
-      <div className="border-t border-gold-300/40 px-5 py-4 text-center text-xs text-stone-500">
+      <div className="border-t border-gold-300/40 px-5 py-4 text-center text-xs text-stone-600">
         © {new Date().getFullYear()} {STORE[locale].brand}. {t.footer.rights} {t.footer.payment}
       </div>
     </footer>

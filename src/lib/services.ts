@@ -47,10 +47,11 @@ export type EventRow = {
   music_path: string | null;
   music_version: number;
   theme: Theme;
+  design_style: string | null;
   created_at: string;
   updated_at: string;
 };
-export const THEMES = ["klasik", "burgundy", "tirai-beludru"] as const;
+export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan"] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === "string" && (THEMES as readonly string[]).includes(v);
 export type InvitationRow = {
@@ -287,18 +288,27 @@ export async function adminStats(db: Db) {
 }
 
 /** Aktivitas undangan bulan berjalan (zona WIB) dan jumlah foto yang tersimpan. */
-export async function monthlyUsage(db: Db, now = new Date()) {
+export async function monthlyUsage(db: Db, now = new Date(), period?: { start: string; end: string }) {
   const wib = new Date(now.getTime() + 7 * 3600000);
-  const startWib = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), 1) - 7 * 3600000;
-  const since = new Date(startWib).toISOString();
-  const opened = (await db.get<{ n: number }>("SELECT COUNT(*) AS n FROM guest_sessions WHERE created_at >= ?", since))!.n;
-  const rsvp = (await db.get<{ n: number }>("SELECT COUNT(*) AS n FROM invitations WHERE rsvp_at >= ? AND rsvp_source = 'tamu'", since))!.n;
-  const events = (await db.get<{ n: number }>(
-    "SELECT COUNT(DISTINCT i.event_id) AS n FROM guest_sessions g JOIN invitations i ON i.id = g.invitation_id WHERE g.created_at >= ?",
-    since,
-  ))!.n;
-  const photos = (await db.get<{ n: number }>("SELECT COUNT(*) AS n FROM events WHERE photo_path IS NOT NULL"))!.n;
-  return { since, opened, rsvp, events, photos };
+  const since = period?.start ?? new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), 1) - 7 * 3600000).toISOString();
+  const end = period?.end ?? new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth() + 1, 1) - 7 * 3600000).toISOString();
+  const usage = (await db.get<{
+    opened: number; uniqueOpened: number; rsvp: number; events: number; photos: number; sent: number; repliedAmongOpened: number;
+  }>(
+    `WITH opened_links AS (
+       SELECT invitation_id, COUNT(*) AS opens FROM guest_sessions
+       WHERE created_at >= ? AND created_at < ? GROUP BY invitation_id
+     )
+     SELECT COALESCE(SUM(g.opens), 0) AS opened,
+       COUNT(*) AS uniqueOpened, COUNT(DISTINCT i.event_id) AS events,
+       COUNT(CASE WHEN i.rsvp_source = 'tamu' AND i.rsvp_at < ? THEN 1 END) AS repliedAmongOpened,
+       (SELECT COUNT(*) FROM invitations WHERE rsvp_source = 'tamu' AND rsvp_at >= ? AND rsvp_at < ?) AS rsvp,
+       (SELECT COUNT(*) FROM invitations WHERE sent_at >= ? AND sent_at < ?) AS sent,
+       (SELECT COUNT(*) FROM events WHERE photo_path IS NOT NULL) AS photos
+     FROM opened_links g JOIN invitations i ON i.id = g.invitation_id`,
+    since, end, end, since, end, since, end,
+  ))!;
+  return { since, ...usage };
 }
 
 export async function updateOrderConfig(

@@ -6,6 +6,7 @@ import { storeLocale } from "@/lib/storeLocale";
 import { STORE } from "@/lib/i18n/store";
 import { midtransConfigured, midtransSandbox } from "@/lib/midtrans";
 import StoreHeader from "@/components/store/StoreHeader";
+import StorefrontActivity from "@/components/store/StorefrontActivity";
 import CheckoutForm from "@/components/store/CheckoutForm";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function Buy({ searchParams }: { searchParams: Promise<{ de
   const devSim = !ready && process.env.NODE_ENV !== "production";
   return (
     <div className="paper min-h-screen" lang={locale}>
+      <StorefrontActivity stage="checkout" slug={design.slug} />
       <StoreHeader locale={locale} />
       <main className="mx-auto max-w-xl px-5 py-10">
         <h1 className="text-center font-serif text-4xl italic text-olive-800">{t.checkoutTitle}</h1>

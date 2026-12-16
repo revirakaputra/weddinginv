@@ -42,7 +42,7 @@ describe("toko", () => {
     expect(applyPercent(49000, 60)).toEqual({ discount: 29400, amount: 19600 });
   });
 
-  it.each(["burgundy", "tirai-beludru"])("checkout %s membuat client + acara sekali saja, memakai kuota kode", async (design) => {
+  it.each(["burgundy", "tirai-beludru", "taman-pegunungan"])("checkout %s membuat client + acara sekali saja, memakai kuota kode", async (design) => {
     await saveDiscount(db, { code: "DISKON60", percent: 60, maxUses: 1, expiresOn: null });
     const co = await createCheckout(db, input({ design, discountCode: "diskon60" }));
     expect(co.amount_idr).toBe(19600);

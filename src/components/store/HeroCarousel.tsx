@@ -57,7 +57,7 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
         {slides.map((s, k) => (
           <div key={s.key} role="group" aria-roledescription="slide" aria-label={`${k + 1} / ${n}`} aria-hidden={k !== i} inert={k !== i} className="grid w-full shrink-0 items-center gap-6 px-6 py-8 sm:px-10 md:grid-cols-[1.1fr_1fr] md:py-10 lg:px-14">
             <div className="order-2 text-center md:order-1 md:text-left">
-              {s.label && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-600">{s.label}</p>}
+              {s.label && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-700">{s.label}</p>}
               <h2 className="mt-3 font-serif text-4xl italic leading-tight text-olive-800 sm:text-5xl">{s.title}</h2>
               {s.body && <p className="mx-auto mt-4 max-w-md text-stone-700 md:mx-0">{s.body}</p>}
               <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
@@ -78,7 +78,7 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
               <button key={s.key} type="button" onClick={() => user(k)} aria-label={labels.goTo.replace("{n}", String(k + 1))} aria-current={k === i} className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-olive-700" : "w-2 bg-olive-200 hover:bg-olive-400"}`} />
             ))}
             {!reduced && (
-              <button type="button" onClick={() => setStopped((v) => !v)} className="ml-2 rounded-full px-2 text-[0.65rem] font-semibold uppercase tracking-wider text-olive-700 hover:underline">
+              <button type="button" onClick={() => setStopped((v) => !v)} className="ml-2 rounded-full px-2 text-xs font-semibold uppercase tracking-wider text-olive-700 hover:underline">
                 {stopped ? labels.play : labels.pause}
               </button>
             )}

@@ -6,6 +6,7 @@ import { listPackages } from "@/lib/services";
 import { storeLocale } from "@/lib/storeLocale";
 import { SF } from "@/lib/i18n/storefront";
 import StoreHeader from "@/components/store/StoreHeader";
+import StorefrontActivity from "@/components/store/StorefrontActivity";
 import StoreFooter from "@/components/store/StoreFooter";
 import ProductCard from "@/components/store/ProductCard";
 import AutoSubmitSelect from "@/components/store/AutoSubmitSelect";
@@ -47,7 +48,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     <div className="space-y-5">
       {cats.length > 1 && (
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.category}</legend>
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.category}</legend>
           <div className="flex flex-wrap gap-2">
             <Link href={href({ kategori: undefined, hal: undefined })} className={chip(!sp.kategori)}>{c.all}</Link>
             {cats.map((x) => <Link key={x.key} href={href({ kategori: x.key, hal: undefined })} className={chip(sp.kategori === x.key)}>{categoryLabel(x.key, locale)} <span className="opacity-70">{x.count}</span></Link>)}
@@ -56,7 +57,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
       )}
       {colors.length > 1 && (
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.color}</legend>
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.color}</legend>
           <div className="flex flex-wrap gap-2">
             <Link href={href({ warna: undefined, hal: undefined })} className={chip(!sp.warna)}>{c.all}</Link>
             {colors.map((k) => (
@@ -69,7 +70,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         </fieldset>
       )}
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.pkg}</legend>
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.pkg}</legend>
         <div className="flex flex-wrap gap-2">
           <Link href={href({ paket: undefined, hal: undefined })} className={chip(!sp.paket)}>{c.all}</Link>
           {pkgs.map((p) => <Link key={p.code} href={href({ paket: p.code, hal: undefined })} className={chip(sp.paket === p.code)}>{t.pkgBanner[p.code].title}</Link>)}
@@ -80,10 +81,11 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   );
 
   return (
-    <div className="paper min-h-screen" lang={locale}>
+    <div className="paper min-h-screen [&_p]:text-pretty" lang={locale}>
+      <StorefrontActivity stage="showcase" />
       <StoreHeader locale={locale} />
       <main className="mx-auto max-w-7xl px-4 pb-4 pt-6">
-        <nav aria-label="Breadcrumb" className="text-sm text-stone-500">
+        <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
           <ol className="flex gap-2"><li><Link href="/" className="hover:underline">{c.home}</Link></li><li aria-hidden>/</li><li aria-current="page" className="text-ink">{c.title}</li></ol>
         </nav>
         <h1 className="mt-2 font-serif text-4xl italic text-olive-800">{c.title}</h1>
@@ -110,7 +112,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
 
           <section aria-labelledby="hasil">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p id="hasil" className="text-sm text-stone-600" aria-live="polite">{c.count(res.total)}</p>
+              <h2 id="hasil" className="text-sm font-normal text-stone-600" aria-live="polite">{c.count(res.total)}</h2>
               <form action="/desain" className="flex items-center gap-2">
                 {q && <input type="hidden" name="q" value={q} />}
                 {sp.kategori && <input type="hidden" name="kategori" value={sp.kategori} />}

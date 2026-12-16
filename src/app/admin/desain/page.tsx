@@ -15,7 +15,10 @@ export default async function DesignsAdmin() {
           <h1 className="text-2xl font-bold text-ink">Designs</h1>
           <p className="text-sm text-stone-600">Published designs appear in the store automatically. Drafts stay hidden.</p>
         </div>
-        <Link href="/admin/desain/baru" className="btn-primary">+ New design</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/desain/baru" className="btn-secondary">+ New design</Link>
+          <Link href="/admin/desain/studio" className="btn-primary">Studio Desain</Link>
+        </div>
       </div>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[40rem] text-left text-sm">
@@ -40,7 +43,8 @@ export default async function DesignsAdmin() {
                     <input type="hidden" name="slug" value={r.slug} />
                     <button name="op" value={r.published ? "unpublish" : "publish"} className="btn-secondary btn-sm">{r.published ? "Unpublish" : "Publish"}</button>
                     <button name="op" value="feature" className="btn-secondary btn-sm">{r.featured ? "Unfeature" : "Feature"}</button>
-                    <Link href={`/admin/desain/${r.slug}`} className="btn-primary btn-sm">Edit</Link>
+                    <Link href={`/admin/desain/${r.slug}`} className="btn-primary btn-sm">{r.style ? "Details" : "Edit"}</Link>
+                    {!!r.published && <Link href={`/admin/desain/${r.slug}/video`} className="btn-secondary btn-sm">Buat video</Link>}
                   </form>
                 </td>
               </tr>

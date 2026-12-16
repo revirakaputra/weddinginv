@@ -24,8 +24,9 @@ const input = (over: Partial<DesignInput> = {}): DesignInput => ({
 describe("katalog", () => {
   it("desain bawaan terbit dengan harga mulai dari paket termurah", async () => {
     const ds = await publishedDesigns(db, "id");
-    expect(ds.map((d) => d.slug).sort()).toEqual(["burgundy", "klasik", "tirai-beludru"]);
+    expect(ds.map((d) => d.slug).sort()).toEqual(["burgundy", "klasik", "taman-pegunungan", "tirai-beludru"]);
     expect(ds.find((d) => d.slug === "tirai-beludru")?.featured).toBe(true);
+    expect(ds.find((d) => d.slug === "taman-pegunungan")?.featured).toBe(true);
     expect(ds.every((d) => d.fromPrice === 29000)).toBe(true);
     expect(categoriesOf(ds).map((c) => c.key).sort()).toEqual(["classic", "luxury", "vintage"]);
     // Bagian "terbaru" tidak mengulang daftar unggulan.
@@ -53,10 +54,10 @@ describe("katalog", () => {
       await saveDesign(db, input({ slug: `d${i}`, nameId: `Desain ${String(i).padStart(2, "0")}`, category: i % 2 ? "floral" : "modern", colors: i % 3 ? "gold" : "navy", packages: i % 4 ? ["klasik", "potret"] : ["potret"] }), true);
     }
     const all = await publishedDesigns(db, "id");
-    expect(all.length).toBe(43);
+    expect(all.length).toBe(44);
     const p1 = filterDesigns(all, { page: 1 }, "id");
     expect(p1.items.length).toBe(PAGE_SIZE);
-    expect(p1.pages).toBe(Math.ceil(42 / PAGE_SIZE));
+    expect(p1.pages).toBe(Math.ceil(all.length / PAGE_SIZE));
     expect(filterDesigns(all, { category: "floral" }, "id").total).toBe(20);
     expect(filterDesigns(all, { color: "navy" }, "id").total).toBe(14);
     expect(filterDesigns(all, { q: "desain 07" }, "id").items.map((d) => d.slug)).toEqual(["d7"]);

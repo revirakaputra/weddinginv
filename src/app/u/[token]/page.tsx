@@ -9,6 +9,8 @@ import { normalizeWhatsapp } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
 import { BurgundyCover } from "@/components/invitation/burgundy/BurgundyInvitation";
 import { VelvetCover } from "@/components/invitation/velvet/VelvetInvitation";
+import { MountainCover } from "@/components/invitation/mountain/MountainInvitation";
+import { parseDesignStyle } from "@/lib/designStyle";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,14 @@ export default async function GuestPage({ params, searchParams }: Props) {
     case "expired":
       return <ExpiredPage couple={v.event.couple_label} locale={v.event.invitation_locale} />;
     case "cover":
+      if (v.event.theme === "taman-pegunungan") {
+        const [first, second] = v.event.couple_label.split(/\s*&\s*/, 2);
+        const couple = v.event.bride_name || v.event.groom_name
+          ? [v.event.bride_name || "…", v.event.groom_name || "…"] as const
+          : [first, second ?? ""] as const;
+        return <MountainCover token={token} couple={couple} guest={guestSalutation(v.inv, v.event.invitation_locale)}
+          eventDate={v.event.event_date} locale={v.event.invitation_locale} />;
+      }
       if (v.event.theme === "tirai-beludru") {
         return <VelvetCover token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;
       }
@@ -47,7 +57,7 @@ export default async function GuestPage({ params, searchParams }: Props) {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name, v.event.groom_name] : v.event.couple_label.split(/\s*&\s*/);
         return <BurgundyCover token={token} names={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} note={guestT(v.event.invitation_locale).coverNote} />;
       }
-      return <CoverPage token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} />;
+      return <CoverPage token={token} couple={v.event.couple_label} salutation={guestSalutation(v.inv, v.event.invitation_locale)} pax={v.inv.pax} locale={v.event.invitation_locale} style={parseDesignStyle(v.event.design_style)} />;
     case "locked":
       return <LockedPage token={token} hasHelp={!!normalizeWhatsapp(v.event.help_whatsapp)} requested={bantuan === "1" || !!v.inv.help_requested_at} locale={v.event.invitation_locale} />;
     case "open":

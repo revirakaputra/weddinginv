@@ -1,0 +1,78 @@
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { createClient } from "@libsql/client";
+import { Database, migrate } from "@/lib/db";
+import { recordStorefrontActivity, reportPeriods, saveMonthlySalesCosts, sellerAnalytics } from "@/lib/analytics";
+
+let db: Database;
+const now = new Date("2027-02-01T04:00:00.000Z");
+
+beforeEach(async () => {
+  db = new Database(createClient({ url: ":memory:" }));
+  await migrate(db);
+});
+
+afterEach(() => db.close());
+
+it("uses the first day of the month in WIB, including December to January", () => {
+  const midnight = new Date("2026-12-31T17:00:00Z");
+  expect(reportPeriods(undefined, midnight)).toMatchObject({
+    current: { month: "2027-01", start: "2026-12-31T17:00:00.000Z", end: "2027-01-31T17:00:00.000Z" },
+    previous: { month: "2026-12" },
+  });
+  expect(reportPeriods(undefined, new Date(midnight.getTime() - 1)).current.month).toBe("2026-12");
+  expect(reportPeriods("2027-03", now).selected.month).toBe("2027-02");
+});
+
+it("uses paid dates for revenue and checkout creation dates for conversion", async () => {
+  const attempts = [
+    ["before", "2026-12-30T17:00:00.000Z", "2026-12-31T16:59:59.999Z", "paid", "qris"],
+    ["first", "2026-12-31T16:59:59.999Z", "2026-12-31T17:00:00.000Z", "paid", "qris"],
+    ["last", "2027-01-30T17:00:00.000Z", "2027-01-31T16:59:59.999Z", "paid", "qris"],
+    ["next", "2027-01-31T16:59:59.999Z", "2027-01-31T17:00:00.000Z", "paid", "qris"],
+    ["pending", "2027-01-31T16:59:59.999Z", null, "pending", null],
+    ["simulated", "2027-01-31T16:59:59.999Z", "2027-01-31T16:59:59.999Z", "paid", "simulasi"],
+  ];
+  for (const [id, created, paid, status, payment] of attempts) {
+    await db.run(
+      `INSERT INTO checkouts (id, email, name, couple_label, event_date, package_code, theme, design_slug,
+         locale, price_idr, discount_idr, amount_idr, status, created_at, paid_at, payment_type)
+       VALUES (?, 'guest@example.test', 'Guest', 'Test', '2027-03-01', 'klasik', 'klasik',
+         'klasik', 'id', 29000, 1000, 28000, ?, ?, ?, ?)`,
+      id, status, created, paid, payment,
+    );
+  }
+  expect((await sellerAnalytics(db, "2027-01", now)).costs.refunds).toBeNull();
+  await saveMonthlySalesCosts(db, "2027-01", { refunds: 0, fees: 900, operations: null });
+  await saveMonthlySalesCosts(db, "2027-01", { refunds: 3000, fees: 900, operations: 0 });
+  const report = await sellerAnalytics(db, "2027-01", now);
+  expect(report.sales).toEqual({ orders: 2, revenue: 56000, gross: 58000, discounts: 2000 });
+  expect(report.currentSales.revenue).toBe(28000);
+  expect(report.lifetime.revenue).toBe(112000);
+  expect(report.previousSales.orders).toBe(1);
+  expect(report.checkouts).toEqual({ started: 3, paid: 2 });
+  expect(report.packages.find((pkg) => pkg.code === "klasik")?.orders).toBe(2);
+  expect(report.designs[0]).toMatchObject({ slug: "klasik", paid: 2 });
+  expect(report.costs).toEqual({ refunds: 3000, fees: 900, operations: 0 });
+});
+
+it("deduplicates browser visits across stages and months and limits the design ranking to five", async () => {
+  const january = new Date("2027-01-14T00:00:00Z");
+  await recordStorefrontActivity(db, "showcase", "", "a", january);
+  await recordStorefrontActivity(db, "showcase", "", "a", january);
+  await recordStorefrontActivity(db, "design", "tirai-beludru", "a", january);
+  await recordStorefrontActivity(db, "preview", "tirai-beludru", "a", january);
+  await recordStorefrontActivity(db, "preview", "tirai-beludru", "b", january);
+  await recordStorefrontActivity(db, "checkout", "tirai-beludru", "a", january);
+  await recordStorefrontActivity(db, "checkout", "tirai-beludru", "checkout-only", january);
+  await recordStorefrontActivity(db, "preview", "missing-design", "invalid", january);
+  for (let i = 0; i < 6; i++) {
+    await db.run("INSERT INTO designs (slug, theme, name_id, name_en, published) VALUES (?, 'klasik', ?, '', 1)", `design-${i}`, `Design ${i}`);
+    await recordStorefrontActivity(db, "preview", `design-${i}`, "a", january);
+  }
+  await recordStorefrontActivity(db, "showcase", "", "a", now);
+  const report = await sellerAnalytics(db, "2027-01", now);
+  expect(report.traffic).toEqual({ visitors: 2, previews: 2, checkoutVisitors: 2 });
+  expect(report.lifetimeTraffic).toBe(2);
+  expect(report.designs).toHaveLength(5);
+  expect(report.designs[0]).toMatchObject({ slug: "tirai-beludru", views: 1, previews: 2, checkoutVisitors: 2 });
+});

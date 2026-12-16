@@ -3,12 +3,14 @@
 import type { Db } from "./db";
 import { AppError, isTheme, listPackages, THEMES, type Theme } from "./services";
 import type { Locale } from "./format";
+import { parseDesignStyle, type DesignStyle } from "./designStyle";
 
 // ---------- Desain ----------
 export type DesignRow = {
   slug: string; theme: Theme; name_id: string; name_en: string; desc_id: string; desc_en: string;
   category: string; colors: string; packages: string; thumbnail_url: string | null; gallery: string;
   demo_url: string | null; featured: number; published: number; sort_order: number; published_at: string | null; created_at: string;
+  style: string | null;
 };
 
 export type Design = {
@@ -16,6 +18,7 @@ export type Design = {
   packages: ("klasik" | "potret")[]; thumbnail: string | null; gallery: string[]; demoUrl: string;
   featured: boolean; published: boolean; sortOrder: number; publishedAt: string | null;
   fromPrice: number; sales: number;
+  style?: DesignStyle | null;
 };
 
 const PKGS = ["klasik", "potret"] as const;
@@ -36,6 +39,7 @@ function toDesign(r: DesignRow, locale: Locale, prices: Record<string, number>, 
   return {
     slug: r.slug,
     theme: r.theme,
+    style: parseDesignStyle(r.style),
     name: (locale === "en" ? r.name_en : r.name_id) || r.name_id,
     description: (locale === "en" ? r.desc_en : r.desc_id) || r.desc_id,
     category: r.category,
@@ -110,6 +114,7 @@ export async function saveDesign(db: Db, input: DesignInput, isNew: boolean) {
   const existing = await getDesignRow(db, slug);
   if (isNew && existing) throw new AppError("Slug sudah dipakai desain lain.", "That slug is already used.");
   if (!isNew && !existing) throw new AppError("Desain tidak ditemukan.", "Design not found.");
+  if (existing?.style) throw new AppError("Desain Studio dikunci sesuai versi yang disetujui.", "Studio designs are locked to their approved version.");
   const publishedAt = input.published ? existing?.published_at ?? new Date().toISOString() : existing?.published_at ?? null;
   const vals = [
     input.theme, nameId, input.nameEn.trim().slice(0, 80) || nameId, input.descId.trim().slice(0, 600), input.descEn.trim().slice(0, 600),

@@ -95,6 +95,7 @@ export type CheckoutRow = {
   price_idr: number; discount_code: string | null; discount_idr: number; amount_idr: number;
   status: "pending" | "paid" | "failed" | "expired"; payment_type: string | null; event_id: string | null;
   email_sent_at: string | null; email_error: string | null; created_at: string; paid_at: string | null; design_slug: string | null;
+  design_style: string | null;
 };
 export type CheckoutInput = { email: string; name: string; coupleLabel: string; eventDate: string; packageCode: string; design: string; locale: string; discountCode?: string };
 
@@ -106,7 +107,7 @@ export async function createCheckout(db: Db, input: CheckoutInput, now = new Dat
   if (name.length < 2) throw new AppError("Nama pemesan wajib diisi.", "Please enter your name.");
   if (couple.length < 3) throw new AppError("Nama pasangan wajib diisi, misalnya “Rani & Arga”.", "Couple name is required, e.g. “Rani & Arga”.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.eventDate) || input.eventDate < todayWib(now)) throw new AppError("Tanggal acara tidak valid atau sudah lewat.", "The event date is invalid or in the past.");
-  const design = await db.get<{ slug: string; theme: string; packages: string }>("SELECT slug, theme, packages FROM designs WHERE slug = ? AND published = 1", String(input.design ?? ""));
+  const design = await db.get<{ slug: string; theme: string; packages: string; style: string | null }>("SELECT slug, theme, packages, style FROM designs WHERE slug = ? AND published = 1", String(input.design ?? ""));
   if (!design || !isTheme(design.theme)) throw new AppError("Desain tidak dikenal.", "Unknown design.");
   if (!isLocale(input.locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
   const pkg = await getPackage(db, input.packageCode);
@@ -126,9 +127,9 @@ export async function createCheckout(db: Db, input: CheckoutInput, now = new Dat
   const { discount, amount } = applyPercent(pkg.price_idr, percent);
   const id = `UND-${now.getTime().toString(36).toUpperCase()}-${newId().slice(0, 6).toUpperCase()}`;
   await db.run(
-    `INSERT INTO checkouts (id, email, name, couple_label, event_date, package_code, theme, design_slug, locale, price_idr, discount_code, discount_idr, amount_idr)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    id, email, name, couple, input.eventDate, pkg.code, design.theme, design.slug, input.locale, pkg.price_idr, code, discount, amount,
+    `INSERT INTO checkouts (id, email, name, couple_label, event_date, package_code, theme, design_slug, design_style, locale, price_idr, discount_code, discount_idr, amount_idr)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id, email, name, couple, input.eventDate, pkg.code, design.theme, design.slug, design.style, input.locale, pkg.price_idr, code, discount, amount,
   );
   return (await getCheckout(db, id))!;
 }
@@ -165,8 +166,8 @@ export async function fulfillCheckout(db: Database, id: string, paymentType: str
       );
       if (r.changes !== 1) return false;
       await t.run(
-        "UPDATE events SET theme = ?, invitation_locale = ?, payment_status = 'lunas', price_idr = ?, updated_at = ? WHERE id = ?",
-        co.theme, co.locale, co.amount_idr, nowIso(), order.eventId,
+        "UPDATE events SET theme = ?, design_style = ?, invitation_locale = ?, payment_status = 'lunas', price_idr = ?, updated_at = ? WHERE id = ?",
+        co.theme, co.design_style, co.locale, co.amount_idr, nowIso(), order.eventId,
       );
       if (co.discount_code) await t.run("UPDATE discount_codes SET used_count = used_count + 1 WHERE code = ?", co.discount_code);
       return true;

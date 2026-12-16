@@ -3,10 +3,12 @@ import { openInvitationAction, requestHelpAction } from "@/app/u/actions";
 import { paxLabel, type Locale } from "@/lib/format";
 import { guestT } from "@/lib/i18n/guest";
 import SubmitButton from "@/components/SubmitButton";
+import { styleVariables, type DesignStyle } from "@/lib/designStyle";
 
-function Shell({ children, locale }: { children: React.ReactNode; locale?: Locale }) {
+function Shell({ children, locale, style }: { children: React.ReactNode; locale?: Locale; style?: DesignStyle | null }) {
   return (
-    <main lang={locale} className="paper relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-14">
+    <main lang={locale} className={`paper relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-14 ${style ? "studio-design" : ""}`}
+      style={style ? styleVariables(style) : undefined} data-layout={style?.layout} data-font={style?.font} data-motion={style?.motion}>
       <BatikCorner className="pointer-events-none absolute left-0 top-0 w-20 sm:w-32" />
       <BatikCorner className="pointer-events-none absolute bottom-0 right-0 w-20 -scale-100 sm:w-32" />
       <div className="pointer-events-none absolute inset-3 rounded-[18px] border border-gold-400/60 sm:inset-5" />
@@ -15,17 +17,17 @@ function Shell({ children, locale }: { children: React.ReactNode; locale?: Local
   );
 }
 
-export function CoverPage({ token, couple, salutation, pax, locale }: { token: string; couple: string; salutation: string; pax: number; locale: Locale }) {
+export function CoverPage({ token, couple, salutation, pax, locale, style }: { token: string; couple: string; salutation: string; pax: number; locale: Locale; style?: DesignStyle | null }) {
   const [a, b] = couple.split(/\s*&\s*/);
   const t = guestT(locale);
   return (
-    <Shell locale={locale}>
+    <Shell locale={locale} style={style}>
       <div className="mb-2 flex justify-center" aria-hidden>
         <FloralCluster className="w-36 -scale-y-100 sm:w-44" />
         <FloralCluster flip className="w-36 -scale-y-100 sm:w-44" />
       </div>
       <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">{t.kicker}</p>
-      <h1 className="mt-4 font-serif text-[2.6rem] font-medium italic leading-[1.1] text-olive-800 break-words hyphens-auto sm:text-6xl">
+      <h1 className="design-names fade-up mt-4 font-serif text-[2.6rem] font-medium italic leading-[1.1] text-olive-800 break-words hyphens-auto sm:text-6xl">
         <span className="block">{a}</span>
         {b && <span className="my-1 block text-3xl not-italic text-gold-500">&amp;</span>}
         {b && <span className="block">{b}</span>}

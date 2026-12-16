@@ -5,6 +5,7 @@ import { routeUrl } from "./maps";
 import { countdownTarget, parseExtras } from "./extras";
 import { musicUrl } from "./music";
 import { GUEST_EXTRA } from "./i18n/guestExtra";
+import { parseDesignStyle } from "./designStyle";
 
 export function photoUrl(event: EventRow) {
   return event.photo_path ? `/api/foto/${event.id}?v=${event.photo_version}` : null;
@@ -21,6 +22,7 @@ export async function toInvitationData(
   return {
     packageCode: pkg?.allows_photo ? "potret" : "klasik",
     theme: event.theme ?? "klasik",
+    style: parseDesignStyle(event.design_style),
     brideName: event.bride_name,
     groomName: event.groom_name,
     coupleLabel: event.couple_label,

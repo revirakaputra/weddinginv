@@ -32,7 +32,7 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
               onClick={() => setSel(k)}
               aria-label={k === 0 ? labels.mobile : labels.showImage.replace("{n}", String(k))}
               aria-pressed={sel === k}
-              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-xl border-2 bg-white text-[0.6rem] font-semibold text-olive-800 ${sel === k ? "border-olive-700" : "border-stone-200 hover:border-olive-400"}`}
+              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-xl border-2 bg-white text-xs font-semibold text-olive-800 ${sel === k ? "border-olive-700" : "border-stone-200 hover:border-olive-400"}`}
             >
               {k === 0 ? "▶ HP" : k === 1 ? <span className="pointer-events-none h-full w-full">{art}</span> : <img src={images[k - 2]} alt="" loading="lazy" className="h-full w-full object-cover" />}
             </button>

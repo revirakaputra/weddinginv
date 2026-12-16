@@ -11,11 +11,14 @@ import CopyButton from "./CopyButton";
 import Wishes from "./Wishes";
 import BurgundyInvitation from "./burgundy/BurgundyInvitation";
 import VelvetInvitation from "./velvet/VelvetInvitation";
+import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
+import { styleVariables, type DesignStyle } from "@/lib/designStyle";
 
 export type InvitationData = {
   packageCode: "klasik" | "potret";
   theme: Theme;
+  style?: DesignStyle | null;
   brideName: string;
   groomName: string;
   coupleLabel: string;
@@ -55,7 +58,7 @@ function CoupleNames({ d, size = "lg" }: { d: InvitationData; size?: "lg" | "xl"
       ? "text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl"
       : "text-[2.3rem] leading-[1.05] sm:text-5xl lg:text-[3.6rem]";
   return (
-    <h1 className={`font-serif font-medium italic text-olive-800 break-words hyphens-auto ${cls}`}>
+    <h1 className={`design-names font-serif font-medium italic text-olive-800 break-words hyphens-auto ${cls}`}>
       <span className="block">{a}</span>
       {b && <span className="my-1 block font-serif text-[0.55em] not-italic text-gold-500">&amp;</span>}
       {b && <span className="block">{b}</span>}
@@ -173,7 +176,7 @@ function PaperShell({ children }: { children: React.ReactNode }) {
 function PotretLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
   return (
     <PaperShell>
-      <div className="mx-auto max-w-6xl px-6 py-10 sm:px-10 sm:py-14 lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:px-16">
+      <div className="design-hero mx-auto max-w-6xl px-6 py-10 sm:px-10 sm:py-14 lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:px-16">
         {/* HP */}
         <div className="fade-up mb-10 md:hidden">
           <Photo d={d} variant="arch" />
@@ -225,7 +228,7 @@ function Monogram({ d }: { d: InvitationData }) {
 function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
   return (
     <PaperShell>
-      <div className="mx-auto max-w-6xl px-6 py-12 sm:px-12 sm:py-16 lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16 lg:px-16">
+      <div className="design-hero mx-auto max-w-6xl px-6 py-12 sm:px-12 sm:py-16 lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16 lg:px-16">
         <div className="fade-up hidden lg:block">
           <Monogram d={d} />
         </div>
@@ -254,10 +257,12 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "taman-pegunungan") return <MountainInvitation data={data} mode={mode} token={token} />;
   const usePhoto = data.packageCode === "potret" && !!data.photoUrl;
   const x = GUEST_EXTRA[data.locale];
   return (
-    <div lang={data.locale}>
+    <div lang={data.locale} className={data.style ? "studio-design" : undefined} style={data.style ? styleVariables(data.style) : undefined}
+      data-layout={data.style?.layout} data-font={data.style?.font} data-motion={data.style?.motion}>
       {usePhoto ? <PotretLayout d={data} mode={mode} token={token} /> : <KlasikLayout d={data} mode={mode} token={token} />}
       <MoreSections d={data} mode={mode} token={token} />
       {data.musicUrl && <MusicPlayer src={data.musicUrl} labelOn={x.musicOn} labelOff={x.musicOff} />}

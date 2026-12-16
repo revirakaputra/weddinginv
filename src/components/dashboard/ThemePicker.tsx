@@ -12,6 +12,7 @@ const TEXT = {
     klasik: ["Klasik", "Kertas krem, ornamen batik & bunga emas."],
     burgundy: ["Vintage Burgundy", "Intro pintu kayu 3D yang terbuka, bunga marun, partikel emas."],
     "tirai-beludru": ["Tirai Beludru", "Tirai marun tersibak dari bawah, menampilkan ruang pesta bercahaya lilin."],
+    "taman-pegunungan": ["Taman Pegunungan", "Pepohonan membuka jalan ke rumah panggung dan lembah berkabut."],
     preview: "Lihat di Pratinjau setelah memilih.",
   },
   en: {
@@ -20,6 +21,7 @@ const TEXT = {
     klasik: ["Classic", "Cream paper, batik ornaments & gold flowers."],
     burgundy: ["Vintage Burgundy", "3D wooden door intro, burgundy florals, golden particles."],
     "tirai-beludru": ["Velvet Curtain", "Burgundy curtains pull away from the hem to reveal a candlelit ballroom."],
+    "taman-pegunungan": ["Mountain Garden", "A leafy grove opens onto a stilt house and a misty valley."],
     preview: "Check it in Preview after choosing.",
   },
 } as const;
@@ -28,6 +30,7 @@ const backgrounds: Record<Theme, string> = {
   klasik: "linear-gradient(160deg,#fdfaf3,#efe4cc)",
   burgundy: "url(/themes/burgundy/backdrop.webp)",
   "tirai-beludru": "url(/themes/tirai-beludru/curtain.webp)",
+  "taman-pegunungan": "url(/themes/taman-pegunungan/pegunungan.webp)",
 };
 
 export default function ThemePicker({ value }: { value: Theme }) {
@@ -55,7 +58,7 @@ export default function ThemePicker({ value }: { value: Theme }) {
         <h2 id="theme-title" className="font-bold text-ink">{t.title}</h2>
         <p className="text-sm text-stone-600">{t.body}</p>
       </div>
-      <div role="radiogroup" aria-labelledby="theme-title" className="grid gap-3 sm:grid-cols-3">
+      <div role="radiogroup" aria-labelledby="theme-title" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(Object.keys(backgrounds) as Theme[]).map((v) => (
           <button
             key={v}

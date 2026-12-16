@@ -9,6 +9,7 @@ import { STORE } from "@/lib/i18n/store";
 import { SF } from "@/lib/i18n/storefront";
 import { formatRupiah } from "@/lib/format";
 import StoreHeader from "@/components/store/StoreHeader";
+import StorefrontActivity from "@/components/store/StorefrontActivity";
 import StoreFooter from "@/components/store/StoreFooter";
 import PromoPopup from "@/components/store/PromoPopup";
 import HeroCarousel, { type Slide } from "@/components/store/HeroCarousel";
@@ -92,7 +93,8 @@ export default async function Home() {
   const benefits = help ? [...t.benefits, t.supportBenefit] : t.benefits;
 
   return (
-    <div className="paper min-h-screen" lang={locale}>
+    <div className="paper min-h-screen [&_p]:text-pretty" lang={locale}>
+      <StorefrontActivity stage="showcase" />
       <StoreHeader locale={locale} />
 
       <main className="mx-auto max-w-7xl space-y-14 px-4 pb-4 pt-5 sm:pt-6">
@@ -121,7 +123,7 @@ export default async function Home() {
                       <DesignArt design={c.sample} />
                     </span>
                     <span className="mt-2 text-sm font-semibold text-ink">{categoryLabel(c.key, locale)}</span>
-                    <span className="text-xs text-stone-500">{t.designsCount(c.count)}</span>
+                    <span className="text-xs text-stone-600">{t.designsCount(c.count)}</span>
                   </Link>
                 </li>
               ))}
@@ -138,7 +140,7 @@ export default async function Home() {
             return (
               <article key={p.code} className={`grid min-h-56 grid-cols-[1fr_auto] items-center gap-4 overflow-hidden rounded-3xl p-6 sm:p-8 ${p.code === "potret" ? "bg-olive-800 text-ivory-50" : "border border-gold-300/70 bg-ivory-100"}`}>
                 <div>
-                  <p className={`text-xs font-semibold uppercase tracking-[0.3em] ${p.code === "potret" ? "text-gold-300" : "text-gold-600"}`}>{b.kicker}</p>
+                  <p className={`text-xs font-semibold uppercase tracking-[0.3em] ${p.code === "potret" ? "text-gold-300" : "text-gold-700"}`}>{b.kicker}</p>
                   <h3 className={`mt-1 font-serif text-4xl italic ${p.code === "potret" ? "text-ivory-50" : "text-olive-800"}`}>{b.title}</h3>
                   <p className={`mt-2 max-w-xs text-sm ${p.code === "potret" ? "text-olive-100" : "text-stone-700"}`}>{b.body}</p>
                   <p className="mt-3 text-lg font-bold">{formatRupiah(p.price_idr)}</p>
@@ -207,12 +209,12 @@ export default async function Home() {
             <table className="w-full min-w-[32rem] text-left text-sm">
               <thead>
                 <tr className="border-b border-stone-200">
-                  <th scope="col" className="p-4 font-medium text-stone-500">{t.compare.feature}</th>
+                  <th scope="col" className="p-4 font-medium text-stone-600">{t.compare.feature}</th>
                   {pkgs.map((p) => (
                     <th key={p.code} scope="col" className="p-4">
                       <span className="block font-serif text-2xl italic text-olive-800">{t.pkgBanner[p.code].title}</span>
                       <span className="block text-lg font-bold text-ink">{formatRupiah(p.price_idr)}</span>
-                      <span className="block text-xs font-normal text-stone-500">{STORE[locale].packages[p.code].desc}</span>
+                      <span className="block text-xs font-normal text-stone-600">{STORE[locale].packages[p.code].desc}</span>
                     </th>
                   ))}
                 </tr>
