@@ -12,6 +12,11 @@ import Wishes from "./Wishes";
 import BurgundyInvitation from "./burgundy/BurgundyInvitation";
 import MinangInvitation from "./minang/MinangInvitation";
 import VelvetInvitation from "./velvet/VelvetInvitation";
+import SakuraInvitation from "./sakura/SakuraInvitation";
+import TamanKertasInvitation from "./taman-kertas/TamanKertasInvitation";
+import MalamLenteraInvitation from "./malam-lentera/MalamLenteraInvitation";
+import GapuraBaliInvitation from "./gapura-bali/GapuraBaliInvitation";
+import WayangKulitInvitation from "./wayang-kulit/WayangKulitInvitation";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
 import { styleVariables, type DesignStyle } from "@/lib/designStyle";
@@ -257,6 +262,11 @@ function KlasikLayout({ d, mode, token }: { d: InvitationData; mode: "live" | "p
 }
 
 export default function InvitationView({ data, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
+  if (data.theme === "sakura-fuji") return <SakuraInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "taman-kertas") return <TamanKertasInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "malam-lentera") return <MalamLenteraInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "gapura-bali") return <GapuraBaliInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "wayang-kulit") return <WayangKulitInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;

@@ -3,36 +3,26 @@ import { guestT } from "@/lib/i18n/guest";
 import { GUEST_EXTRA } from "@/lib/i18n/guestExtra";
 import { InfoBlock, MoreSections, names, type InvitationData } from "../InvitationView";
 import MusicPlayer from "../MusicPlayer";
-import VelvetDance from "./VelvetDance";
-import VelvetEntrance from "./VelvetEntrance";
+import PaperStage from "../taman-kertas/PaperStage";
+import "../taman-kertas/taman-kertas.css";
 import "./velvet.css";
 
 export function VelvetCover({ token, couple, salutation, pax, locale }: {
-  token: string; couple: string; salutation: string; pax: number; locale: Locale;
+  token: string; couple: readonly [string, string]; salutation: string; pax: number; locale: Locale;
 }) {
-  return (
-    <main className="theme-velvet" lang={locale}>
-      <VelvetEntrance token={token} locale={locale} couple={couple} salutation={salutation} pax={paxLabel(pax, locale)} />
-    </main>
-  );
+  return <PaperStage scene="tirai-beludru" token={token} couple={couple} salutation={salutation} locale={locale}
+    note={`${paxLabel(pax, locale)}. ${guestT(locale).coverNote}`} />;
 }
 
 export default function VelvetInvitation({ data: d, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
   const t = guestT(d.locale);
   const x = GUEST_EXTRA[d.locale];
-  const couple = names(d).filter(Boolean).join(" & ");
-  const content = (
-    <>
-      <header className="velvet-hero">
-        <VelvetDance locale={d.locale} />
-        <div className="velvet-hero-copy">
-          <p className="velvet-kicker">{t.kicker}</p>
-          <h1 className="velvet-names">{couple}</h1>
-          <hr />
-          {d.eventDate && <p>{formatTanggal(d.eventDate, true, d.locale)}{d.eventTime && ` · ${t.at(formatJam(d.eventTime, d.locale), tzAbbr(d.timezone))}`}</p>}
-          {d.venueName && <p className="velvet-hero-venue">{d.venueName}</p>}
-        </div>
-      </header>
+  return (
+    <PaperStage key={mode} scene="tirai-beludru" couple={names(d)} salutation={d.salutation} locale={d.locale} live={mode === "live"}
+      date={<>
+        {d.eventDate && <p>{formatTanggal(d.eventDate, true, d.locale)}{d.eventTime && ` · ${t.at(formatJam(d.eventTime, d.locale), tzAbbr(d.timezone))}`}</p>}
+        {d.venueName && <p>{d.venueName}</p>}
+      </>}>
       {d.photoUrl && (
         <figure className="velvet-portrait">
           <img src={d.photoUrl} alt={t.photoAlt(d.coupleLabel)} loading="lazy" decoding="async"
@@ -45,11 +35,6 @@ export default function VelvetInvitation({ data: d, mode, token }: { data: Invit
       </section>
       <MoreSections d={d} mode={mode} token={token} />
       {d.musicUrl && <MusicPlayer src={d.musicUrl} labelOn={x.musicOn} labelOff={x.musicOff} />}
-    </>
-  );
-  return (
-    <div className="theme-velvet" lang={d.locale}>
-      {mode === "preview" ? <VelvetEntrance locale={d.locale} couple={couple}>{content}</VelvetEntrance> : content}
-    </div>
+    </PaperStage>
   );
 }
