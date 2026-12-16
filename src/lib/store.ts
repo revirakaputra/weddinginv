@@ -179,6 +179,20 @@ export async function fulfillCheckout(db: Database, id: string, paymentType: str
   return getCheckout(db, id);
 }
 
+/** Mereset akun client pembeli: hapus kata sandi, sesi login, dan link akses lama, agar email
+ *  berikutnya berisi link "buat kata sandi" baru. Hanya untuk akun client (bukan penjual/admin). */
+export async function resetClientAccess(db: Db, checkoutId: string) {
+  const co = await getCheckout(db, checkoutId);
+  if (!co || co.status !== "paid") return { ok: false as const, error: "not_paid" };
+  const user = await getUserByEmail(db, co.email);
+  if (!user) return { ok: false as const, error: "no_user" };
+  if (user.role !== "client") return { ok: false as const, error: "not_client" };
+  await db.run("UPDATE users SET password_hash = NULL WHERE id = ?", user.id);
+  await db.run("DELETE FROM auth_sessions WHERE user_id = ?", user.id);
+  await db.run("DELETE FROM access_links WHERE user_id = ?", user.id);
+  return { ok: true as const };
+}
+
 /** Mengirim (ulang) email berisi link masuk dashboard. Token tidak pernah dicatat ke log. */
 export async function sendAccessEmail(db: Db, checkoutId: string) {
   const co = await getCheckout(db, checkoutId);

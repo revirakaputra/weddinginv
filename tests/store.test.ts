@@ -5,7 +5,7 @@ import fs from "fs";
 import { createHash } from "crypto";
 import { openDb, type Database } from "@/lib/db";
 import { getEvent, getUserByEmail } from "@/lib/services";
-import { applyPercent, checkDiscount, createCheckout, fulfillCheckout, getCheckout, getPromo, saveDiscount, savePromo, DEFAULT_PROMO } from "@/lib/store";
+import { applyPercent, checkDiscount, createCheckout, fulfillCheckout, getCheckout, getPromo, resetClientAccess, saveDiscount, savePromo, DEFAULT_PROMO } from "@/lib/store";
 import { outcomeOf, verifySignature } from "@/lib/midtrans";
 
 let db: Database;
@@ -84,5 +84,15 @@ describe("toko", () => {
     expect(outcomeOf({ transaction_status: "capture", fraud_status: "challenge" })).toBe("pending");
     expect(outcomeOf({ transaction_status: "expire" })).toBe("expired");
     delete process.env.MIDTRANS_SERVER_KEY;
+  });
+  it("reset akun client menghapus kata sandi dan sesi, tidak untuk penjual", async () => {
+    const co = await createCheckout(db, input({}));
+    await fulfillCheckout(db, co.id, "qris");
+    const u = (await getUserByEmail(db, "beli@contoh.test"))!;
+    await db.run("UPDATE users SET password_hash = 'x' WHERE id = ?", u.id);
+    expect(await resetClientAccess(db, co.id)).toEqual({ ok: true });
+    expect((await getUserByEmail(db, "beli@contoh.test"))?.password_hash).toBeNull();
+    await db.run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+    expect(await resetClientAccess(db, co.id)).toEqual({ ok: false, error: "not_client" });
   });
 });

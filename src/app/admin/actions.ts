@@ -7,7 +7,7 @@ import { AppError, createAccessLink, createOrder, getEvent, getUserByEmail, upda
 import { appUrl } from "@/lib/util";
 import { redirect } from "next/navigation";
 import { saveDesign, saveStorefront } from "@/lib/catalog";
-import { deleteDiscount, getCheckout, savePromo, saveDiscount, sendAccessEmail, setDiscountActive, type Promo } from "@/lib/store";
+import { deleteDiscount, getCheckout, savePromo, saveDiscount, sendAccessEmail, resetClientAccess, setDiscountActive, type Promo } from "@/lib/store";
 
 export type OrderState =
   | null
@@ -130,6 +130,10 @@ export async function resendEmailAction(_: SimpleState, fd: FormData): Promise<S
   const db = await getDb();
   const co = await getCheckout(db, id);
   if (!co) return { error: "Order not found." };
+  if (fd.get("reset") === "1") {
+    const reset = await resetClientAccess(db, id);
+    if (!reset.ok) return { error: reset.error === "not_client" ? "This email belongs to a seller account and cannot be reset here." : "Could not reset this account." };
+  }
   const r = await sendAccessEmail(db, id);
   if (co.event_id) revalidatePath(`/admin/pesanan/${co.event_id}`);
   return r.ok ? { ok: `Email sent to ${co.email}.` } : { error: `Email failed: ${r.error}` };
