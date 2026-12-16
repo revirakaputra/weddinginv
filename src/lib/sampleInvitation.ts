@@ -2,7 +2,7 @@ import type { InvitationData } from "@/components/invitation/InvitationView";
 import { salutation, type Locale } from "./format";
 import { DEFAULT_MUSIC_URL } from "./music";
 
-export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" | "potret", locale: Locale): InvitationData {
+function baseSample(theme: InvitationData["theme"], pkg: "klasik" | "potret", locale: Locale): InvitationData {
   const d = new Date(Date.now() + 75 * 86400000);
   const date = d.toISOString().slice(0, 10);
   const id = locale === "id";
@@ -51,5 +51,40 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
     calendarUrl: null,
     musicUrl: DEFAULT_MUSIC_URL,
     wishes: [{ id: "contoh-1", name: "Budi & Partner", message: id ? "Selamat menempuh hidup baru!" : "Congratulations to you both!", created_at: new Date().toISOString() }],
+  };
+}
+
+export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" | "potret", locale: Locale): InvitationData {
+  const d = baseSample(theme, pkg, locale);
+  const id = locale === "id";
+  if (theme === "wayang-kulit") return {
+    ...d,
+    brideName: "Sekar", groomName: "Damar", coupleLabel: "Sekar & Damar",
+    venueName: "Pendopo Sekar Melati", address: "Jl. Kenanga No. 12, Yogyakarta",
+    extras: {
+      ...d.extras,
+      brideFull: "Sekar Ayuningtyas", groomFull: "Damar Wicaksono",
+      brideParents: id ? "Putri dari Bapak Suryo Atmojo & Ibu Endang Lestari" : "Daughter of Mr. Suryo Atmojo & Mrs. Endang Lestari",
+      groomParents: id ? "Putra dari Bapak Bambang Wicaksono & Ibu Sri Wahyuni" : "Son of Mr. Bambang Wicaksono & Mrs. Sri Wahyuni",
+    },
+  };
+  if (theme !== "gapura-bali") return d;
+  return {
+    ...d,
+    brideName: "Ayu", groomName: "Bagus", coupleLabel: "Ayu & Bagus",
+    greeting: id
+      ? "Atas asung kerta wara nugraha Ida Sang Hyang Widhi Wasa, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di upacara pawiwahan kami."
+      : "With joyful hearts, we invite you to our pawiwahan, a Balinese wedding ceremony.",
+    timezone: "Asia/Makassar", tzOffsetMin: 480, countdown: `${d.eventDate}T11:00`,
+    venueName: "Bale Banjar Sekar Sari", address: "Jl. Cempaka No. 8, Ubud, Gianyar, Bali",
+    extras: {
+      ...d.extras,
+      opening: "Om Swastiastu",
+      brideFull: "Ni Luh Ayu Pratiwi", groomFull: "I Wayan Bagus Pratama",
+      brideParents: id ? "Putri dari Bapak I Made Arta & Ibu Ni Ketut Sari" : "Daughter of Mr. I Made Arta & Mrs. Ni Ketut Sari",
+      groomParents: id ? "Putra dari Bapak I Nyoman Suta & Ibu Ni Wayan Rai" : "Son of Mr. I Nyoman Suta & Mrs. Ni Wayan Rai",
+      akad: { ...d.extras.akad, enabled: false },
+      gifts: d.extras.gifts.map((g) => ({ ...g, holder: "Ni Luh Ayu Pratiwi" })),
+    },
   };
 }

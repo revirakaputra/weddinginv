@@ -1,0 +1,22 @@
+/* Wayang Kulit memakai susunan .tk (Taman Kertas) dengan warna sogan, marun, dan prada emas. */
+.tk.wk {
+  --green: #35150f; --coral: #8e2a20; --ivory: #fbf0da; --gold: #f0b94c;
+  --color-olive-600: #7a3a1c; --color-olive-700: #5f2a15; --color-olive-800: #8e2a20;
+  --color-gold-300: #d9ab5f; --color-gold-400: #c08a37; --color-gold-500: #8e2a20; --color-gold-600: #83400f; --color-gold-700: #7a2419;
+}
+.tk.wk .tk-names { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; line-height: 1; }
+.tk.wk .tk-view, .tk.wk[data-phase="open"] .tk-view { background: #1a0b0c; }
+.tk.wk .tk-cover, .tk.wk .tk-title { color: #fff1d2; text-shadow: 0 1px 12px #2a0c0c, 0 0 3px #2a0c0cb3; }
+.tk.wk .tk-cover { background: linear-gradient(#1d0a0ab3, transparent 30%, transparent 72%, #1d0a0ad9); }
+.tk.wk[data-long="true"] .tk-cover { background: linear-gradient(#1d0a0acc, #2a0c0cd9 26%, transparent 42%, transparent 72%, #1d0a0ad9); }
+.tk.wk .tk-cover button { text-shadow: none; }
+.tk.wk .tk-title { z-index: 0; }
+.tk.wk .tk-title::before { content: ""; position: absolute; z-index: -1; inset: -7rem -2rem -3rem; background: linear-gradient(#1c1230b3 45%, transparent); animation: none; }
+.tk.wk .tk-sheet { filter: none; }
+.tk.wk .tk-sheet::before {
+  inset: -25px 0 auto; height: 26px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 26'%3E%3Cpath d='M0 26V22C9 20 15 12 18 0C21 12 27 20 36 22V26Z'/%3E%3C/svg%3E") 50% 0 / 36px 26px repeat-x;
+}
+.tk.wk .tk-blush { --sheet: #efc77a; }
+.tk.wk .tk-photo { border-color: #efc77a; }
+.tk.wk .tk-amp { color: #c08a37; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }

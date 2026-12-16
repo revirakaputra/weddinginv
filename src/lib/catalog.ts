@@ -158,6 +158,7 @@ const COLOR_LABELS: Record<string, [string, string, string]> = {
   burgundy: ["Marun", "Burgundy", "#6d1a2a"],
   white: ["Putih", "White", "#ffffff"],
   black: ["Hitam", "Black", "#1f1f1f"],
+  coral: ["Koral", "Coral", "#e2634c"],
   pink: ["Merah muda", "Pink", "#e8a7b6"],
   blue: ["Biru", "Blue", "#5b7fa8"],
   navy: ["Navy", "Navy", "#1f2f4d"],

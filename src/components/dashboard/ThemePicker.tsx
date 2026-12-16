@@ -9,6 +9,11 @@ const TEXT = {
   id: {
     title: "Tema undangan",
     body: "Pilih tampilan halaman tamu. Bisa diganti kapan saja; tamu langsung melihat tema baru.",
+    "sakura-fuji": ["Sakura Fuji", "Panel shoji, senja merah muda di Gunung Fuji, dan kelopak sakura dengan kedalaman 3D."],
+    "taman-kertas": ["Taman Kertas", "Bunga kertas raksasa mekar dan membawa tamu ke taman 3D dengan gazebo."],
+    "malam-lentera": ["Malam Lentera", "Lentera kertas terbuka ke danau malam, bale kambang, dan ratusan lentera terbang."],
+    "gapura-bali": ["Gapura Bali", "Candi bentar terbelah ke jalan berpenjor, pura meru, sawah terasering, dan Gunung Agung."],
+    "wayang-kulit": ["Wayang Kulit", "Gunungan terbelah di depan kelir ke halaman keraton, pendopo joglo, dan sepasang wayang pengantin."],
     klasik: ["Klasik", "Kertas krem, ornamen batik & bunga emas."],
     burgundy: ["Vintage Burgundy", "Intro pintu kayu 3D yang terbuka, bunga marun, partikel emas."],
     "tirai-beludru": ["Tirai Beludru", "Tirai marun tersibak dari bawah, menampilkan ruang pesta bercahaya lilin."],
@@ -19,6 +24,11 @@ const TEXT = {
   en: {
     title: "Invitation theme",
     body: "Choose how the guest page looks. You can change it anytime; guests see the new theme right away.",
+    "sakura-fuji": ["Sakura Fuji", "Shoji panels, pink twilight over Mount Fuji, and drifting petals in 3D."],
+    "taman-kertas": ["Paper Garden", "A giant paper flower blooms and leads guests into a 3D garden with a gazebo."],
+    "malam-lentera": ["Lantern Night", "A paper lantern opens onto a night lake, a floating pavilion, and hundreds of rising lanterns."],
+    "gapura-bali": ["Bali Gateway", "A split temple gate opens onto penjor poles, a meru shrine, rice terraces, and Mount Agung."],
+    "wayang-kulit": ["Shadow Puppet", "A gunungan puppet splits open onto a Javanese palace courtyard with a bridal pair of puppets."],
     klasik: ["Classic", "Cream paper, batik ornaments & gold flowers."],
     burgundy: ["Vintage Burgundy", "3D wooden door intro, burgundy florals, golden particles."],
     "tirai-beludru": ["Velvet Curtain", "Burgundy curtains pull away from the hem to reveal a candlelit ballroom."],
@@ -29,6 +39,11 @@ const TEXT = {
 } as const;
 
 const backgrounds: Record<Theme, string> = {
+  "sakura-fuji": "url(/themes/sakura/fuji.webp)",
+  "taman-kertas": "url(/themes/taman-kertas/sampul.webp)",
+  "malam-lentera": "url(/themes/malam-lentera/sampul.webp)",
+  "gapura-bali": "url(/themes/gapura-bali/sampul.webp)",
+  "wayang-kulit": "url(/themes/wayang-kulit/sampul.webp)",
   minangkabau: "url(/themes/minangkabau/landskap-utama.webp)",
   klasik: "linear-gradient(160deg,#fdfaf3,#efe4cc)",
   burgundy: "url(/themes/burgundy/latar-burgundy.webp)",

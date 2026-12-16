@@ -1,0 +1,21 @@
+/* Gapura Bali memakai susunan .tk (Taman Kertas) dengan warna bata, emas, dan tepi motif tumpal. */
+.tk.gb {
+  --green: #3d1a14; --coral: #9c2f20; --ivory: #fff4df; --gold: #f5bd2d;
+  --color-olive-600: #24573b; --color-olive-700: #1b4630; --color-olive-800: #9c2f20;
+  --color-gold-300: #dba85c; --color-gold-400: #c98f3c; --color-gold-500: #9c2f20; --color-gold-600: #8a3a16; --color-gold-700: #86271a;
+}
+.tk.gb .tk-names { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 600; line-height: 1; }
+.tk.gb .tk-view, .tk.gb[data-phase="open"] .tk-view { background: #17526b; }
+.tk.gb .tk-cover, .tk.gb .tk-title { color: #fff8e8; text-shadow: 0 1px 12px #0c3547, 0 0 3px #0c3547b3; }
+.tk.gb .tk-cover { background: linear-gradient(#0f415899, transparent 30%, transparent 74%, #2a120dcc); }
+.tk.gb .tk-cover button { text-shadow: none; }
+.tk.gb .tk-title { z-index: 0; }
+.tk.gb .tk-title::before { content: ""; position: absolute; z-index: -1; inset: -7rem -2rem -3rem; background: linear-gradient(#0f4158b3 45%, transparent); animation: none; }
+.tk.gb .tk-sheet { filter: none; }
+.tk.gb .tk-sheet::before {
+  inset: -25px 0 auto; height: 26px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Cpath d='M0 26L20 0L40 26Z'/%3E%3C/svg%3E") 50% 0 / 40px 26px repeat-x;
+}
+.tk.gb .tk-blush { --sheet: #f7c95f; }
+.tk.gb .tk-photo { border-color: #f7c95f; }
+.tk.gb .tk-amp { color: #c98f3c; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }

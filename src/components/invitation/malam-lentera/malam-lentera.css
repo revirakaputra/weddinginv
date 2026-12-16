@@ -1,0 +1,35 @@
+/* Malam Lentera memakai susunan .tk (Taman Kertas) dengan warna malam dan tepi ombak. */
+.tk.ml {
+  --night: #12153f; --coral: #a33d17; --gold: #ffb84f;
+  --color-olive-600: #34307a; --color-olive-700: #272462; --color-olive-800: #8c3413;
+  --color-gold-300: #d99a55; --color-gold-400: #c77f3a; --color-gold-500: #a33d17; --color-gold-600: #8c3413; --color-gold-700: #7c2d10;
+  background: var(--night); color: #fbead0;
+}
+.tk.ml .tk-names { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; line-height: 1; letter-spacing: -.01em; }
+.tk.ml .tk-view, .tk.ml[data-phase="open"] .tk-view { background: #0b0e30; }
+.tk.ml .tk-cover, .tk.ml .tk-title { color: #fff1d8; text-shadow: 0 1px 14px #080a26, 0 0 3px #080a26cc; }
+.tk.ml .tk-title::before { content: ""; position: absolute; z-index: -1; inset: -3.5rem 50% -3.5rem; width: min(52rem, 130vw); transform: translateX(-50%); background: radial-gradient(closest-side, #0a0c2ed9, #0a0c2e99 45%, transparent); animation: none; }
+.tk.ml .tk-title { z-index: 0; }
+.tk.ml .tk-cover button { text-shadow: none; }
+.tk.ml .tk-cover button:hover { background: #ffcf85; }
+
+.tk.ml .tk-sheet { filter: none; }
+.tk.ml .tk-sheet::before {
+  inset: -26px 0 auto; height: 28px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14C40 -4 80 -4 120 14S200 32 240 14V28H0Z'/%3E%3C/svg%3E") 50% 0 / 240px 28px repeat-x;
+}
+.tk.ml .tk-ivory { --sheet: var(--night); }
+.tk.ml .tk-blush { --sheet: #ffdda1; color: #2f2a22; }
+.tk.ml .tk-couple .tk-names, .tk.ml .tk-amp { color: #ffc771; }
+.tk.ml .tk-amp { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }
+.tk.ml .tk-photo { border-color: #ffdda1; box-shadow: 0 0 46px #ff9a4552; }
+
+.tk.ml .tk-more {
+  --color-ink: #fff1d8; --color-ivory-50: #1f235c; --color-stone-700: #ded8ef; --color-stone-600: #cfc8e4; --color-stone-500: #b9b1d6; --color-stone-400: #a39bc4; --color-stone-100: #30357a;
+  --color-olive-600: #ffb84f; --color-olive-700: #ffcf85; --color-olive-800: #ffc771;
+  --color-gold-300: #6b5f9c; --color-gold-400: #8d78b4; --color-gold-500: #e0a054; --color-gold-600: #f0b266; --color-gold-700: #ffc771;
+}
+.tk.ml .tk-more .text-white { color: #2a1804; }
+.tk.ml .tk-more textarea { background: #1a1e52; }
+.tk.ml .tk-replay button { border-color: #e0a054; color: #ffc771; }
+.tk.ml .tk-replay button:hover { background: #272b69; }
