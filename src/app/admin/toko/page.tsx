@@ -4,7 +4,7 @@ import { getPromo, listDiscounts } from "@/lib/store";
 import { packageName, formatTanggal } from "@/lib/format";
 import { packageDescriptionEn } from "@/components/admin/Badges";
 import { midtransConfigured, midtransSandbox } from "@/lib/midtrans";
-import { emailConfigured } from "@/lib/email";
+import { emailProvider } from "@/lib/email";
 import { discountToggleAction } from "../actions";
 import PackageForm from "../paket/PackageForm";
 import { DiscountForm, PromoForm } from "./Forms";
@@ -17,7 +17,7 @@ export default async function StorePage() {
   const db = await getDb();
   const [pkgs, promo, codes, sf, designRows] = await Promise.all([listPackages(db), getPromo(db), listDiscounts(db), getStorefront(db), allDesignRows(db)]);
   const pay = midtransConfigured();
-  const mail = emailConfigured();
+  const mail = emailProvider();
   return (
     <div className="space-y-6">
       <div>
@@ -33,9 +33,10 @@ export default async function StorePage() {
           {!pay && <p className="hint">Add MIDTRANS_SERVER_KEY in Netlify environment variables.</p>}
         </div>
         <div>
-          <p className="text-xs text-stone-500">Access emails (Resend)</p>
-          <p className={`font-semibold ${mail ? "text-olive-700" : "text-amber-700"}`}>{mail ? "Connected" : "Not connected"}</p>
-          {!mail && <p className="hint">Add RESEND_API_KEY and EMAIL_FROM in Netlify environment variables.</p>}
+          <p className="text-xs text-stone-500">Access emails</p>
+          <p className={`font-semibold ${mail ? "text-olive-700" : "text-amber-700"}`}>{mail === "gmail" ? "Connected — Gmail" : mail === "resend" ? "Connected — Resend" : "Not connected"}</p>
+          {!mail && <p className="hint">Add SMTP_USER and SMTP_PASS (Gmail App Password), or RESEND_API_KEY and EMAIL_FROM, in Netlify environment variables.</p>}
+          {mail === "resend" && <p className="hint">Resend without a verified domain only delivers to your own Resend account email.</p>}
         </div>
       </section>
 
