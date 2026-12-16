@@ -149,7 +149,7 @@ function leafBunch() {
   }));
 }
 
-export function createBaliGate(canvas: HTMLCanvasElement, reduced: boolean): StageScene {
+export function createBaliGate(canvas: HTMLCanvasElement): StageScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const small = Math.min(innerWidth, innerHeight) < 600;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -449,7 +449,7 @@ export function createBaliGate(canvas: HTMLCanvasElement, reduced: boolean): Sta
       half.position.z = state.part * 0.2;
       half.rotation.y = -side * state.part * 0.22;
     }
-    for (const { g, a } of penjors) g.rotation.z = reduced ? 0 : Math.sin(time * 0.8 + a) * 0.018;
+    for (const { g, a } of penjors) g.rotation.z = Math.sin(time * 0.8 + a) * 0.018;
     mists.forEach(({ mesh, x }, i) => { mesh.position.x = x + Math.sin(time * 0.06 + i * 2) * 2; });
     flakes.forEach((f, i) => {
       dummy.position.set(f.x + Math.sin(time * 0.5 + f.a) * 0.5, 4 - ((f.y + time * f.v) % 7), f.z);
@@ -463,7 +463,7 @@ export function createBaliGate(canvas: HTMLCanvasElement, reduced: boolean): Sta
     pointer.sx += (pointer.x - pointer.sx) * 0.04;
     pointer.sy += (pointer.y - pointer.sy) * 0.04;
     const sway = 0.15 + 0.85 * Math.abs(state.travel * 2 - 1);
-    const step = reduced ? 0 : Math.sin(state.travel * Math.PI * 7) * 0.025 * Math.sin(state.travel * Math.PI); // langkah halus
+    const step = Math.sin(state.travel * Math.PI * 7) * 0.025 * Math.sin(state.travel * Math.PI); // langkah halus
     camera.position.set(pointer.sx * 0.35 * sway, pointer.sy * 0.16 * sway + step + state.scroll * 2.5, z);
     camera.lookAt(0, 0.1 + state.scroll * 1.5, z - 10);
     sun.position.set(-8, 9, z + 3);
@@ -491,7 +491,6 @@ export function createBaliGate(canvas: HTMLCanvasElement, reduced: boolean): Sta
     draw();
   }
   function setRunning(on: boolean) {
-    on = on && !reduced;
     if (on === running) return;
     running = on;
     cancelAnimationFrame(raf);

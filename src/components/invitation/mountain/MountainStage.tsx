@@ -24,17 +24,14 @@ function MountainArt({ playing }: { playing: boolean }) {
   useEffect(() => {
     const video = background.current;
     if (!video) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     function sync() {
       if (!video) return;
-      if (playing && !document.hidden && !motion.matches) void video.play().catch(() => {});
+      if (playing && !document.hidden) void video.play().catch(() => {});
       else video.pause();
     }
     sync();
-    motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
-      motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
       video.pause();
     };
@@ -137,9 +134,8 @@ export default function MountainStage({ mode, locale, names, date, guest, token,
     if (!isClosed || completeIntro.current) return;
     setFailed(false);
     setPhase("opening");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const animation = new Promise<void>((resolve) => {
-      const timer = window.setTimeout(finish, reduced ? 0 : INTRO_MS);
+      const timer = window.setTimeout(finish, INTRO_MS);
       function finish() {
         window.clearTimeout(timer);
         completeIntro.current = null;

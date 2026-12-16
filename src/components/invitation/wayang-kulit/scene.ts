@@ -108,7 +108,7 @@ const skyTexture = () => canvasTexture(16, 512, (ctx) => {
   ctx.fillRect(0, 0, 16, 512);
 }, false);
 
-export function createShadowPlay(canvas: HTMLCanvasElement, reduced: boolean): StageScene {
+export function createShadowPlay(canvas: HTMLCanvasElement): StageScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const small = Math.min(innerWidth, innerHeight) < 600;
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -422,7 +422,7 @@ export function createShadowPlay(canvas: HTMLCanvasElement, reduced: boolean): S
 
   function pose(time: number) {
     const z = THREE.MathUtils.lerp(closedZ, END_Z, state.travel) - state.scroll * 3;
-    const t = reduced ? 0 : time;
+    const t = time;
     stage.visible = z > -1;
     if (stage.visible && draped !== state.part) { drape(state.part); draped = state.part; }
     const breathe = Math.sin(t * 1.1) * 0.012 * (1 - state.part);
@@ -495,7 +495,6 @@ export function createShadowPlay(canvas: HTMLCanvasElement, reduced: boolean): S
     draw();
   }
   function setRunning(on: boolean) {
-    on = on && !reduced;
     if (on === running) return;
     running = on;
     cancelAnimationFrame(raf);

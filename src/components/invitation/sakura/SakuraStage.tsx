@@ -28,8 +28,7 @@ export default function SakuraStage({ couple, guest, locale, token, live, childr
     setPhase("opening");
     setError(false);
 
-    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1600;
-    const animation = new Promise<void>((resolve) => { timer.current = setTimeout(resolve, duration); });
+    const animation = new Promise<void>((resolve) => { timer.current = setTimeout(resolve, 1600); });
     try {
       const [activation] = await Promise.all([token ? activateInvitationAction(token) : null, animation]);
       if (token) {

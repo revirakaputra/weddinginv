@@ -97,10 +97,9 @@
   from { transform: translate3d(-7vw,-8vh,0) rotateZ(0deg) rotateY(0deg); }
   to { transform: translate3d(16vw,124vh,34px) rotateZ(330deg) rotateY(480deg); }
 }
+/* "Kurangi Gerakan" di HP: hanya gerak kamera (zoom) yang dilewati; pembukaan dan gerak lembut tetap jalan. */
 @media (prefers-reduced-motion: reduce) {
-  .sakura *, .sakura *::before { animation: none !important; transition: none !important; }
-  .sakura-scene, .sakura-hero[data-phase="opening"] .sakura-scene { transform: none; }
-  .sakura-petals { display: none; }
+  .sakura-scene { transform: none; transition: none; }
 }
 .sakura-leaves { --depth: 100px; --travel: 76px; }
 .sakura-leaves i {

@@ -146,8 +146,7 @@
 @keyframes mn-door-right { to { transform: rotateY(102deg); } }
 @keyframes mn-fade { to { opacity: 0; } }
 @keyframes mn-dolly { to { transform: scale(1.07); } }
+/* "Kurangi Gerakan" di HP: hanya gerak kamera (zoom) yang dilewati; pembukaan dan gerak lembut tetap jalan. */
 @media (prefers-reduced-motion: reduce) {
-  .theme-minang *, .theme-minang *::before, .theme-minang *::after { animation: none !important; transition: none !important; }
-  .mn-motion .mn-scene:not(.mn-reveal) :is(.mn-portrait, .mn-layer) { opacity: 1; translate: 0; scale: 1; }
-  .mn-motion :is(.mn-person > p, .mn-person > h3, .mn-welcome p, .mn-info, .paper section) { opacity: 1 !important; translate: none !important; }
+  .mn-opening .mn-cover-landscape { animation: none; }
 }

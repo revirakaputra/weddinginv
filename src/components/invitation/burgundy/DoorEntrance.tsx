@@ -107,12 +107,9 @@ export default function DoorEntrance(p: Props) {
     if (!e) return;
     setOpened(e, cfg);
     setPlaying(true);
-    if (reducedMotion()) {
-      finish();
-      return;
-    }
     const tl = gsap.timeline({ onComplete: finish });
-    cameraThrough(tl, e, cfg, 0.15);
+    if (reducedMotion()) tl.to(e.root, { autoAlpha: 0, duration: 0.8 }, 0.3);
+    else cameraThrough(tl, e, cfg, 0.15);
     tlRef.current = tl;
     return () => {
       tl.kill();
@@ -125,7 +122,9 @@ export default function DoorEntrance(p: Props) {
     const T = cfg.timing;
     const tl = gsap.timeline({ onComplete: whole ? finish : undefined });
     openDoors(tl, e, cfg);
-    if (whole) {
+    if (whole && reducedMotion()) {
+      tl.to(e.root, { autoAlpha: 0, duration: 0.8 }, T.doorsEnd);
+    } else if (whole) {
       cameraThrough(tl, e, cfg, T.camera);
     } else if (onDoorsOpen) {
       tl.call(onDoorsOpen, [], T.doorsEnd);
@@ -141,10 +140,6 @@ export default function DoorEntrance(p: Props) {
     setPlaying(true);
 
     if (p.mode !== "cover") {
-      if (reducedMotion()) {
-        gsap.to(e.root, { autoAlpha: 0, duration: 0.3, onComplete: finish });
-        return;
-      }
       play(e, true);
       return;
     }
@@ -152,9 +147,7 @@ export default function DoorEntrance(p: Props) {
     // Perubahan cookie dari server action dapat langsung mengganti halaman sampul.
     // Selesaikan ayunan dan simpan posisi pintu sebelum meminta aktivasi.
     setBusy(true);
-    if (!reducedMotion()) {
-      await new Promise<void>((resolve) => play(e, false, resolve));
-    }
+    await new Promise<void>((resolve) => play(e, false, resolve));
     const key = continueKey(p.continueId);
     try {
       sessionStorage.setItem(key, String(Date.now()));

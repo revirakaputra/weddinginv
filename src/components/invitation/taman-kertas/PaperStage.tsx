@@ -17,6 +17,7 @@ const SCENES = {
 export type SceneName = keyof typeof SCENES;
 const CLASS: Record<SceneName, string> = { "taman-kertas": "tk", "malam-lentera": "tk ml", "gapura-bali": "tk gb", "wayang-kulit": "tk wk", "tirai-beludru": "tk theme-velvet" };
 
+/** "Kurangi Gerakan" di HP tamu: kamera tidak terbang masuk, tetapi gerak lembut di dalam adegan tetap jalan. */
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** token: sampul tamu (tombol mengaktifkan link). live: undangan sudah terbuka, tanpa sampul. */
@@ -28,6 +29,9 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
   const hero = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const garden = useRef<StageScene | null>(null);
+  const loading = useRef<Promise<void> | null>(null);
+  const opened = useRef(live); // Sampul sudah dilewati; adegan yang terlambat dimuat langsung tampil terbuka.
+  const [calm, setCalm] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [phase, setPhase] = useState<"closed" | "opening" | "open">(live ? "open" : "closed");
   const [error, setError] = useState(false);
@@ -36,10 +40,11 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
 
   useEffect(() => {
     let cancelled = false;
-    SCENES[scene]().then((create) => {
+    setCalm(reducedMotion());
+    loading.current = SCENES[scene]().then((create) => {
       if (cancelled || !canvas.current) return;
-      garden.current = create(canvas.current, reducedMotion());
-      if (live) garden.current.open(true, () => {});
+      garden.current = create(canvas.current);
+      if (opened.current) garden.current.open(true, () => {});
       setStatus("ready");
     }).catch(() => { if (!cancelled) setStatus("failed"); });
     return () => { cancelled = true; garden.current?.dispose(); garden.current = null; };
@@ -65,8 +70,14 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
     if (phase !== "closed") return;
     setPhase("opening");
     setError(false);
-    const stage = garden.current;
-    const animation = stage && new Promise<void>((done) => stage.open(reducedMotion(), done));
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const instant = reducedMotion() && submitter?.value !== "animasi";
+    // Sinyal lambat: tunggu adegan selesai dimuat supaya pembukaannya tidak terlewat, paling lama 8 detik.
+    const animation = Promise.race([loading.current, new Promise((done) => setTimeout(done, 8000))]).then(() => {
+      opened.current = true;
+      const stage = garden.current;
+      return stage ? new Promise<void>((done) => stage.open(instant, done)) : undefined;
+    });
     try {
       const [activation] = await Promise.all([token ? activateInvitationAction(token) : null, animation]);
       if (!token) { setPhase("open"); return; }
@@ -77,12 +88,14 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
     }
   }
   function fail() {
+    opened.current = false;
     garden.current?.close();
     setError(true);
     setPhase("closed");
   }
   function replay() {
     scrollTo({ top: 0, behavior: "instant" });
+    opened.current = false;
     garden.current?.close();
     hero.current?.style.setProperty("--p", "0");
     setPhase("closed");
@@ -107,6 +120,7 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
                 <form action={token ? openInvitationAction : undefined} onSubmit={open}>
                   {token && <input type="hidden" name="token" value={token} />}
                   <button type="submit" disabled={phase === "opening"}>{phase === "opening" ? t.opening : t.open}</button>
+                  {calm && phase === "closed" && <button type="submit" value="animasi" className="tk-motion">{locale === "id" ? "Buka dengan animasi" : "Open with animation"}</button>}
                 </form>
                 {note && <small>{note}</small>}
                 {error && <p role="alert">{locale === "id" ? "Undangan belum terbuka. Silakan coba lagi." : "The invitation did not open. Please try again."}</p>}
