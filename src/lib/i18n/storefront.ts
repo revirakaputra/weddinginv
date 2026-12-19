@@ -26,8 +26,8 @@ const id = {
   categories: "Belanja per koleksi",
   designsCount: (n: number) => `${n} desain`,
   pkgBanner: {
-    klasik: { kicker: "Paket", title: "Klasik", body: "Undangan berbasis tulisan dengan bingkai dan ornamen — tanpa foto.", cta: "Lihat desain Klasik" },
-    potret: { kicker: "Paket", title: "Potret", body: "Semua fitur Klasik ditambah satu foto sampul pasangan.", cta: "Lihat desain Potret" },
+    klasik: { kicker: "Paket", title: "Biasa", body: "Undangan berbasis tulisan dengan bingkai dan ornamen — tanpa foto.", cta: "Lihat desain paket Biasa" },
+    potret: { kicker: "Paket", title: "Premium", body: "Semua fitur paket Biasa, ditambah satu foto sampul pasangan dan chat langsung dengan penjual.", cta: "Lihat desain paket Premium" },
   },
   from: "Mulai",
   featured: "Desain unggulan",
@@ -44,7 +44,7 @@ const id = {
   howTitle: "Cara kerja",
   how: [
     ["Pilih desain", "Coba pratinjau langsung sebelum membeli."],
-    ["Pilih paket & bayar", "Klasik atau Potret, bayar online lewat Midtrans."],
+    ["Pilih paket & bayar", "Biasa atau Premium, bayar online lewat Midtrans."],
     ["Atur di dashboard", "Isi data acara, musik, cerita, dan daftar tamu."],
     ["Bagikan ke tamu", "Setiap tamu mendapat link pribadi untuk dikirim lewat WhatsApp."],
   ] as [string, string][],
@@ -61,7 +61,7 @@ const id = {
   faqTitle: "Pertanyaan umum",
   faq: (o: { quota: number; days: number; support: boolean }) => [
     ["Bagaimana cara membuat undangan?", "Pilih desain dan paket, lalu bayar online. Link untuk membuat kata sandi dan masuk dashboard dikirim otomatis ke email Anda. Di dashboard Anda mengisi data acara dan daftar tamu."],
-    ["Apa bedanya paket Klasik dan Potret?", "Keduanya punya fitur yang sama (RSVP, musik, hitung mundur, ucapan, amplop digital). Paket Potret menambahkan satu foto sampul pasangan."],
+    ["Apa bedanya paket Biasa dan Premium?", "Keduanya punya fitur yang sama (RSVP, musik, hitung mundur, ucapan, amplop digital). Paket Premium menambahkan satu foto sampul pasangan dan chat langsung dengan penjual."],
     ["Apakah saya bisa mengatur undangan sendiri?", "Ya. Nama, tanggal, jam, lokasi & peta, musik, cerita cinta, rekening amplop digital, dan daftar tamu diatur sendiri lewat dashboard."],
     ["Berapa lama undangan aktif?", `Undangan aktif hingga ${o.days} hari setelah tanggal acara.`],
     ["Bagaimana cara membagikan undangan?", `Tambahkan tamu di dashboard; setiap tamu mendapat link pribadi (paket berisi ${o.quota} link) yang bisa dikirim lewat WhatsApp atau disalin.`],
@@ -148,8 +148,8 @@ const en: Dict = {
   categories: "Shop by collection",
   designsCount: (n: number) => `${n} design${n === 1 ? "" : "s"}`,
   pkgBanner: {
-    klasik: { kicker: "Package", title: "Classic", body: "A text-based invitation with frames and ornaments — no photo.", cta: "Explore Classic designs" },
-    potret: { kicker: "Package", title: "Portrait", body: "Everything in Classic plus one cover photo of the couple.", cta: "Explore Portrait designs" },
+    klasik: { kicker: "Package", title: "Basic", body: "A text-based invitation with frames and ornaments — no photo.", cta: "Explore Basic designs" },
+    potret: { kicker: "Package", title: "Premium", body: "Everything in Basic, plus one cover photo of the couple and direct chat with the seller.", cta: "Explore Premium designs" },
   },
   from: "From",
   featured: "Featured designs",
@@ -166,7 +166,7 @@ const en: Dict = {
   howTitle: "How it works",
   how: [
     ["Choose a design", "Try the live preview before buying."],
-    ["Pick a package & pay", "Classic or Portrait, paid online via Midtrans."],
+    ["Pick a package & pay", "Basic or Premium, paid online via Midtrans."],
     ["Customize in the dashboard", "Add event details, music, your story and guest list."],
     ["Share with guests", "Every guest gets a personal link to send via WhatsApp."],
   ],
@@ -183,7 +183,7 @@ const en: Dict = {
   faqTitle: "Frequently asked questions",
   faq: (o) => [
     ["How do I create an invitation?", "Choose a design and package, then pay online. A link to set your password and open the dashboard is emailed to you automatically. In the dashboard you fill in your event details and guest list."],
-    ["What is the difference between Classic and Portrait?", "Both have the same features (RSVP, music, countdown, wishes, digital gift). Portrait adds one cover photo of the couple."],
+    ["What is the difference between Basic and Premium?", "Both have the same features (RSVP, music, countdown, wishes, digital gift). Premium adds one cover photo of the couple and direct chat with the seller."],
     ["Can I customize the invitation myself?", "Yes. Names, date, time, venue & map, music, love story, gift accounts and guest list are all managed in your dashboard."],
     ["How long does my invitation stay active?", `Your invitation stays active until ${o.days} days after the event date.`],
     ["How do I share my invitation?", `Add guests in the dashboard; each guest gets a personal link (${o.quota} links included) that you can send via WhatsApp or copy.`],

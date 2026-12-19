@@ -12,7 +12,7 @@ export async function saveCoverPhoto(db: Db, eventId: string, buf: Buffer, decla
   const ev = await getEvent(db, eventId);
   if (!ev) throw new AppError("Acara tidak ditemukan.", "Event not found.");
   const pkg = await getPackage(db, ev.package_code);
-  if (!pkg?.allows_photo) throw new AppError("Paket Klasik tidak mendukung unggah foto. Hubungi penjual untuk beralih ke Paket Potret.", "The Classic package does not support photo uploads. Contact the seller to switch to the Portrait package.");
+  if (!pkg?.allows_photo) throw new AppError("Paket Biasa tidak mendukung unggah foto. Hubungi penjual untuk beralih ke Paket Premium.", "The Basic package does not support photo uploads. Contact the seller to switch to the Premium package.");
   const out = await preparePhoto(buf, declaredType);
   const key = `${eventId}/${randomToken(12)}.webp`;
   await putObject(key, out, "image/webp");
@@ -72,7 +72,7 @@ export async function portraitPath(db: Db, eventId: string, role: PortraitRole) 
 export async function savePortraitPhoto(db: Database, eventId: string, role: PortraitRole, buf: Buffer, declaredType: string) {
   const ev = await getEvent(db, eventId);
   if (!ev || ev.theme !== "minangkabau" || !(await getPackage(db, ev.package_code))?.allows_photo) {
-    throw new AppError("Foto mempelai tersedia untuk tema Adat Minangkabau di Paket Potret.", "Individual photos are available for Minangkabau Heritage in the Portrait package.");
+    throw new AppError("Foto mempelai tersedia untuk tema Adat Minangkabau di Paket Premium.", "Individual photos are available for Minangkabau Heritage in the Premium package.");
   }
   const out = await preparePhoto(buf, declaredType);
   const key = `${eventId}/${randomToken(12)}.webp`;

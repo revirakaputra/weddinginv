@@ -15,7 +15,7 @@ const order = (pkg: string, key: string) => createOrder(db, {
   coupleLabel: "Ayu & Bima", clientEmail: `${key}@contoh.test`, packageCode: pkg, linkQuota: 10, eventDate: "2027-05-01", idempotencyKey: key,
 });
 
-it("lets Portrait clients and the seller chat, with unread counts for the seller", async () => {
+it("lets Premium clients and the seller chat, with unread counts for the seller", async () => {
   const { eventId } = await order("potret", "potret-1");
   expect(await chatAllowed(db, { package_code: "potret" })).toBe(true);
   expect(await chatAllowed(db, { package_code: "klasik" })).toBe(false);
@@ -37,7 +37,7 @@ it("lets Portrait clients and the seller chat, with unread counts for the seller
 
 it("refuses client messages on packages without chat and empty or too long messages", async () => {
   const { eventId } = await order("klasik", "klasik-1");
-  await expect(sendMessage(db, eventId, "client", "Halo")).rejects.toThrow(/Potret/);
+  await expect(sendMessage(db, eventId, "client", "Halo")).rejects.toThrow(/Premium/);
   await expect(sendMessage(db, eventId, "admin", "   ")).rejects.toThrow();
   await expect(sendMessage(db, eventId, "admin", "x".repeat(2001))).rejects.toThrow();
 });

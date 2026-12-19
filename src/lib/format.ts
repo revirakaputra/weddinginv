@@ -124,6 +124,6 @@ export function normalizeWhatsapp(raw: string): string | null {
 
 /** Nama paket untuk tampilan (nama di database tetap dipakai sebagai acuan harga & kuota). */
 export function packageName(code: string, locale: Locale = "id") {
-  if (code === "potret") return locale === "en" ? "Portrait Package" : "Paket Potret";
-  return locale === "en" ? "Classic Package" : "Paket Klasik";
+  if (code === "potret") return locale === "en" ? "Premium Package" : "Paket Premium";
+  return locale === "en" ? "Basic Package" : "Paket Biasa";
 }

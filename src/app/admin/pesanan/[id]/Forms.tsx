@@ -18,7 +18,7 @@ export function OrderConfigForm(p: { eventId: string; packages: { code: string; 
         <select id="package" {...bind("package")} className="input">
           {p.packages.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
         </select>
-        <p className="hint">If changed to Classic, guest pages switch to the Classic design immediately and photo uploads are rejected.</p>
+        <p className="hint">If changed to Basic, the cover photo is hidden, photo uploads are rejected and the client loses chat.</p>
       </div>
       <div>
         <label htmlFor="theme" className="label">Invitation theme</label>

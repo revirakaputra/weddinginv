@@ -31,7 +31,7 @@ export default async function DesignsAdmin() {
                 <td className="px-4 py-3 tabular-nums text-stone-500">{r.sort_order}</td>
                 <td className="px-4 py-3"><p className="font-semibold text-ink">{r.name_en || r.name_id}</p><p className="font-mono text-xs text-stone-500">/{r.slug} · template {r.theme}</p></td>
                 <td className="px-4 py-3">{categoryLabel(r.category, "en")}</td>
-                <td className="px-4 py-3">{r.packages.replace("klasik", "Classic").replace("potret", "Portrait").replace(",", ", ")}</td>
+                <td className="px-4 py-3">{r.packages.replace("klasik", "Basic").replace("potret", "Premium").replace(",", ", ")}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
                     {r.published ? <span className="badge bg-olive-100 text-olive-800">Published</span> : <span className="badge bg-stone-100 text-stone-600">Draft</span>}

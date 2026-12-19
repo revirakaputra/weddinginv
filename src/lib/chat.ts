@@ -26,7 +26,7 @@ export async function sendMessage(db: Db, eventId: string, sender: ChatSender, t
   const event = await getEvent(db, eventId);
   if (!event) throw new AppError("Acara tidak ditemukan.", "Event not found.");
   if (sender === "client" && !(await chatAllowed(db, event))) {
-    throw new AppError("Chat dengan penjual tersedia di Paket Potret.", "Chat with the seller is available in the Portrait package.");
+    throw new AppError("Chat dengan penjual tersedia di Paket Premium.", "Chat with the seller is available in the Premium package.");
   }
   const id = newId();
   const created = new Date().toISOString();

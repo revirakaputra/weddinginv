@@ -176,11 +176,11 @@ describe("penguncian browser", async () => {
 });
 
 describe("foto", async () => {
-  it("ditolak pada Klasik, diterima pada Potret", async () => {
+  it("ditolak pada Biasa, diterima pada Premium", async () => {
     process.env.UPLOAD_DIR = path.join(os.tmpdir(), `undangan-test-${Date.now()}`);
     const png = await sharp({ create: { width: 800, height: 1000, channels: 3, background: "#c6a45f" } }).png().toBuffer();
     const klasik = (await order("klasik", 10, "k9", "k@contoh.test")).eventId;
-    await expect(saveCoverPhoto(db, klasik, png, "image/png")).rejects.toThrow(/Klasik/);
+    await expect(saveCoverPhoto(db, klasik, png, "image/png")).rejects.toThrow(/Biasa/);
     await saveCoverPhoto(db, eventId, png, "image/png");
     const ev = (await db.get<{ photo_path: string }>("SELECT photo_path FROM events WHERE id = ?", eventId))!;
     expect(ev.photo_path).toMatch(/\.webp$/);

@@ -29,7 +29,7 @@ const id = {
     title: "Acara Saya",
     subtitle: "Perubahan di sini langsung berlaku untuk semua link tamu.",
     classicNote:
-      "Paket Klasik menampilkan undangan berbasis tipografi dan ornamen floral tanpa foto. Ingin menambahkan foto sampul? Hubungi penjual untuk beralih ke Paket Potret.",
+      "Paket Biasa menampilkan undangan berbasis tipografi dan ornamen floral tanpa foto. Ingin menambahkan foto sampul? Hubungi penjual untuk beralih ke Paket Premium.",
   },
   form: {
     couple: "Mempelai",
@@ -269,7 +269,7 @@ const en: DashDict = {
     title: "My Event",
     subtitle: "Changes here apply to all guest links immediately.",
     classicNote:
-      "The Classic package shows a typography-based invitation with floral ornaments and no photo. Want a cover photo? Contact the seller to switch to the Portrait package.",
+      "The Basic package shows a typography-based invitation with floral ornaments and no photo. Want a cover photo? Contact the seller to switch to the Premium package.",
   },
   form: {
     couple: "Couple",

@@ -10,7 +10,7 @@ const id = {
   heroCta: "Lihat desain",
   how: "Cara kerja",
   steps: [
-    ["Pilih desain & paket", "Klasik tanpa foto, atau Potret dengan foto sampul pasangan."],
+    ["Pilih desain & paket", "Biasa tanpa foto, atau Premium dengan foto sampul pasangan dan chat dengan penjual."],
     ["Bayar online", "QRIS, e-wallet, transfer virtual account, atau kartu lewat Midtrans."],
     ["Cek email", "Link untuk membuat kata sandi & masuk dashboard terkirim otomatis."],
   ],
@@ -21,8 +21,8 @@ const id = {
     burgundy: { name: "Vintage Burgundy", desc: "Intro pintu kayu 3D yang terbuka, bunga marun, partikel emas." },
   },
   packages: {
-    klasik: { name: "Paket Klasik", desc: "Undangan tulisan tanpa foto" },
-    potret: { name: "Paket Potret", desc: "Ditambah satu foto sampul pasangan" },
+    klasik: { name: "Paket Biasa", desc: "Undangan tulisan tanpa foto" },
+    potret: { name: "Paket Premium", desc: "Ditambah foto sampul pasangan dan chat dengan penjual" },
   },
   preview: "Pratinjau",
   buy: "Beli",
@@ -93,7 +93,7 @@ const en: Dict = {
   heroCta: "See designs",
   how: "How it works",
   steps: [
-    ["Pick a design & package", "Classic without a photo, or Portrait with a couple cover photo."],
+    ["Pick a design & package", "Basic without a photo, or Premium with a couple cover photo and chat with the seller."],
     ["Pay online", "QRIS, e-wallets, virtual account transfer or card via Midtrans."],
     ["Check your email", "A link to create your password & open the dashboard is sent automatically."],
   ],
@@ -104,8 +104,8 @@ const en: Dict = {
     burgundy: { name: "Vintage Burgundy", desc: "3D wooden door intro that swings open, burgundy florals, golden particles." },
   },
   packages: {
-    klasik: { name: "Classic Package", desc: "Text invitation without a photo" },
-    potret: { name: "Portrait Package", desc: "Adds one couple cover photo" },
+    klasik: { name: "Basic Package", desc: "Text invitation without a photo" },
+    potret: { name: "Premium Package", desc: "Adds a couple cover photo and chat with the seller" },
   },
   preview: "Preview",
   buy: "Buy",

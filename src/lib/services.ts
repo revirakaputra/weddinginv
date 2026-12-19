@@ -217,7 +217,7 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
   if (!isTheme(theme)) throw new AppError("Tema tidak dikenal.", "Unknown theme.");
   if (!isEmail(email)) throw new AppError("Email client tidak valid.", "Invalid client email.");
   const pkg = await getPackage(db, input.packageCode);
-  if (!pkg) throw new AppError("Pilih paket Klasik atau Potret.", "Choose the Classic or Portrait package.");
+  if (!pkg) throw new AppError("Pilih paket Biasa atau Premium.", "Choose the Basic or Premium package.");
   if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.", "Link quota must be 1–1000.");
   if (input.eventDate && !isYmd(input.eventDate)) throw new AppError("Tanggal acara tidak valid.", "Invalid event date.");
   let activeUntil = input.activeUntil?.trim();

@@ -45,8 +45,8 @@ export default function DesignForm({ row, themes, isNew }: { row: Partial<Design
         </div>
         <fieldset>
           <legend className="label">Available packages</legend>
-          <label className="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="packages" value="klasik" defaultChecked={pk.includes("klasik")} /> Classic</label>
-          <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="packages" value="potret" defaultChecked={pk.includes("potret")} /> Portrait</label>
+          <label className="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="packages" value="klasik" defaultChecked={pk.includes("klasik")} /> Basic</label>
+          <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="packages" value="potret" defaultChecked={pk.includes("potret")} /> Premium</label>
         </fieldset>
         <div><label htmlFor="sort_order" className="label">Display order</label><input id="sort_order" name="sort_order" type="number" min={0} max={100000} defaultValue={row.sort_order ?? 100} className="input" /><p className="hint">Lower numbers appear first.</p></div>
       </section>

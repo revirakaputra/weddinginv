@@ -52,7 +52,7 @@ export default async function ReviewDesign({
         <div className="flex flex-wrap items-center gap-2 p-3">
           <Link href={`${reviewUrl}?device=hp&paket=${packageCode}`} aria-current={!desktop} className={`${desktop ? "btn-secondary" : "btn-primary"} btn-sm`}>HP</Link>
           <Link href={`${reviewUrl}?device=desktop&paket=${packageCode}`} aria-current={desktop} className={`${desktop ? "btn-primary" : "btn-secondary"} btn-sm`}>Desktop</Link>
-          <Link href={`${reviewUrl}?device=${desktop ? "desktop" : "hp"}&paket=${packageCode === "potret" ? "klasik" : "potret"}`} className="btn-secondary btn-sm">Paket {packageCode === "potret" ? "Potret · ganti ke Klasik" : "Klasik · ganti ke Potret"}</Link>
+          <Link href={`${reviewUrl}?device=${desktop ? "desktop" : "hp"}&paket=${packageCode === "potret" ? "klasik" : "potret"}`} className="btn-secondary btn-sm">Paket {packageCode === "potret" ? "Premium · ganti ke Biasa" : "Biasa · ganti ke Premium"}</Link>
           <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="ml-auto text-sm text-olive-700 hover:underline">Buka di tab baru ↗</a>
         </div>
         <div className="overflow-x-auto bg-stone-200 p-3">

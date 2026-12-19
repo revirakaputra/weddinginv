@@ -60,8 +60,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <label htmlFor="paket" className="label">Package</label>
           <select id="paket" name="paket" defaultValue={sp.paket ?? ""} className="input">
             <option value="">All</option>
-            <option value="klasik">Classic</option>
-            <option value="potret">Portrait</option>
+            <option value="klasik">Basic</option>
+            <option value="potret">Premium</option>
           </select>
         </div>
         <div>
