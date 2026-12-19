@@ -1,4 +1,4 @@
-// Klip katalog 5 detik untuk Panggung Cat Air: tirai merah terangkat dari gapura, lalu melebur kembali ke awal.
+// Klip katalog 5 detik untuk Panggung Cat Air: tirai tengah naik, tirai kiri-kanan bergeser keluar, lalu melebur kembali ke awal.
 // Dibuat dari aset di public/themes/panggung-cat-air (jalankan panggung-cat-air.mjs dulu). Perlu ffmpeg.
 // Pemakaian: node scripts/assets/panggung-intro.mjs
 import { execFileSync } from "node:child_process";
@@ -29,11 +29,20 @@ const valance = await rs("lambrekin", W);
 const fullH = Math.round(W * 1600 / 900);
 const curtain = await sharp(img("tirai")).resize(W, fullH).extract({ left: 0, top: fullH - (H + 40), width: W, height: H + 40 }).png().toBuffer();
 
+const sideW = Math.round(W * 0.42);
+const sideL = await sharp(img("tirai-samping")).resize(sideW, H, { fit: "fill" }).png().toBuffer();
+const sideR = await sharp(sideL).flop().png().toBuffer();
+// Geser tirai samping (0 = tertutup, 1 = keluar layar), mirip animasi pg-side-l/-r.
+function slide(t) {
+  if (t < 0.5) return 0;
+  const x = Math.min(1, (t - 0.5) / 1.6);
+  return x < 0.12 ? -0.02 * (x / 0.12) : -0.02 + 1.06 * ease((x - 0.12) / 0.88);
+}
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 // Posisi tirai (0 = tertutup, 1 = terangkat penuh) pada detik t, mirip animasi pg-lift.
 function lift(t) {
-  if (t < 0.6) return 0;
-  const x = Math.min(1, (t - 0.6) / 2.2);
+  if (t < 0.65) return 0;
+  const x = Math.min(1, (t - 0.65) / 2);
   return x < 0.14 ? -0.015 * (x / 0.14) : -0.015 + 1.055 * ease((x - 0.14) / 0.86);
 }
 const total = FPS * SECONDS;
@@ -44,6 +53,11 @@ for (let i = 0; i < total; i++) {
   if (visible > 0) {
     const part = await sharp(curtain).extract({ left: 0, top: -ct, width: W, height: visible }).toBuffer();
     layers.push({ input: part, left: 0, top: 0 });
+  }
+  const dx = Math.max(0, Math.round(slide(t) * sideW)), show = sideW - dx;
+  if (show > 0) {
+    layers.push({ input: await sharp(sideL).extract({ left: Math.min(dx, sideW - 1), top: 0, width: Math.max(1, show), height: H }).toBuffer(), left: 0, top: 0 });
+    layers.push({ input: await sharp(sideR).extract({ left: 0, top: 0, width: Math.max(1, show), height: H }).toBuffer(), left: W - show, top: 0 });
   }
   layers.push({ input: valance, left: 0, top: 0 });
   let frame = await sharp(base).composite(layers).png().toBuffer();

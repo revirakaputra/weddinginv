@@ -79,6 +79,44 @@ function curtain() {
     <g filter="url(#soft)"><g filter="url(#b4)">${streaks}</g></g></svg>`;
 }
 
+// ---------- Tirai samping kiri (yang kanan = cermin), lipitnya mengikuti tepi dalam yang melengkung ----------
+function sideDrape() {
+  const W = 480, H = 1920, r = rng(19), N = 7;
+  // Tepi dalam: lebar di atas, mengecil di tengah seperti diikat, melebar lagi di ujung bawah.
+  const inner = (y) => {
+    const t = y / H;
+    return 470 - 210 * Math.sin(Math.PI * Math.min(1, t * 1.05)) * (t < 0.62 ? 1 : 1 - (t - 0.62) * 0.9);
+  };
+  const ts = [0];
+  for (let i = 1; i < N; i++) ts.push(i / N + (r() - 0.5) * 0.04);
+  ts.push(1.02);
+  let defs = paint("wc", { disp: 14, freq: 0.011, gran: 0.1, seed: 17 }) + paint("soft", { disp: 10, freq: 0.006, gran: 0, grain: 0.02, seed: 8 });
+  defs += `<filter id="b4"><feGaussianBlur stdDeviation="5"/></filter><filter id="blur"><feGaussianBlur stdDeviation="20"/></filter>`;
+  let folds = "", streaks = "", blooms = "";
+  const hem = 1840;
+  for (let i = 0; i < N; i++) {
+    const light = 0.85 + r() * 0.3;
+    defs += `<linearGradient id="s${i}" x1="0" x2="1"><stop offset="0" stop-color="#3a030b"/><stop offset=".18" stop-color="#7c1120"/>
+      <stop offset=".5" stop-color="hsl(${353 + r() * 5},${64 + r() * 8}%,${f(45 * light)}%)"/><stop offset=".8" stop-color="#8a1727"/><stop offset="1" stop-color="#43040e"/></linearGradient>`;
+    const left = [], right = [];
+    for (let y = -20; y <= hem; y += 40) { left.push([f(ts[i] * inner(y) - (i ? 0 : 20)), y]); right.push([f(ts[i + 1] * inner(y)), y]); }
+    const a = left[left.length - 1], b = right[right.length - 1], depth = 40 + r() * 40;
+    folds += `<path fill="url(#s${i})" d="M${left.map((p) => p.join(" ")).join(" L")} Q${f((a[0] + b[0]) / 2)} ${f(hem + depth * 2)} ${b[0]} ${b[1]} L${right.reverse().map((p) => p.join(" ")).join(" L")} Z"/>`;
+    const tc = (ts[i] + ts[i + 1]) / 2 + (r() - 0.5) * 0.04, pts = [];
+    for (let y = 40 + r() * 100; y < hem * (0.6 + r() * 0.35); y += 60) pts.push(`${f(tc * inner(y))} ${f(y)}`);
+    streaks += `<path d="M${pts.join(" L")}" stroke="#f8cfc8" stroke-opacity="${f(0.45 + r() * 0.3)}" stroke-width="${f(2.5 + r() * 4)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    streaks += `<path d="M${pts.join(" L")}" stroke="#f8cfc8" stroke-opacity=".18" stroke-width="${f(16 + r() * 14)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  for (let i = 0; i < 18; i++) blooms += `<ellipse cx="${f(r() * 380)}" cy="${f(r() * 1800)}" rx="${f(30 + r() * 80)}" ry="${f(80 + r() * 200)}" fill="${r() > 0.55 ? "#e2626a" : "#5a0812"}" opacity="${f(0.1 + r() * 0.12)}"/>`;
+  // Bayangan di tepi dalam supaya tirai tengah terasa berada di belakang.
+  const edge = [], sil = [];
+  for (let y = -20; y <= hem; y += 40) { edge.push(`${f(inner(y) - 6)} ${y}`); sil.push(`${f(inner(y))} ${y}`); }
+  defs += `<clipPath id="sil"><path d="M-30 -20 L${sil.join(" L")} L${f(inner(hem))} ${hem + 60} L-30 ${hem + 60} Z"/></clipPath>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>
+    <g filter="url(#wc)">${folds}<g clip-path="url(#sil)"><g filter="url(#blur)">${blooms}</g></g></g>
+    <g filter="url(#soft)"><g clip-path="url(#sil)"><g filter="url(#b4)">${streaks}<path d="M${edge.join(" L")}" stroke="#2a0207" stroke-opacity=".45" stroke-width="10" fill="none"/></g></g></g></svg>`;
+}
+
 // ---------- Lambrekin (tirai gantung di atas) dengan tali emas ----------
 function valance() {
   const W = 1080, H = 360, r = rng(23);
@@ -241,6 +279,7 @@ function cloth() {
 
 await save("tirai", curtain(), 900, 1600);
 await save("lambrekin", valance(), 1080, 360);
+await save("tirai-samping", sideDrape(), 400, 1600);
 await save("gapura", arch(), 900, 1600, 62);
 await save("cemara", shrub(), 180, 900);
 await save("merpati", dove(), 330, 255);
@@ -258,6 +297,8 @@ await sharp(await sharp(path.join(OUT, "gapura.webp")).resize(780, 1387).extract
     { input: await g("merpati", 170), left: 40, top: 700 },
     { input: await flop("merpati", 170), left: 570, top: 700 },
     { input: tirai, left: 0, top: 0 },
+    { input: await sharp(path.join(OUT, "tirai-samping.webp")).resize(230, 1040, { fit: "fill" }).extract({ left: 90, top: 0, width: 140, height: 1040 }).toBuffer(), left: 0, top: 0 },
+    { input: await sharp(path.join(OUT, "tirai-samping.webp")).resize(230, 1040, { fit: "fill" }).flop().extract({ left: 0, top: 0, width: 140, height: 1040 }).toBuffer(), left: 640, top: 0 },
     { input: await g("lambrekin", 780), left: 0, top: 0 },
   ])
   .webp({ quality: 82 }).toFile(path.join(OUT, "sampul.webp"));

@@ -97,6 +97,8 @@ export default function PanggungEntrance({ couple, salutation, locale, token, ch
     <div className={`pg-cover ${phase === "opening" ? "pg-opening" : ""}`}>
       <Scene />
       <div className="pg-curtain" aria-hidden="true" />
+      <div className="pg-side pg-side-l" aria-hidden="true" />
+      <div className="pg-side pg-side-r" aria-hidden="true" />
       <Valance />
       <div className="pg-cover-card">
         <p className="pg-kicker">{copy.kicker}</p>

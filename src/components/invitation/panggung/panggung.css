@@ -26,7 +26,7 @@
 .pg-shrub { bottom: 18.6%; height: 42%; width: auto; transform-origin: 50% 100%; animation: pg-sway 6s ease-in-out infinite alternate; }
 .pg-shrub-l { left: 18.5%; }
 .pg-shrub-r { right: 18.5%; scale: -1 1; animation-delay: -3s; }
-.pg-valance { position: absolute; z-index: 5; top: 0; left: 0; width: 100%; pointer-events: none; }
+.pg-valance { position: absolute; z-index: 6; top: 0; left: 0; width: 100%; pointer-events: none; }
 
 /* ---------- Sampul: tirai tertutup + kartu tamu ---------- */
 .pg-cover { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; background: #e9dbc0; }
@@ -37,8 +37,14 @@
   transform-origin: 50% 0;
   animation: pg-breathe 5s ease-in-out infinite alternate;
 }
+/* Tirai samping: kiri bergeser ke kiri, kanan ke kanan, sementara tirai tengah naik. */
+.pg-side { position: absolute; z-index: 5; top: -1%; bottom: 0; width: 42%; background: url('/themes/panggung-cat-air/tirai-samping.webp') left top / 100% 100%; filter: drop-shadow(6px 0 14px #1c020659); }
+.pg-side-l { left: 0; }
+.pg-side-r { right: 0; scale: -1 1; }
+.pg-opening .pg-side-l { animation: pg-side-l 1.6s .3s cubic-bezier(.6, 0, .3, 1) both; }
+.pg-opening .pg-side-r { animation: pg-side-r 1.6s .3s cubic-bezier(.6, 0, .3, 1) both; }
 .pg-cover-card {
-  position: absolute; z-index: 6; left: 50%; bottom: 11%; translate: -50% 0;
+  position: absolute; z-index: 7; left: 50%; bottom: 11%; translate: -50% 0;
   width: min(84%, 22rem); padding: 1.5rem 1.25rem 1.35rem; text-align: center;
   background: #fbf5ea; color: var(--pg-ink);
   outline: 1px solid var(--pg-gold); outline-offset: -7px; border: 1px solid #d8bf86;
@@ -56,7 +62,7 @@
 .pg-cover-card button:disabled { opacity: .75; cursor: progress; }
 .pg-cover-card [role="alert"] { margin-top: .6rem; color: #9d1c2a; font-size: .95rem; }
 .pg-opening .pg-cover-card { animation: pg-fade-out .45s ease-in both; }
-.pg-opening .pg-curtain { animation: pg-lift 2.1s .3s cubic-bezier(.62, 0, .3, 1) both; }
+.pg-opening .pg-curtain { animation: pg-lift 2s .45s cubic-bezier(.62, 0, .3, 1) both; }
 
 /* ---------- Bagian utama (setelah tirai terangkat) ---------- */
 .pg-stage { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; background: #e9dbc0; }
@@ -141,9 +147,9 @@
 .pg-finale-kicker { font: 600 .72rem/1.5 system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
 .pg-finale-names { font: 400 clamp(3.2rem, 15vw, 4.6rem)/1.1 "Panggung Script", cursive; }
 .pg-finale-names i { font-size: .5em; font-style: normal; }
-.pg-close { position: absolute; z-index: 3; top: 0; bottom: 0; width: 52%; background: url('/themes/panggung-cat-air/tirai.webp') center top / cover; }
-.pg-close-l { left: 0; translate: -64% 0; box-shadow: 10px 0 24px #0b010366; }
-.pg-close-r { right: 0; translate: 64% 0; scale: -1 1; box-shadow: 10px 0 24px #0b010366; }
+.pg-close { position: absolute; z-index: 3; top: 0; bottom: 0; width: 46%; background: url('/themes/panggung-cat-air/tirai-samping.webp') left top / 100% 100%; filter: drop-shadow(6px 0 14px #0b010366); }
+.pg-close-l { left: 0; translate: -38% 0; }
+.pg-close-r { right: 0; translate: 38% 0; scale: -1 1; }
 .pg-on .pg-finale:not(.pg-in) .pg-close-l { translate: -100% 0; }
 .pg-on .pg-finale:not(.pg-in) .pg-close-r { translate: 100% 0; }
 .pg-on .pg-finale:not(.pg-in) :is(.pg-heart, .pg-finale-copy) { opacity: 0; }
@@ -169,5 +175,7 @@
 @keyframes pg-letter { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
 @keyframes pg-pulse { from { transform: scale(.96); } to { transform: scale(1.04); } }
 @keyframes pg-heart-in { from { opacity: 0; } to { opacity: .55; } }
-@keyframes pg-close-l { from { translate: -100% 0; } to { translate: -64% 0; } }
-@keyframes pg-close-r { from { translate: 100% 0; } to { translate: 64% 0; } }
+@keyframes pg-close-l { from { translate: -100% 0; } to { translate: -38% 0; } }
+@keyframes pg-close-r { from { translate: 100% 0; } to { translate: 38% 0; } }
+@keyframes pg-side-l { 0% { translate: 0 0; } 12% { translate: 2% 0; } 100% { translate: -104% 0; } }
+@keyframes pg-side-r { 0% { translate: 0 0; } 12% { translate: -2% 0; } 100% { translate: 104% 0; } }
