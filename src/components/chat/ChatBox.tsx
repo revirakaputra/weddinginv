@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Msg = { id: string; sender: "client" | "admin"; body: string; created_at: string };
-type Labels = { placeholder: string; send: string; sending: string; empty: string; me: string; them: string; failed: string };
+export type Labels = { placeholder: string; send: string; sending: string; empty: string; me: string; them: string; failed: string };
 
 const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -27,7 +27,7 @@ export default function ChatBox({ eventId, role, labels, hint, pollMs = 5000, cl
     setMessages((cur) => {
       const seen = new Set(cur.map((m) => m.id));
       const next = [...cur, ...incoming.filter((m) => !seen.has(m.id))];
-      last.current = next.at(-1)?.created_at;
+      next.sort((a, b) => a.created_at.localeCompare(b.created_at));
       return next;
     });
   }, []);
@@ -35,7 +35,13 @@ export default function ChatBox({ eventId, role, labels, hint, pollMs = 5000, cl
   const poll = useCallback(async () => {
     const q = last.current ? `?after=${encodeURIComponent(last.current)}` : "";
     const r = await fetch(`/api/chat/${eventId}${q}`, { cache: "no-store" }).catch(() => null);
-    if (r?.ok) add(((await r.json()) as { messages: Msg[] }).messages);
+    if (r?.ok) {
+      const { messages } = await r.json() as { messages: Msg[] };
+      // Only advance on GET so a concurrent reply isn't skipped after sending.
+      const newest = messages.at(-1)?.created_at;
+      if (newest && (!last.current || newest > last.current)) last.current = newest;
+      add(messages);
+    }
     setLoaded(true);
   }, [eventId, add]);
 
@@ -71,7 +77,7 @@ export default function ChatBox({ eventId, role, labels, hint, pollMs = 5000, cl
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <div ref={list} className="flex min-h-48 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-stone-50 p-3" aria-live="polite" aria-label="Chat">
+      <div ref={list} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-stone-50 p-3" aria-live="polite" aria-label="Chat">
         {hint && <p className="mx-auto mb-1 max-w-xs text-center text-xs font-light text-stone-400">{hint}</p>}
         {loaded && messages.length === 0 && <p className="m-auto text-sm text-stone-500">{labels.empty}</p>}
         {messages.map((m) => {
@@ -88,7 +94,7 @@ export default function ChatBox({ eventId, role, labels, hint, pollMs = 5000, cl
         <label htmlFor={`chat-${eventId}`} className="sr-only">{labels.placeholder}</label>
         <textarea id={`chat-${eventId}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={2} placeholder={labels.placeholder}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e); }}
-          className="input min-h-11 resize-y text-base sm:text-sm" />
+          className="input min-w-0 min-h-11 resize-none text-base sm:text-sm" />
         <button type="submit" disabled={sending || !text.trim()} className="btn-primary h-11 shrink-0">{sending ? labels.sending : labels.send}</button>
       </form>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
