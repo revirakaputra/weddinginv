@@ -5,7 +5,7 @@ import { saveSalesCostsAction } from "@/app/admin/analytics-actions";
 
 const fields = [
   ["refunds", "Refunds (Rp)"],
-  ["fees", "Payment fees (Rp)"],
+  ["fees", "Other payment fees (Rp)"],
   ["operations", "Operating costs (Rp)"],
 ] as const;
 
@@ -16,7 +16,7 @@ export default function SalesCostsForm({ month, costs }: {
   return (
     <form action={submit} className="space-y-3 border-t border-stone-200 pt-4">
       <input type="hidden" name="month" value={month} />
-      <p className="text-xs text-stone-600">Enter 0 when there was no cost. A blank field means the amount is unknown.</p>
+      <p className="text-xs text-stone-600">Exclude fees already recorded on manual orders. Enter 0 when there was no cost. A blank field means the amount is unknown.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         {fields.map(([field, label]) => (
           <label key={field} className="text-xs font-medium text-stone-600">

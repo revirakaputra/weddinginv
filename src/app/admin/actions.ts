@@ -22,6 +22,10 @@ export async function createOrderAction(_: OrderState, fd: FormData): Promise<Or
       coupleLabel: values.couple ?? "",
       theme: values.theme || undefined,
       paid: true,
+      external: {
+        channel: values.channel ?? "", date: values.paidDate ?? "",
+        amount: values.amount ?? "", fee: values.platformFee ?? "",
+      },
       clientEmail: values.email ?? "",
       packageCode: values.package ?? "",
       linkQuota: Number(values.quota),

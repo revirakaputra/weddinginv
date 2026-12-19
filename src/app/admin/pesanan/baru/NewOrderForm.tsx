@@ -1,6 +1,7 @@
 "use client";
 
 import { useStableAction } from "@/components/useStableAction";
+import { manualChannels } from "@/lib/salesChannels";
 import { useState } from "react";
 import Link from "next/link";
 import { createOrderAction } from "../../actions";
@@ -22,6 +23,7 @@ export default function NewOrderForm({ packages, themes, idem }: { packages: Pkg
   const [theme, setTheme] = useState(v.theme ?? "klasik");
   const [quota, setQuota] = useState(String(packages.find((p) => p.code === "potret")?.quota ?? 10));
   const selected = packages.find((p) => p.code === pkg) ?? packages[0];
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
   const autoUntil = eventDate ? addDays(eventDate, selected.days) : "";
 
   if (state && "ok" in state) {
@@ -95,8 +97,28 @@ export default function NewOrderForm({ packages, themes, idem }: { packages: Pkg
         <p className="hint">The client sees only this theme and cannot change it. You can change it later on the order page.</p>
       </fieldset>
 
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-olive-700">4. Payment received</legend>
+        <label className="label">Sales channel
+          <select name="channel" required defaultValue={v.channel ?? ""} className="input mt-1">
+            <option value="" disabled>Choose payment source</option>
+            {manualChannels.map(name => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <label className="label">Payment date (WIB)
+          <input type="date" name="paidDate" required max={today} defaultValue={v.paidDate ?? today} className="input mt-1" />
+        </label>
+        <label className="label">Sale amount (Rp)
+          <input name="amount" required inputMode="numeric" pattern="[0-9]{1,12}" defaultValue={v.amount} placeholder="159000" className="input mt-1" />
+        </label>
+        <label className="label">Platform fee (Rp)
+          <input name="platformFee" required inputMode="numeric" pattern="[0-9]{1,12}" defaultValue={v.platformFee ?? "0"} className="input mt-1" />
+        </label>
+        <p className="hint sm:col-span-2">Enter the amount after discounts, before fees. Website payments are recorded automatically.</p>
+      </fieldset>
+
       <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-olive-700 sm:col-span-3">4. Quota &amp; active period</legend>
+        <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-olive-700 sm:col-span-3">5. Quota &amp; active period</legend>
         <div>
           <label htmlFor="quota" className="label">Link quota</label>
           <input id="quota" name="quota" type="number" min={1} max={1000} required value={quota} onChange={(e) => setQuota(e.target.value)} className="input" />

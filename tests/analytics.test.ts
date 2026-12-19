@@ -1,3 +1,5 @@
+import { revenueFor } from "@/lib/salesChannels";
+import { createOrder } from "@/lib/services";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createClient } from "@libsql/client";
 import { Database, migrate } from "@/lib/db";
@@ -105,4 +107,29 @@ it("counts unique visitors per design per WIB day and lists every published desi
 
   const current = await sellerAnalytics(db, undefined, new Date("2027-02-03T01:00:00Z"));
   expect(current.days).toEqual(["2027-02-01", "2027-02-02", "2027-02-03"]);
+});
+
+it("counts manual revenue once in the WIB payment month without adding website checkouts", async () => {
+  const input = {
+    coupleLabel: "Ayu & Bima", clientEmail: "manual@example.test", packageCode: "potret", theme: "klasik",
+    linkQuota: 10, eventDate: "2027-05-01", idempotencyKey: "manual-sale", paid: true,
+    external: { channel: "Shopee", date: "2025-01-01", amount: "159000", fee: "9000" },
+  };
+  await createOrder(db, input);
+  await createOrder(db, input);
+  const report = await sellerAnalytics(db, "2025-01", now);
+  expect(report.channels).toEqual([{ channel: "Shopee", orders: 1, revenue: 159000, fees: 9000 }]);
+  expect(report.sales.revenue).toBe(159000);
+  await createOrder(db, { ...input, idempotencyKey: "second-sale", external: { ...input.external, date: "2025-02-01", channel: "Tokopedia" } });
+  const feb = await sellerAnalytics(db, "2025-02", now);
+  expect(revenueFor(feb.channels, "Shopee")).toBe(0);
+  expect(revenueFor(feb.channels, "Tokopedia")).toBe(159000);
+  expect(revenueFor(feb.lifetimeChannels, "")).toBe(318000);
+  expect(revenueFor(feb.lifetimeChannels, "Shopee")).toBe(159000);
+  expect(revenueFor(feb.lifetimeChannels, "Website")).toBe(0);
+  expect(report.previousSales.revenue).toBe(0);
+  expect(report.designs[0]).toMatchObject({ slug: "klasik", paid: 1, revenue: 159000 });
+  expect(report.packages[0]).toMatchObject({ code: "potret", orders: 1 });
+  expect(report.checkouts.started).toBe(0);
+  await expect(createOrder(db, { ...input, idempotencyKey: "bad-fee", external: { ...input.external, fee: "160000" } })).rejects.toThrow();
 });

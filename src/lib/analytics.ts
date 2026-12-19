@@ -1,3 +1,4 @@
+import type { ChannelSales } from "./salesChannels";
 import type { Db } from "./db";
 import { monthlyUsage } from "./services";
 import { sha256 } from "./util";
@@ -67,7 +68,7 @@ type SalesCostEntry = { refunds: number | null; fees: number | null; operations:
 const emptyCosts: SalesCostEntry = { refunds: null, fees: null, operations: null };
 const paidColumns = `COUNT(*) AS orders, COALESCE(SUM(amount_idr), 0) AS revenue,
   COALESCE(SUM(price_idr), 0) AS gross, COALESCE(SUM(discount_idr), 0) AS discounts`;
-const paidCondition = "status = 'paid' AND payment_type IS NOT 'simulasi'";
+
 
 type DesignRow = {
   slug: string; name: string; published: number; views: number; previews: number;
@@ -80,9 +81,9 @@ const designRows = `WITH traffic AS (
       COUNT(CASE WHEN stage = 'checkout' THEN 1 END) AS checkoutVisitors
     FROM storefront_activity WHERE month = ? AND design_slug != '' GROUP BY design_slug
   ), sales AS (
-    SELECT COALESCE(design_slug, theme) AS slug, COUNT(*) AS paid, SUM(amount_idr) AS revenue
-    FROM checkouts WHERE ${paidCondition} AND paid_at >= ? AND paid_at < ?
-    GROUP BY COALESCE(design_slug, theme)
+    SELECT design_slug AS slug, COUNT(*) AS paid, SUM(amount_idr) AS revenue
+    FROM reported_sales WHERE paid_at >= ? AND paid_at < ?
+    GROUP BY design_slug
   )
   SELECT d.slug, d.name_id AS name, d.published,
     COALESCE(t.views, 0) AS views, COALESCE(t.previews, 0) AS previews,
@@ -90,10 +91,17 @@ const designRows = `WITH traffic AS (
     COALESCE(s.revenue, 0) AS revenue
   FROM designs d LEFT JOIN traffic t ON t.design_slug = d.slug LEFT JOIN sales s ON s.slug = d.slug`;
 
+function channelTotals(db: Db, period?: Period) {
+  const query = `SELECT channel, COUNT(*) AS orders, SUM(amount_idr) AS revenue, SUM(platform_fee) AS fees
+    FROM reported_sales ${period ? "WHERE paid_at >= ? AND paid_at < ?" : ""}
+    GROUP BY channel ORDER BY revenue DESC, channel`;
+  return db.all<ChannelSales>(query, ...(period ? [period.start, period.end] : []));
+}
+
 function paidTotals(db: Db, window?: Period) {
-  const query = `SELECT ${paidColumns} FROM checkouts WHERE ${paidCondition}`;
+  const query = `SELECT ${paidColumns} FROM reported_sales`;
   return window
-    ? db.get<PaidTotals>(`${query} AND paid_at >= ? AND paid_at < ?`, window.start, window.end)
+    ? db.get<PaidTotals>(`${query} WHERE paid_at >= ? AND paid_at < ?`, window.start, window.end)
     : db.get<PaidTotals>(query);
 }
 
@@ -130,7 +138,7 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
   const { current, selected, previous } = periods;
   const [
     lifetime, currentSales, sales, previousSales, checkouts, previousCheckouts, traffic, previousTraffic,
-    lifetimeTraffic, packages, designs, designList, dailyDesigns, dailyVisitors, guest, costs,
+    lifetimeTraffic, channels, lifetimeChannels, packages, designs, designList, dailyDesigns, dailyVisitors, guest, costs,
   ] = await Promise.all([
     paidTotals(db),
     paidTotals(db, current),
@@ -143,10 +151,11 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
     db.get<{ visitors: number }>(
       "SELECT COUNT(DISTINCT visitor_hash) AS visitors FROM storefront_activity WHERE stage != 'checkout'",
     ),
+    channelTotals(db, selected),
+    channelTotals(db),
     db.all<Pick<PaidTotals, "orders" | "revenue"> & { code: string; name: string }>(
       `SELECT p.code, p.name, COUNT(c.id) AS orders, COALESCE(SUM(c.amount_idr), 0) AS revenue
-       FROM packages p LEFT JOIN checkouts c ON c.package_code = p.code AND c.status = 'paid'
-         AND c.payment_type IS NOT 'simulasi' AND c.paid_at >= ? AND c.paid_at < ?
+       FROM packages p LEFT JOIN reported_sales c ON c.package_code = p.code AND c.paid_at >= ? AND c.paid_at < ?
        GROUP BY p.code, p.name ORDER BY revenue DESC, p.code`,
       selected.start, selected.end,
     ),
@@ -187,7 +196,7 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
     periods, lifetime: lifetime!, currentSales: currentSales!, sales: sales ?? currentSales!,
     previousSales: previousSales!, checkouts: checkouts!, previousCheckouts: previousCheckouts!,
     traffic: traffic!, previousTraffic: previousTraffic!, lifetimeTraffic: lifetimeTraffic!.visitors,
-    packages, designs, guest, costs: costs ?? emptyCosts,
+    channels, lifetimeChannels, packages, designs, guest, costs: costs ?? emptyCosts,
     days, dailyVisitors: days.map((day) => visitorsByDay.get(day) ?? 0),
     allDesigns: designList.map((design) => ({
       ...design,

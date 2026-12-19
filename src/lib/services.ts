@@ -1,3 +1,4 @@
+import { manualChannels } from "./salesChannels";
 // Logika bisnis inti. Semua fungsi menerima koneksi DB agar bisa diuji.
 // Otorisasi (siapa boleh memanggil) dilakukan oleh pemanggil di server actions.
 import type { Database, Db } from "./db";
@@ -195,6 +196,7 @@ export type CreateOrderInput = {
   linkQuota: number;
   eventDate?: string;
   activeUntil?: string;
+  external?: { channel: string; date: string; amount: string; fee: string };
   idempotencyKey: string;
 };
 export type CreateOrderResult = { eventId: string; userId: string; newUser: boolean; duplicate: boolean };
@@ -227,6 +229,20 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
     throw new AppError("Isi tanggal acara atau tanggal berakhir masa aktif.", "Fill in the event date or the active-until date.");
   }
 
+  const sale = input.external;
+  let paidAt: string | null = null;
+  if (sale) {
+    const date = new Date(sale.date + "T00:00:00+07:00");
+    const money = /^[0-9]{1,12}$/;
+    if (!input.paid || !manualChannels.includes(sale.channel) ||
+        !money.test(sale.amount) || !money.test(sale.fee) || Number(sale.fee) > Number(sale.amount) ||
+        !isYmd(sale.date) || new Date(sale.date + "T00:00:00Z").toISOString().slice(0, 10) !== sale.date ||
+        date.getTime() > Date.now()) {
+      throw new AppError("Periksa sumber, tanggal dan nominal pembayaran.", "Check the payment source, date and amounts. Fees cannot exceed the sale.");
+    }
+    paidAt = date.toISOString();
+  }
+
   const [bride, groom] = coupleLabel.split(/\s*&\s*/);
 
   return db.tx(async (t): Promise<CreateOrderResult> => {
@@ -244,9 +260,12 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
     }
     const eventId = newId();
     await t.run(
-      `INSERT INTO events (id, owner_user_id, package_code, price_idr, couple_label, bride_name, groom_name, event_date, event_time, link_quota, active_until, idempotency_key, theme, payment_status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      eventId, user.id, pkg.code, pkg.price_idr, coupleLabel, bride ?? "", groom ?? "", input.eventDate || null, input.eventDate ? "10:00" : null, input.linkQuota, activeUntil, input.idempotencyKey, theme, input.paid ? "lunas" : "belum",
+      `INSERT INTO events (id, owner_user_id, package_code, price_idr, couple_label, bride_name, groom_name, event_date, event_time, link_quota, active_until, idempotency_key, theme, payment_status,
+        external_channel, external_paid_at, external_amount, external_fee, external_design, external_package)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      eventId, user.id, pkg.code, sale ? Number(sale.amount) : pkg.price_idr, coupleLabel, bride ?? "", groom ?? "", input.eventDate || null, input.eventDate ? "10:00" : null, input.linkQuota, activeUntil, input.idempotencyKey, theme, input.paid ? "lunas" : "belum",
+      sale?.channel.trim() ?? null, paidAt, sale ? Number(sale.amount) : null, sale ? Number(sale.fee) : null,
+      sale ? theme : null, sale ? pkg.code : null,
     );
     return { eventId, userId: user.id, newUser, duplicate: false };
   });

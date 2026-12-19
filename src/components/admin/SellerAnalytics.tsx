@@ -184,7 +184,8 @@ export default function SellerAnalytics({ report, orderFilters }: {
   const comparison = (value: string) => `${value} in ${previousMonth}`;
   const { refunds, fees, operations } = costs;
   const completeCosts = refunds !== null && fees !== null && operations !== null;
-  const profit = completeCosts ? formatRupiah(sales.revenue - refunds - fees - operations) : "Not available";
+  const platformFees = report.channels.reduce((sum, row) => sum + row.fees, 0);
+  const profit = completeCosts ? formatRupiah(sales.revenue - refunds - fees - operations - platformFees) : "Not available";
 
   return (
     <section aria-labelledby="analytics-heading" className="space-y-4">
@@ -205,12 +206,12 @@ export default function SellerAnalytics({ report, orderFilters }: {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <RevenueCard allTime={report.lifetime.revenue} key={periods.selected.month} selectedRevenue={sales.revenue} monthLabel={selectedMonth} />
+        <RevenueCard lifetime={report.lifetimeChannels} monthly={report.channels} monthLabel={selectedMonth} />
         <Metric label="Paid orders" value={count.format(sales.orders)} detail={comparison(count.format(previousSales.orders))} />
         <Metric label="Showcase visitors" value={count.format(traffic.visitors)}
           detail={`${comparison(count.format(previousTraffic.visitors))} · ${count.format(report.lifetimeTraffic)} since tracking began`} />
         <Metric label="Average order value" value={average(sales)} detail={comparison(average(previousSales))} />
-        <Metric label="Checkouts paid" value={ratio(checkouts.paid, checkouts.started)}
+        <Metric label="Website checkouts paid" value={ratio(checkouts.paid, checkouts.started)}
           detail={`${count.format(checkouts.paid)} of ${count.format(checkouts.started)} started · ${comparison(ratio(previousCheckouts.paid, previousCheckouts.started))}`} />
         <Metric label="Estimated profit" value={profit} detail={completeCosts ? "After refunds, payment fees and operating costs" : "Add the month’s refunds, fees and operating costs"} />
       </div>
@@ -265,8 +266,9 @@ export default function SellerAnalytics({ report, orderFilters }: {
         <section className="card p-4 lg:col-span-2" aria-labelledby="monthly-ledger">
           <h3 id="monthly-ledger" className="font-semibold text-ink">Sales and costs</h3>
           <StatsList stats={[
-            ["Sales before discounts", formatRupiah(sales.gross)],
-            ["Discounts granted", formatRupiah(sales.discounts)],
+            ["Sales before website discounts", formatRupiah(sales.gross)],
+            ["Website discounts", formatRupiah(sales.discounts)],
+            ["Platform fees on manual orders", formatRupiah(platformFees)],
             [`Paid revenue in ${selectedMonth}`, formatRupiah(sales.revenue)],
             [`Paid revenue in ${previousMonth}`, formatRupiah(previousSales.revenue)],
           ]} />
