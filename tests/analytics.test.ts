@@ -76,3 +76,33 @@ it("deduplicates browser visits across stages and months and limits the design r
   expect(report.designs).toHaveLength(5);
   expect(report.designs[0]).toMatchObject({ slug: "tirai-beludru", views: 1, previews: 2, checkoutVisitors: 2 });
 });
+
+it("counts unique visitors per design per WIB day and lists every published design", async () => {
+  // 2027-01-13 23:30 WIB and 2027-01-14 00:30 WIB fall on different days.
+  const lateOn13th = new Date("2027-01-13T16:30:00Z");
+  const earlyOn14th = new Date("2027-01-13T17:30:00Z");
+  await db.run("INSERT INTO designs (slug, theme, name_id, name_en, published) VALUES ('sepi', 'klasik', 'Sepi', '', 1)");
+  await recordStorefrontActivity(db, "design", "tirai-beludru", "a", lateOn13th);
+  await recordStorefrontActivity(db, "design", "tirai-beludru", "a", lateOn13th);
+  await recordStorefrontActivity(db, "design", "tirai-beludru", "a", earlyOn14th);
+  await recordStorefrontActivity(db, "design", "tirai-beludru", "b", earlyOn14th);
+  await recordStorefrontActivity(db, "preview", "tirai-beludru", "b", earlyOn14th);
+  await recordStorefrontActivity(db, "showcase", "", "c", earlyOn14th);
+  await recordStorefrontActivity(db, "checkout", "tirai-beludru", "d", earlyOn14th);
+
+  const report = await sellerAnalytics(db, "2027-01", now);
+  expect(report.days).toHaveLength(31);
+  expect(report.dailyVisitors[12]).toBe(1);
+  expect(report.dailyVisitors[13]).toBe(3);
+
+  const published = await db.all<{ slug: string }>("SELECT slug FROM designs WHERE published = 1");
+  expect(report.allDesigns.map((design) => design.slug).sort()).toEqual(published.map((row) => row.slug).sort());
+  const curtain = report.allDesigns[0];
+  expect(curtain).toMatchObject({ slug: "tirai-beludru", views: 2, previews: 1, checkoutVisitors: 1 });
+  expect(curtain.daily[12]).toEqual({ views: 1, previews: 0 });
+  expect(curtain.daily[13]).toEqual({ views: 2, previews: 1 });
+  expect(report.allDesigns.find((design) => design.slug === "sepi")?.daily.every((day) => day.views === 0)).toBe(true);
+
+  const current = await sellerAnalytics(db, undefined, new Date("2027-02-03T01:00:00Z"));
+  expect(current.days).toEqual(["2027-02-01", "2027-02-02", "2027-02-03"]);
+});

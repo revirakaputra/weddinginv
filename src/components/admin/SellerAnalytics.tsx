@@ -35,8 +35,97 @@ function StatsList({ stats }: { stats: readonly (readonly [label: string, value:
   );
 }
 
+type Report = Awaited<ReturnType<typeof sellerAnalytics>>;
+const dayLabel = (day: string) => String(Number(day.slice(8)));
+
+/** Satu batang per hari; tinggi relatif terhadap max agar desain bisa dibandingkan. */
+function DailyBars({ days, values, max, label, describe }: {
+  days: string[]; values: number[]; max: number; label: string; describe: (i: number) => string;
+}) {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const busiest = values.indexOf(Math.max(...values));
+  const summary = total ? `${label}: ${count.format(total)} in total, busiest on ${days[busiest]} with ${count.format(values[busiest])}` : `${label}: none yet`;
+  return (
+    <div role="img" aria-label={summary} className="flex h-10 items-end gap-px">
+      {values.map((value, i) => (
+        <span key={days[i]} title={describe(i)} className="min-w-[3px] flex-1 rounded-t-sm bg-olive-500"
+          style={{ height: max && value ? `${Math.max(8, (value / max) * 100)}%` : "2px", opacity: value ? 1 : 0.25 }} />
+      ))}
+    </div>
+  );
+}
+
+function DailyVisitors({ report }: { report: Report }) {
+  const { days, dailyVisitors } = report;
+  const max = Math.max(0, ...dailyVisitors);
+  return (
+    <section className="card p-4 lg:col-span-2" aria-labelledby="daily-visitors">
+      <h3 id="daily-visitors" className="font-semibold text-ink">Daily store visitors</h3>
+      <p className="mt-1 text-xs text-stone-600">Unique browsers each day (Asia/Jakarta) on the showcase, design and preview pages.</p>
+      <div className="mt-3">
+        <DailyBars days={days} values={dailyVisitors} max={max} label="Store visitors"
+          describe={(i) => `${days[i]}: ${count.format(dailyVisitors[i])} visitors`} />
+        <div className="mt-1 flex justify-between text-[10px] text-stone-500">
+          <span>{days[0] && dayLabel(days[0])}</span><span>{days.at(-1) && dayLabel(days.at(-1)!)}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AllDesigns({ report }: { report: Report }) {
+  const { days, allDesigns } = report;
+  const max = Math.max(0, ...allDesigns.flatMap((design) => design.daily.map((day) => day.views)));
+  return (
+    <section className="card p-4 lg:col-span-2" aria-labelledby="all-designs">
+      <h3 id="all-designs" className="font-semibold text-ink">All designs</h3>
+      <p className="mt-1 text-xs text-stone-600">
+        Unique visitors for each design this month, most viewed first. The bars show detail-page visitors per day;
+        point at a bar for that day’s detail and preview visitors. Daily counts start from when daily tracking was switched on.
+      </p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="border-b border-stone-200 text-left text-xs text-stone-600">
+              <th scope="col" className="py-2 pr-3 font-medium">Design</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">Detail</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">Preview</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">Checkout</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">Paid</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">Revenue</th>
+              <th scope="col" className="w-[38%] py-2 pl-3 font-medium">Detail visitors per day</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100">
+            {allDesigns.map((design) => (
+              <tr key={design.slug}>
+                <th scope="row" className="py-2 pr-3 text-left font-semibold">
+                  <Link href={design.published ? `/desain/${design.slug}` : `/admin/desain/${design.slug}`}
+                    className="break-words text-olive-800 hover:underline focus-visible:outline-2 focus-visible:outline-olive-700">
+                    {design.name}
+                  </Link>
+                  {!design.published && <span className="ml-1 text-xs font-normal text-stone-500">(hidden)</span>}
+                </th>
+                <td className="px-2 py-2 text-right tabular-nums">{count.format(design.views)}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{count.format(design.previews)}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{count.format(design.checkoutVisitors)}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{count.format(design.paid)}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{formatRupiah(design.revenue)}</td>
+                <td className="py-2 pl-3">
+                  <DailyBars days={days} values={design.daily.map((day) => day.views)} max={max} label={`${design.name} detail visitors`}
+                    describe={(i) => `${days[i]}: ${count.format(design.daily[i].views)} detail · ${count.format(design.daily[i].previews)} preview`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function SellerAnalytics({ report, orderFilters }: {
-  report: Awaited<ReturnType<typeof sellerAnalytics>>;
+  report: Report;
   orderFilters: { q?: string; paket?: string; status?: string };
 }) {
   const { periods, sales, previousSales, checkouts, previousCheckouts, traffic, previousTraffic, costs } = report;
@@ -146,6 +235,9 @@ export default function SellerAnalytics({ report, orderFilters }: {
           ]} />
           <SalesCostsForm key={periods.selected.month} month={periods.selected.month} costs={costs} />
         </section>
+
+        <DailyVisitors report={report} />
+        <AllDesigns report={report} />
       </div>
     </section>
   );

@@ -5,8 +5,20 @@ import { sha256 } from "./util";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
 const monthPattern = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
+function dayKey(now: Date) {
+  return new Date(now.getTime() + WIB_OFFSET).toISOString().slice(0, 10);
+}
+
 function monthKey(now: Date) {
-  return new Date(now.getTime() + WIB_OFFSET).toISOString().slice(0, 7);
+  return dayKey(now).slice(0, 7);
+}
+
+/** Tanggal (WIB) dalam bulan laporan, sampai hari ini bila bulan itu bulan berjalan. */
+export function reportDays(month: string, now = new Date()) {
+  const [year, number] = month.split("-").map(Number);
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  const today = dayKey(now);
+  return Array.from({ length }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`).filter((day) => day <= today);
 }
 
 export function validReportMonth(month: unknown, now = new Date()): month is string {
@@ -33,13 +45,19 @@ export type StorefrontStage = "showcase" | "design" | "preview" | "checkout";
 export async function recordStorefrontActivity(
   db: Db, stage: StorefrontStage, slug: string, visitor: string, now = new Date(),
 ) {
-  await db.run(
-    `INSERT INTO storefront_activity (month, stage, design_slug, visitor_hash)
-     SELECT ?, ?, ?, ?
-     WHERE ? = '' OR EXISTS (SELECT 1 FROM designs WHERE slug = ? AND published = 1)
-     ON CONFLICT DO NOTHING`,
-    monthKey(now), stage, slug, sha256(visitor), slug, slug,
-  );
+  const visitorHash = sha256(visitor);
+  for (const [table, column, key] of [
+    ["storefront_activity", "month", monthKey(now)],
+    ["storefront_daily", "day", dayKey(now)],
+  ] as const) {
+    await db.run(
+      `INSERT INTO ${table} (${column}, stage, design_slug, visitor_hash)
+       SELECT ?, ?, ?, ?
+       WHERE ? = '' OR EXISTS (SELECT 1 FROM designs WHERE slug = ? AND published = 1)
+       ON CONFLICT DO NOTHING`,
+      key, stage, slug, visitorHash, slug, slug,
+    );
+  }
 }
 
 type PaidTotals = { orders: number; revenue: number; gross: number; discounts: number };
@@ -50,6 +68,27 @@ const emptyCosts: SalesCostEntry = { refunds: null, fees: null, operations: null
 const paidColumns = `COUNT(*) AS orders, COALESCE(SUM(amount_idr), 0) AS revenue,
   COALESCE(SUM(price_idr), 0) AS gross, COALESCE(SUM(discount_idr), 0) AS discounts`;
 const paidCondition = "status = 'paid' AND payment_type IS NOT 'simulasi'";
+
+type DesignRow = {
+  slug: string; name: string; published: number; views: number; previews: number;
+  checkoutVisitors: number; paid: number; revenue: number;
+};
+/** Baris per desain untuk satu bulan; parameter: bulan, awal dan akhir periode pembayaran. */
+const designRows = `WITH traffic AS (
+    SELECT design_slug, COUNT(CASE WHEN stage = 'design' THEN 1 END) AS views,
+      COUNT(CASE WHEN stage = 'preview' THEN 1 END) AS previews,
+      COUNT(CASE WHEN stage = 'checkout' THEN 1 END) AS checkoutVisitors
+    FROM storefront_activity WHERE month = ? AND design_slug != '' GROUP BY design_slug
+  ), sales AS (
+    SELECT COALESCE(design_slug, theme) AS slug, COUNT(*) AS paid, SUM(amount_idr) AS revenue
+    FROM checkouts WHERE ${paidCondition} AND paid_at >= ? AND paid_at < ?
+    GROUP BY COALESCE(design_slug, theme)
+  )
+  SELECT d.slug, d.name_id AS name, d.published,
+    COALESCE(t.views, 0) AS views, COALESCE(t.previews, 0) AS previews,
+    COALESCE(t.checkoutVisitors, 0) AS checkoutVisitors, COALESCE(s.paid, 0) AS paid,
+    COALESCE(s.revenue, 0) AS revenue
+  FROM designs d LEFT JOIN traffic t ON t.design_slug = d.slug LEFT JOIN sales s ON s.slug = d.slug`;
 
 function paidTotals(db: Db, window?: Period) {
   const query = `SELECT ${paidColumns} FROM checkouts WHERE ${paidCondition}`;
@@ -91,7 +130,7 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
   const { current, selected, previous } = periods;
   const [
     lifetime, currentSales, sales, previousSales, checkouts, previousCheckouts, traffic, previousTraffic,
-    lifetimeTraffic, packages, designs, guest, costs,
+    lifetimeTraffic, packages, designs, designList, dailyDesigns, dailyVisitors, guest, costs,
   ] = await Promise.all([
     paidTotals(db),
     paidTotals(db, current),
@@ -111,28 +150,29 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
        GROUP BY p.code, p.name ORDER BY revenue DESC, p.code`,
       selected.start, selected.end,
     ),
-    db.all<{
-      slug: string; name: string; published: number; views: number; previews: number;
-      checkoutVisitors: number; paid: number; revenue: number;
-    }>(
-      `WITH traffic AS (
-         SELECT design_slug, COUNT(CASE WHEN stage = 'design' THEN 1 END) AS views,
-           COUNT(CASE WHEN stage = 'preview' THEN 1 END) AS previews,
-           COUNT(CASE WHEN stage = 'checkout' THEN 1 END) AS checkoutVisitors
-         FROM storefront_activity WHERE month = ? AND design_slug != '' GROUP BY design_slug
-       ), sales AS (
-         SELECT COALESCE(design_slug, theme) AS slug, COUNT(*) AS paid, SUM(amount_idr) AS revenue
-         FROM checkouts WHERE ${paidCondition} AND paid_at >= ? AND paid_at < ?
-         GROUP BY COALESCE(design_slug, theme)
-       )
-       SELECT d.slug, d.name_id AS name, d.published,
-         COALESCE(t.views, 0) AS views, COALESCE(t.previews, 0) AS previews,
-         COALESCE(t.checkoutVisitors, 0) AS checkoutVisitors, COALESCE(s.paid, 0) AS paid,
-         COALESCE(s.revenue, 0) AS revenue
-       FROM designs d LEFT JOIN traffic t ON t.design_slug = d.slug LEFT JOIN sales s ON s.slug = d.slug
+    db.all<DesignRow>(
+      `${designRows}
        WHERE t.design_slug IS NOT NULL OR s.slug IS NOT NULL
        ORDER BY paid DESC, previews DESC, views DESC, checkoutVisitors DESC, d.slug LIMIT 5`,
       selected.month, selected.start, selected.end,
+    ),
+    db.all<DesignRow>(
+      `${designRows}
+       WHERE d.published = 1 OR t.design_slug IS NOT NULL OR s.slug IS NOT NULL
+       ORDER BY views DESC, previews DESC, paid DESC, checkoutVisitors DESC, d.slug`,
+      selected.month, selected.start, selected.end,
+    ),
+    db.all<{ slug: string; day: string; views: number; previews: number }>(
+      `SELECT design_slug AS slug, day, COUNT(CASE WHEN stage = 'design' THEN 1 END) AS views,
+         COUNT(CASE WHEN stage = 'preview' THEN 1 END) AS previews
+       FROM storefront_daily WHERE day >= ? AND day <= ? AND design_slug != ''
+       GROUP BY design_slug, day`,
+      `${selected.month}-01`, `${selected.month}-31`,
+    ),
+    db.all<{ day: string; visitors: number }>(
+      `SELECT day, COUNT(DISTINCT visitor_hash) AS visitors FROM storefront_daily
+       WHERE day >= ? AND day <= ? AND stage != 'checkout' GROUP BY day`,
+      `${selected.month}-01`, `${selected.month}-31`,
     ),
     monthlyUsage(db, now, selected),
     db.get<SalesCostEntry>(
@@ -140,10 +180,18 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
       selected.month,
     ),
   ]);
+  const days = reportDays(selected.month, now);
+  const visitorsByDay = new Map(dailyVisitors.map((row) => [row.day, row.visitors]));
+  const dailyByDesign = new Map(dailyDesigns.map(({ slug, day, views, previews }) => [`${slug}|${day}`, { views, previews }]));
   return {
     periods, lifetime: lifetime!, currentSales: currentSales!, sales: sales ?? currentSales!,
     previousSales: previousSales!, checkouts: checkouts!, previousCheckouts: previousCheckouts!,
     traffic: traffic!, previousTraffic: previousTraffic!, lifetimeTraffic: lifetimeTraffic!.visitors,
     packages, designs, guest, costs: costs ?? emptyCosts,
+    days, dailyVisitors: days.map((day) => visitorsByDay.get(day) ?? 0),
+    allDesigns: designList.map((design) => ({
+      ...design,
+      daily: days.map((day) => dailyByDesign.get(`${design.slug}|${day}`) ?? { views: 0, previews: 0 }),
+    })),
   };
 }
