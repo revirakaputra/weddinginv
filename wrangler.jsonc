@@ -17,5 +17,7 @@
   "images": { "binding": "IMAGES" },
   // Design studio harian: 02.00 UTC = 09.00 WIB (sama seperti jadwal Netlify sebelumnya).
   "triggers": { "crons": ["0 2 * * *"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Pertahankan variabel yang diisi lewat dashboard Cloudflare saat deploy dari Git (tidak dihapus).
+  "keep_vars": true
 }
