@@ -209,7 +209,7 @@ Di laptop aplikasi tetap memakai file SQLite lokal (`npm run dev`), dengan SQL d
    `wrangler.jsonc` (sudah diisi untuk database `weddinginv-db` yang dibuat 19 Desember 2026).
 4. Buat tabel: `npm run cf:migrate` (menjalankan semua file di `db/migrations` ke D1). Ulangi setiap ada
    migration baru, **sebelum** deploy kode yang membutuhkannya.
-5. Buat akun penjual pertama: `npm run admin:sql -- email@domain.com "KataSandiKuat" "Nama"`, lalu
+5. Buat akun penjual pertama: `node scripts/admin-sql.mjs email@domain.com "KataSandiKuat" "Nama"`, lalu
    `npx wrangler d1 execute DB --remote --file=admin.sql`, lalu hapus file `admin.sql`.
 6. **Gmail**: aktifkan verifikasi 2 langkah, lalu buat **App Password** untuk `SMTP_PASS`.
 
