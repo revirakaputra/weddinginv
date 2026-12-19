@@ -1,0 +1,18 @@
+// Konfigurasi Cloudflare Workers. Rahasia (DATABASE_AUTH_TOKEN, SMTP_PASS, dll.) diisi di dashboard
+// Cloudflare → Worker → Settings → Variables and Secrets, bukan di file ini.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "weddinginv",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "weddinginv" }],
+  // Foto & musik unggahan. Buat bucket dengan nama ini di Cloudflare → R2 sebelum deploy pertama.
+  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "weddinginv-foto" }],
+  // Mengecilkan foto unggahan (pengganti sharp).
+  "images": { "binding": "IMAGES" },
+  // Design studio harian: 02.00 UTC = 09.00 WIB (sama seperti jadwal Netlify sebelumnya).
+  "triggers": { "crons": ["0 2 * * *"] },
+  "observability": { "enabled": true }
+}

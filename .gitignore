@@ -6,3 +6,6 @@ data/
 *.tsbuildinfo
 next-env.d.ts
 cadangan-supabase/
+.open-next
+.wrangler
+.dev.vars

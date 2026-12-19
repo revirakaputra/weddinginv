@@ -156,7 +156,9 @@ Setiap acara demo memiliki tamu dengan kuota 1, 2, dan 4 orang. Link tamu dibuat
 | `DATABASE_URL` | `file:data/undangan.db` (lokal) atau `libsql://....turso.io` (Turso) |
 | `DATABASE_AUTH_TOKEN` | Token database Turso (rahasia, hanya di server) |
 | `UPLOAD_DIR` | Folder foto privat lokal (default `./data/uploads`), tidak dipakai bila R2 aktif |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 untuk foto (rahasia, hanya di server) |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Opsional: R2 lewat API S3 bila tidak berjalan di Workers (di Workers dipakai binding `FOTO`) |
+| `SMTP_USER`, `SMTP_PASS` | Gmail + App Password untuk email |
+| `CRON_SECRET` | Rahasia untuk Cron Trigger design studio |
 | `APP_URL` | URL dasar untuk link tamu & link akses (default `http://localhost:3000`) |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Opsional, kunci browser Google Maps |
 
@@ -184,62 +186,41 @@ npm run build
 (termasuk trigger database), batch atomik, aktivasi bersamaan (6 browser menekan "Buka Undangan" serentak, hanya 1 yang
 menang), hapus tamu, reset, ganti link, kedaluwarsa, aturan foto per paket, dan hitungan pemakaian bulanan.
 
-## Online gratis: Netlify + Turso + Cloudflare R2
+## Online: Cloudflare Workers + Turso + R2
 
-Paket gratis ketiganya cukup untuk tahap awal. Biaya hanya domain (opsional).
+Aplikasi berjalan di **Cloudflare Workers** lewat adapter OpenNext (`@opennextjs/cloudflare`). Deploy bisa sesering
+apa pun. Database tetap **Turso** (SQLite di cloud). Foto & musik disimpan di **R2** lewat binding `FOTO`
+(tanpa kunci akses), dan foto dikecilkan dengan binding **Images**. Design studio harian berjalan lewat
+**Cron Trigger** pukul 09.00 WIB. Semua pengaturan ada di `wrangler.jsonc`.
 
-> Perhatian: Vercel paket Hobby tidak boleh dipakai untuk usaha; karena itu panduan ini memakai Netlify.
-> Netlify tidak punya disk permanen, jadi **database harus Turso dan foto harus R2** (aplikasi menolak menyimpan
-> foto ke disk saat berjalan di Netlify).
+> Paket gratis Workers memberi 10 ms CPU per permintaan. Bila halaman sering gagal dengan error 1102,
+> pindah ke paket Workers Paid (5 dolar per bulan), yang memberi hingga 30 detik CPU.
 
 ### 1. Siapkan akun (dikerjakan sendiri)
 
-1. **GitHub**: buat repository *private*, lalu unggah folder project ini (tanpa `node_modules`, `.next`, `data`,
-   `.env.local`, `cadangan-supabase` — sudah diatur di `.gitignore`).
-2. **Turso** (turso.tech): buat database. Pilih lokasi yang **dekat dengan server Netlify** (Netlify Functions
-   default berada di AWS US East — pilih AWS US East untuk Turso agar halaman cepat). Catat **Database URL** dan buat **Auth Token**.
-3. **Cloudflare R2**: aktifkan R2 (Cloudflare meminta kartu walau pemakaian < 10 GB gratis), buat bucket `covers`
-   (biarkan **privat**), lalu buat **R2 API Token** berizin *Object Read & Write* khusus bucket itu.
-   Catat Account ID, Access Key ID, Secret Access Key.
-4. **Netlify**: daftar memakai akun GitHub.
+1. **Turso** (turso.tech): buat database, salin URL (`libsql://...`) dan token-nya.
+2. **Cloudflare**: buat akun, lalu di **R2** buat bucket bernama `weddinginv-foto`
+   (atau ganti `bucket_name` di `wrangler.jsonc` dengan nama bucket Anda).
+3. **Gmail**: aktifkan verifikasi 2 langkah, lalu buat **App Password** untuk `SMTP_PASS`.
 
-### 2. Isi database Turso dari laptop
+### 2. Hubungkan repository
 
-Isi `.env.local` (jangan dikirim ke siapa pun):
+1. Cloudflare → **Workers & Pages → Create → Import a repository** → pilih repository ini.
+2. **Build command**: `npm run cf:build` (menjalankan migration database lalu build untuk Workers).
+3. **Deploy command**: `npx opennextjs-cloudflare deploy`.
+4. **Variables and Secrets** (untuk build *dan* runtime): `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `APP_URL`,
+   `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_NAME` (opsional),
+   `CRON_SECRET` (teks acak panjang), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `OPENAI_API_KEY` dan `DESIGN_STUDIO_MODEL`
+   (opsional). Variabel `R2_*` tidak perlu.
+5. Setelah alamat situs diketahui, isi `APP_URL`, deploy ulang, lalu ubah **Payment Notification URL** Midtrans
+   ke `<APP_URL>/api/midtrans`.
 
-```
-DATABASE_URL=libsql://nama-database-anda.turso.io
-DATABASE_AUTH_TOKEN=token-dari-turso
-```
+Coba di laptop sebelum deploy: `npm run cf:preview` (menjalankan versi Workers secara lokal).
 
-Lalu buat tabel dan akun penjual pertama:
+### 3. Catatan
 
-```powershell
-npm run db:migrate
-```
-
-```powershell
-npm run admin:create -- email-anda@domain.com "KataSandiKuat123" "Nama Anda"
-```
-
-Jangan jalankan `db:seed` ke Turso (itu data demo). Setelah selesai, kembalikan `.env.local` ke
-`DATABASE_URL=file:data/undangan.db` bila ingin mencoba di laptop lagi.
-
-### 3. Hubungkan Netlify
-
-1. Netlify → **Add new project → Import from GitHub** → pilih repository. Pengaturan build dibaca dari `netlify.toml`.
-2. **Project configuration → Environment variables**, isi:
-   `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`,
-   dan `APP_URL` (alamat situs, mis. `https://undangan-anda.netlify.app` — isi setelah alamatnya diketahui lalu deploy ulang).
-3. Deploy. Setiap deploy menjalankan migration ke Turso lebih dulu (aman diulang), lalu build.
-4. Buka `https://alamat-anda/masuk`, masuk dengan akun penjual dari langkah 2.
-
-### 4. Pantau kuota
-
-- Netlify → **Usage & billing** (kredit bulanan; situs berhenti sementara bila habis, terisi ulang tiap siklus).
-- Cloudflare → **R2 → Overview**; Turso → database → **Usage**.
-- Hemat kredit: kumpulkan perubahan lalu deploy sekaligus; foto diambil langsung dari R2 lewat link bertanda tangan
-  (berlaku 10 menit), jadi tidak membebani bandwidth Netlify.
+- Email Gmail di Workers dikirim lewat socket TCP bawaan Workers (port 465). Port 25 diblokir Cloudflare.
+- Foto lama tidak perlu dipindahkan bila sebelumnya R2 belum pernah dipakai.
 
 ## Aset & lisensi
 
@@ -251,5 +232,5 @@ Jangan jalankan `db:seed` ke Turso (itu data demo). Setelah selesai, kembalikan 
 ## Belum termasuk (sesuai lingkup)
 
 Payment gateway, pengiriman email/WhatsApp otomatis, domain. Deployment publik belum dilakukan — panduannya ada di
-bagian **Online gratis**. Untuk produksi: wajib HTTPS (cookie memakai `Secure`; Netlify sudah HTTPS). Bila memakai
+bagian **Online**. Untuk produksi: wajib HTTPS (cookie memakai `Secure`; Cloudflare sudah HTTPS). Bila memakai
 file SQLite di server sendiri (VPS), cadangkan folder `data/` secara berkala.

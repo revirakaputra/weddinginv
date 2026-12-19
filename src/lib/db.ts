@@ -3,6 +3,7 @@
 //   Turso : DATABASE_URL=libsql://nama-db.turso.io  + DATABASE_AUTH_TOKEN=...
 import { createClient, type Client, type InArgs, type ResultSet, type Transaction } from "@libsql/client";
 import fs from "fs";
+import { onServerlessHost, onWorkers } from "./runtime";
 import path from "path";
 
 type Arg = string | number | null | boolean | bigint | Uint8Array | undefined;
@@ -85,8 +86,8 @@ export class Database extends Db {
 export async function migrate(db: Database) {
   await db.run(`CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)`);
   const dir = path.join(process.cwd(), "db", "migrations");
-  // Di hosting serverless folder migration bisa tidak ikut terbawa; migration sudah dijalankan saat build (netlify.toml).
-  if (!fs.existsSync(dir)) return;
+  // Di Cloudflare folder migration tidak ikut terbawa; migration dijalankan saat build (npm run cf:build).
+  if (onWorkers() || !fs.existsSync(dir)) return;
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
   const done = new Set((await db.all<{ name: string }>("SELECT name FROM schema_migrations")).map((r) => r.name));
   for (const f of files) {
@@ -102,8 +103,8 @@ export async function migrate(db: Database) {
 export function databaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   // Hosting serverless tidak punya disk permanen: database lokal tidak boleh dipakai di sana.
-  if (process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    throw new Error("DATABASE_URL belum diisi di pengaturan hosting (Netlify → Environment variables).");
+  if (onServerlessHost()) {
+    throw new Error("DATABASE_URL belum diisi di pengaturan hosting (Cloudflare → Worker → Settings → Variables and Secrets).");
   }
   return "file:" + path.join(process.cwd(), "data", "undangan.db").replace(/\\/g, "/");
 }

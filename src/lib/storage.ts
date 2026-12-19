@@ -1,8 +1,11 @@
-// Penyimpanan foto sampul: Cloudflare R2 (online) atau disk lokal (development).
-// R2 dipakai bila R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, dan R2_BUCKET terisi.
+// Penyimpanan foto & musik, dipilih berurutan:
+//  1. Binding R2 "FOTO" dari wrangler.jsonc saat berjalan di Cloudflare Workers (tanpa kunci akses).
+//  2. R2 lewat API S3 bila R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, dan R2_BUCKET terisi.
+//  3. Disk lokal (development).
 import fs from "fs/promises";
 import path from "path";
 import { AwsClient } from "aws4fetch";
+import { cloudflareBindings, onServerlessHost } from "./runtime";
 
 const r2 = () => {
   const { R2_ACCOUNT_ID: acc, R2_ACCESS_KEY_ID: key, R2_SECRET_ACCESS_KEY: secret, R2_BUCKET: bucket } = process.env;
@@ -25,14 +28,21 @@ function localPath(key: string) {
   return abs;
 }
 
-/** Hosting serverless (Netlify) tidak punya disk permanen, jadi foto wajib disimpan di R2. */
+/** Hosting serverless tidak punya disk permanen, jadi foto wajib disimpan di R2. */
 function assertPersistent() {
-  if (process.env.NETLIFY && !usingR2()) throw new Error("R2 belum dikonfigurasi: foto tidak bisa disimpan di hosting serverless.");
+  if (onServerlessHost()) throw new Error("R2 belum dikonfigurasi: buat bucket R2 dan hubungkan sebagai binding FOTO di wrangler.jsonc.");
 }
+
+const bucket = async () => (await cloudflareBindings())?.FOTO ?? null;
 
 const url = (base: string, key: string) => `${base}/${key.split("/").map(encodeURIComponent).join("/")}`;
 
 export async function putObject(key: string, body: Buffer, contentType: string) {
+  const b = await bucket();
+  if (b) {
+    await b.put(key, new Uint8Array(body), { httpMetadata: { contentType } });
+    return;
+  }
   const s = r2();
   if (s) {
     const res = await s.client.fetch(url(s.base, key), { method: "PUT", body: new Uint8Array(body), headers: { "Content-Type": contentType } });
@@ -46,6 +56,11 @@ export async function putObject(key: string, body: Buffer, contentType: string) 
 }
 
 export async function deleteObject(key: string) {
+  const b = await bucket();
+  if (b) {
+    await b.delete(key).catch(() => {});
+    return;
+  }
   const s = r2();
   if (s) {
     await s.client.fetch(url(s.base, key), { method: "DELETE" }).catch(() => {});
@@ -55,6 +70,11 @@ export async function deleteObject(key: string) {
 }
 
 export async function readObject(key: string): Promise<Buffer | null> {
+  const b = await bucket();
+  if (b) {
+    const obj = await b.get(key);
+    return obj ? Buffer.from(await obj.arrayBuffer()) : null;
+  }
   const s = r2();
   if (s) {
     const res = await s.client.fetch(url(s.base, key));
@@ -68,6 +88,8 @@ export async function readObject(key: string): Promise<Buffer | null> {
  * sehingga tidak memakai kuota bandwidth hosting. Bucket tetap privat.
  */
 export async function signedUrl(key: string, seconds = 600): Promise<string | null> {
+  // Dengan binding, file dikirim lewat Worker (bandwidth Workers gratis); link bertanda tangan butuh kunci S3.
+  if (await bucket()) return null;
   const s = r2();
   if (!s) return null;
   const u = new URL(url(s.base, key));

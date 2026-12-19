@@ -30,12 +30,12 @@ export default async function StorePage() {
         <div>
           <p className="text-xs text-stone-500">Payments (Midtrans)</p>
           <p className={`font-semibold ${pay ? "text-olive-700" : "text-amber-700"}`}>{pay ? (midtransSandbox() ? "Connected — sandbox (test)" : "Connected — production") : "Not connected"}</p>
-          {!pay && <p className="hint">Add MIDTRANS_SERVER_KEY in Netlify environment variables.</p>}
+          {!pay && <p className="hint">Add MIDTRANS_SERVER_KEY in the Cloudflare Worker settings (Variables and Secrets).</p>}
         </div>
         <div>
           <p className="text-xs text-stone-500">Access emails</p>
           <p className={`font-semibold ${mail ? "text-olive-700" : "text-amber-700"}`}>{mail === "gmail" ? "Connected — Gmail" : mail === "resend" ? "Connected — Resend" : "Not connected"}</p>
-          {!mail && <p className="hint">Add SMTP_USER and SMTP_PASS (Gmail App Password), or RESEND_API_KEY and EMAIL_FROM, in Netlify environment variables.</p>}
+          {!mail && <p className="hint">Add SMTP_USER and SMTP_PASS (Gmail App Password), or RESEND_API_KEY and EMAIL_FROM, in the Cloudflare Worker settings (Variables and Secrets).</p>}
           {mail === "resend" && <p className="hint">Resend without a verified domain only delivers to your own Resend account email.</p>}
         </div>
       </section>

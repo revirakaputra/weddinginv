@@ -1,7 +1,7 @@
-import sharp from "sharp";
 import type { Database, Db } from "./db";
 import { AppError, getEvent, getPackage } from "./services";
 import { deleteObject, putObject, readObject } from "./storage";
+import { imageInfo, toWebp, type ImageInfo } from "./imageResize";
 import { nowIso, randomToken } from "./util";
 
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
@@ -38,16 +38,16 @@ async function preparePhoto(buf: Buffer, declaredType: string) {
   if (buf.length > MAX_PHOTO_BYTES) throw new AppError("Ukuran foto maksimal 8 MB.", "The photo must be 8 MB or smaller.");
   if (!/^image\/(jpeg|png|webp)$/.test(declaredType)) throw new AppError("Format foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG, or WebP.");
 
-  let meta: sharp.Metadata;
+  let meta: ImageInfo;
   try {
-    meta = await sharp(buf).metadata();
+    meta = await imageInfo(buf);
   } catch {
     throw new AppError("File tidak dapat dibaca sebagai gambar.", "The file could not be read as an image.");
   }
   if (!meta.format || !ALLOWED.has(meta.format)) throw new AppError("Format foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG, or WebP.");
   if ((meta.width ?? 0) < 400 || (meta.height ?? 0) < 400) throw new AppError("Resolusi foto terlalu kecil (minimal 400×400 piksel).", "The photo resolution is too small (minimum 400×400 pixels).");
 
-  return sharp(buf).rotate().resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+  return toWebp(buf);
 }
 
 export type PortraitRole = "bride" | "groom";

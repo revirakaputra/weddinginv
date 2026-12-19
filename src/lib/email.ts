@@ -5,7 +5,8 @@
 // di production pengiriman ditolak dengan pesan jelas agar penjual bisa kirim ulang dari dashboard.
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import nodemailer from "nodemailer";
+import { onWorkers } from "./runtime";
+import { sendViaSocket } from "./smtpSocket";
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 export type SendResult = { ok: true; id: string } | { ok: false; error: string };
@@ -28,14 +29,19 @@ function senderName() {
 
 async function viaGmail(mail: Mail): Promise<SendResult> {
   const user = process.env.SMTP_USER!.trim();
+  const host = process.env.SMTP_HOST || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  // App Password Google ditampilkan dengan spasi; spasi dibuang.
+  const pass = process.env.SMTP_PASS!.replace(/\s+/g, "");
   try {
-    const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT || 465),
-      secure: Number(process.env.SMTP_PORT || 465) === 465,
-      // App Password Google ditampilkan dengan spasi; spasi dibuang.
-      auth: { user, pass: process.env.SMTP_PASS!.replace(/\s+/g, "") },
-    });
+    if (onWorkers()) {
+      // Cloudflare Workers: SMTP lewat socket TCP bawaan Workers.
+      const id = await sendViaSocket({ host, port, user, pass, fromName: senderName(), ...mail });
+      return { ok: true, id };
+    }
+    // Node.js (laptop / server biasa): nodemailer, dimuat hanya di sini agar tidak ikut dibundel untuk Workers.
+    const nodemailer = (await import(/* webpackIgnore: true */ "nodemailer" as string)).default as typeof import("nodemailer");
+    const transport = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
     // Gmail hanya mengizinkan alamat pengirim = akun itu sendiri; nama pengirim boleh bebas.
     const info = await transport.sendMail({ from: { name: senderName(), address: user }, to: mail.to, subject: mail.subject, html: mail.html, text: mail.text });
     return { ok: true, id: info.messageId ?? "" };
@@ -68,7 +74,7 @@ export async function sendEmail(mail: Mail): Promise<SendResult> {
   const provider = emailProvider();
   if (provider === "gmail") return viaGmail(mail);
   if (provider === "resend") return viaResend(mail);
-  if (process.env.NODE_ENV === "production") return { ok: false, error: "Pengirim email belum diatur (SMTP_USER + SMTP_PASS, atau RESEND_API_KEY + EMAIL_FROM)" };
+  if (process.env.NODE_ENV === "production" || onWorkers()) return { ok: false, error: "Pengirim email belum diatur (SMTP_USER + SMTP_PASS, atau RESEND_API_KEY + EMAIL_FROM)" };
   const dir = path.join(process.cwd(), "data", "outbox");
   await fs.mkdir(dir, { recursive: true });
   const id = `${Date.now()}-${mail.to.replace(/[^a-z0-9]/gi, "_")}`;
