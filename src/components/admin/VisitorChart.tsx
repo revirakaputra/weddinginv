@@ -51,8 +51,7 @@ export default function VisitorChart({ month, values, previews, scale }: { month
                   </span>
                 )}
               </span>
-              <span className={compact ? "mt-1 block text-[10px]" : "mt-2 block"}>{i + 1}</span>
-              {!compact && <span className="mt-1 block pb-2 font-bold">{future ? <>&mdash;</> : count.format(value)}</span>}
+              {!compact && <span className="mt-2 block pb-1">{i + 1}</span>}
             </button>
           );
         })}

@@ -95,7 +95,7 @@ function DailyVisitors({ report }: { report: Report }) {
       <h3 id="daily-visitors" className="font-semibold text-ink">Daily store visitors</h3>
       <p className="mt-1 text-xs text-stone-600">Unique browsers each day (Asia/Jakarta) on the showcase, design and preview pages.</p>
       <VisitorChart key={month} month={month} values={report.dailyVisitors} />
-      <p className="text-xs text-stone-600">Day of month above, visitors below. Hover or tap a day for details. A dash marks a future date.</p>
+      <p className="text-xs text-stone-600">Hover or tap a date to see the visitor count.</p>
     </section>
   );
 }
