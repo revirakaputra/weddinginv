@@ -17,26 +17,26 @@ export default async function StoreFooter({ locale }: { locale: Locale }) {
   ].filter(Boolean) as { href: string; label: string }[];
   const legal = [pick(sf.privacy, locale) && ["/kebijakan-privasi", t.footer.privacy], pick(sf.terms, locale) && ["/syarat", t.footer.terms]].filter(Boolean) as string[][];
   return (
-    <footer className="mt-16 border-t border-gold-300/60 bg-ivory-100/70">
+    <footer className="mt-24 border-t sf-rule">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="font-serif text-2xl italic text-olive-800">{STORE[locale].brand}</p>
-          <p className="mt-2 text-sm text-stone-600">{pick(sf.about, locale) || t.footer.about}</p>
+          <p className="sf-display text-3xl">{STORE[locale].brand}</p>
+          <p className="mt-3 max-w-[36ch] text-sm leading-relaxed text-stone-600">{pick(sf.about, locale) || t.footer.about}</p>
         </div>
         <nav aria-label={t.footer.shop}>
           <p className="font-semibold text-ink">{t.footer.shop}</p>
           <ul className="mt-3 space-y-2 text-sm text-stone-600">
-            <li><Link href="/desain" className="hover:text-olive-700">{t.nav.all}</Link></li>
-            <li><Link href="/#koleksi" className="hover:text-olive-700">{t.nav.collections}</Link></li>
-            <li><Link href="/#paket" className="hover:text-olive-700">{t.nav.packages}</Link></li>
+            <li><Link href="/desain" className="hover:text-olive-800 hover:underline">{t.nav.all}</Link></li>
+            <li><Link href="/#koleksi" className="hover:text-olive-800 hover:underline">{t.nav.collections}</Link></li>
+            <li><Link href="/#paket" className="hover:text-olive-800 hover:underline">{t.nav.packages}</Link></li>
           </ul>
         </nav>
         <nav aria-label={t.footer.help}>
           <p className="font-semibold text-ink">{t.footer.help}</p>
           <ul className="mt-3 space-y-2 text-sm text-stone-600">
-            <li><Link href="/#cara-kerja" className="hover:text-olive-700">{t.footer.how}</Link></li>
-            <li><Link href="/#faq" className="hover:text-olive-700">{t.nav.faq}</Link></li>
-            {legal.map(([href, label]) => <li key={href}><Link href={href} className="hover:text-olive-700">{label}</Link></li>)}
+            <li><Link href="/#cara-kerja" className="hover:text-olive-800 hover:underline">{t.footer.how}</Link></li>
+            <li><Link href="/#faq" className="hover:text-olive-800 hover:underline">{t.nav.faq}</Link></li>
+            {legal.map(([href, label]) => <li key={href}><Link href={href} className="hover:text-olive-800 hover:underline">{label}</Link></li>)}
           </ul>
         </nav>
         {contact.length > 0 && (
@@ -48,7 +48,7 @@ export default async function StoreFooter({ locale }: { locale: Locale }) {
           </div>
         )}
       </div>
-      <div className="border-t border-gold-300/40 px-5 py-4 text-center text-xs text-stone-600">
+      <div className="mx-auto max-w-7xl border-t sf-rule px-5 py-5 text-xs text-stone-600">
         © {new Date().getFullYear()} {STORE[locale].brand}. {t.footer.rights} {t.footer.payment}
       </div>
     </footer>

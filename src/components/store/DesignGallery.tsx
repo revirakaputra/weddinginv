@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PhoneMockup from "./PhoneMockup";
+import Icon from "./Icon";
 
 type Labels = { mobile: string; gallery: string; showImage: string /* "{n}" = nomor gambar */; previewOf: string };
 
@@ -12,7 +13,7 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
   const thumbs = 2 + images.length;
   return (
     <div>
-      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl border border-gold-300/60 bg-gradient-to-br from-ivory-100 to-olive-50 p-4 sm:aspect-[5/5]">
+      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden border-y sf-rule p-4 sm:aspect-[5/5]">
         {sel === 0 && (
           <PhoneMockup className="h-full">
             <div className="relative h-full w-full">
@@ -21,8 +22,8 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
             </div>
           </PhoneMockup>
         )}
-        {sel === 1 && <div className="h-full w-full overflow-hidden rounded-2xl">{art}</div>}
-        {sel >= 2 && <img src={images[sel - 2]} alt={`${name} ${sel - 1}`} className="max-h-full w-auto rounded-2xl object-contain" />}
+        {sel === 1 && <div className="sf-plate aspect-[4/5] h-full"><div className="h-full w-full overflow-hidden">{art}</div></div>}
+        {sel >= 2 && <img src={images[sel - 2]} alt={`${name} ${sel - 1}`} className="max-h-full w-auto object-contain shadow-[0_10px_22px_-14px_rgba(47,42,34,0.45)]" />}
       </div>
       <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label={labels.gallery}>
         {Array.from({ length: thumbs }, (_, k) => (
@@ -32,9 +33,9 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
               onClick={() => setSel(k)}
               aria-label={k === 0 ? labels.mobile : labels.showImage.replace("{n}", String(k))}
               aria-pressed={sel === k}
-              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-xl border-2 bg-white text-xs font-semibold text-olive-800 ${sel === k ? "border-olive-700" : "border-stone-200 hover:border-olive-400"}`}
+              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-[3px] border bg-[#fffdf7] text-xs font-semibold text-olive-800 ${sel === k ? "border-olive-800 shadow-[inset_0_0_0_1px_var(--color-olive-800)]" : "border-olive-800/20 hover:border-olive-800/50"}`}
             >
-              {k === 0 ? "▶ HP" : k === 1 ? <span className="pointer-events-none h-full w-full">{art}</span> : <img src={images[k - 2]} alt="" loading="lazy" className="h-full w-full object-cover" />}
+              {k === 0 ? <Icon name="phone" className="h-5 w-5" /> : k === 1 ? <span className="pointer-events-none h-full w-full">{art}</span> : <img src={images[k - 2]} alt="" loading="lazy" className="h-full w-full object-cover" />}
             </button>
           </li>
         ))}

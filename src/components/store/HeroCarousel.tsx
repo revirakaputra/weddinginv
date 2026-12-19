@@ -38,7 +38,7 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
     <section
       aria-roledescription="carousel"
       aria-label="Banner"
-      className="relative overflow-hidden rounded-3xl border border-gold-300/60 bg-gradient-to-br from-ivory-100 via-ivory-50 to-olive-50"
+      className="relative overflow-hidden border-y sf-rule"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -55,27 +55,27 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
     >
       <div className={`flex touch-pan-y ${reduced ? "" : "transition-transform duration-700 ease-out"}`} style={{ transform: `translateX(-${i * 100}%)` }} aria-live={stopped || reduced ? "polite" : "off"}>
         {slides.map((s, k) => (
-          <div key={s.key} role="group" aria-roledescription="slide" aria-label={`${k + 1} / ${n}`} aria-hidden={k !== i} inert={k !== i} className="grid w-full shrink-0 items-center gap-6 px-6 py-8 sm:px-10 md:grid-cols-[1.1fr_1fr] md:py-10 lg:px-14">
+          <div key={s.key} role="group" aria-roledescription="slide" aria-label={`${k + 1} / ${n}`} aria-hidden={k !== i} inert={k !== i} className="grid w-full shrink-0 items-center gap-10 px-1 py-10 sm:px-4 md:grid-cols-[1.05fr_1fr] md:py-16 lg:py-20">
             <div className="order-2 text-center md:order-1 md:text-left">
-              {s.label && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-700">{s.label}</p>}
-              <h2 className="mt-3 font-serif text-4xl italic leading-tight text-olive-800 sm:text-5xl">{s.title}</h2>
-              {s.body && <p className="mx-auto mt-4 max-w-md text-stone-700 md:mx-0">{s.body}</p>}
-              <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-                <a href={s.cta.href} className="btn-primary rounded-full px-6 py-2.5">{s.cta.label}</a>
-                {s.cta2 && <a href={s.cta2.href} className="btn-secondary rounded-full px-6 py-2.5">{s.cta2.label}</a>}
+              <h2 className="sf-display mx-auto max-w-[14ch] text-[2.6rem] sm:text-6xl md:mx-0 lg:text-[4.5rem]">{s.title}</h2>
+              {s.body && <p className="mx-auto mt-5 max-w-[42ch] text-[1.05rem] leading-relaxed text-stone-700 md:mx-0">{s.body}</p>}
+              <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
+                <a href={s.cta.href} className="btn-ink">{s.cta.label}</a>
+                {s.cta2 && <a href={s.cta2.href} className="btn-line">{s.cta2.label}</a>}
               </div>
+              {s.label && <p className="mt-8 text-sm text-stone-600">{s.label}</p>}
             </div>
-            <div className="order-1 flex h-56 items-center justify-center sm:h-72 md:order-2 md:h-[22rem]">{s.visual}</div>
+            <div className="order-1 flex h-64 items-center justify-center sm:h-80 md:order-2 md:h-[26rem]">{s.visual}</div>
           </div>
         ))}
       </div>
       {n > 1 && (
         <>
-          <button type="button" onClick={() => user(i - 1)} aria-label={labels.prev} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-olive-800 shadow hover:bg-white sm:flex"><Icon name="left" /></button>
-          <button type="button" onClick={() => user(i + 1)} aria-label={labels.next} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-olive-800 shadow hover:bg-white sm:flex"><Icon name="right" /></button>
+          <button type="button" onClick={() => user(i - 1)} aria-label={labels.prev} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border sf-rule bg-ivory-50/90 text-olive-800 hover:bg-ivory-50 sm:flex"><Icon name="left" /></button>
+          <button type="button" onClick={() => user(i + 1)} aria-label={labels.next} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border sf-rule bg-ivory-50/90 text-olive-800 hover:bg-ivory-50 sm:flex"><Icon name="right" /></button>
           <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
             {slides.map((s, k) => (
-              <button key={s.key} type="button" onClick={() => user(k)} aria-label={labels.goTo.replace("{n}", String(k + 1))} aria-current={k === i} className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-olive-700" : "w-2 bg-olive-200 hover:bg-olive-400"}`} />
+              <button key={s.key} type="button" onClick={() => user(k)} aria-label={labels.goTo.replace("{n}", String(k + 1))} aria-current={k === i} className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-olive-800" : "w-2 bg-gold-300 hover:bg-gold-500"}`} />
             ))}
             {!reduced && (
               <button type="button" onClick={() => setStopped((v) => !v)} className="ml-2 rounded-full px-2 text-xs font-semibold uppercase tracking-wider text-olive-700 hover:underline">

@@ -159,3 +159,60 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fade-up { animation: none; }
 }
+
+/* ---------- Etalase: dunia "buku contoh percetakan undangan" ----------
+   Kertas gading, tinta zaitun tua, garis rambut emas sebagai pembagi (bukan kotak),
+   tiap desain dipasang seperti contoh kartu di atas alas kertas. */
+:root {
+  --sf-rule: color-mix(in oklab, var(--color-gold-500) 55%, transparent);
+  --sf-mat: #fffdf7;
+}
+.storefront {
+  font-feature-settings: "lnum";
+}
+.storefront ::selection { background: var(--color-olive-800); color: var(--color-ivory-50); }
+.storefront { scrollbar-color: var(--color-gold-400) transparent; }
+.storefront :where(h1, h2, h3) { text-wrap: balance; }
+.storefront a:where(:not([class*="btn"])) { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+@utility sf-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  color: var(--color-olive-800);
+}
+@utility sf-rule {
+  border-color: var(--sf-rule);
+}
+@utility btn-ink {
+  @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-olive-800 px-5 py-3 text-sm font-semibold tracking-[0.01em] text-ivory-50 transition-colors hover:bg-ink disabled:opacity-60;
+}
+@utility btn-line {
+  @apply inline-flex items-center justify-center gap-2 rounded-[3px] border border-olive-800/35 px-5 py-3 text-sm font-semibold tracking-[0.01em] text-olive-800 transition-colors hover:border-olive-800 hover:bg-olive-800/[0.04];
+}
+
+/* Kartu desain: dipasang di atas alas kertas dengan bayangan lembut yang jatuh ke bawah. */
+.sf-plate {
+  background: var(--sf-mat);
+  padding: 0.5rem;
+  box-shadow: 0 1px 0 rgba(47, 42, 34, 0.06), 0 10px 22px -14px rgba(47, 42, 34, 0.45);
+  transition: box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .sf-plate, .group:focus-within .sf-plate {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 0 rgba(47, 42, 34, 0.06), 0 22px 30px -18px rgba(47, 42, 34, 0.5);
+}
+
+/* Kipas kartu di hero: satu gerak saat halaman dibuka, kartu disebar dari tumpukan. */
+.sf-fan > * {
+  transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-fan > * { animation: sf-fan-out 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+}
+@keyframes sf-fan-out {
+  from { transform: translate(0, 18px) rotate(0deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)); opacity: 1; }
+}

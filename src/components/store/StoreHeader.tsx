@@ -24,14 +24,14 @@ export default async function StoreHeader({ locale }: { locale: Locale }) {
   return (
     <>
       <AnnouncementBar sf={sf} locale={locale} />
-      <header className="sticky top-0 z-40 border-b border-gold-300/50 bg-ivory-50/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b sf-rule bg-[#f8f1e2]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <details className="group lg:hidden">
             <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-olive-800 hover:bg-olive-50 [&::-webkit-details-marker]:hidden" aria-label={t.nav.menu}>
               <Icon name="menu" className="h-6 w-6 group-open:hidden" />
               <Icon name="close" className="hidden h-6 w-6 group-open:block" />
             </summary>
-            <nav aria-label={t.nav.menu} className="absolute inset-x-0 top-full z-50 border-y border-gold-300/50 bg-ivory-50 px-4 py-3 shadow-lg">
+            <nav aria-label={t.nav.menu} className="absolute inset-x-0 top-full z-50 border-y sf-rule bg-[#f8f1e2] px-4 py-3 shadow-[0_18px_30px_-20px_rgba(47,42,34,0.5)]">
               <ul className="space-y-1">
                 {links.map(([href, label]) => (
                   <li key={href}><a href={href} className="block rounded-lg px-3 py-2.5 font-medium text-ink hover:bg-olive-50">{label}</a></li>
@@ -40,16 +40,16 @@ export default async function StoreHeader({ locale }: { locale: Locale }) {
               </ul>
             </nav>
           </details>
-          <Link href="/" className="font-serif text-xl italic text-olive-800 sm:text-2xl">{STORE[locale].brand}</Link>
+          <Link href="/" className="sf-display text-2xl sm:text-[1.75rem]">{STORE[locale].brand}</Link>
           <nav aria-label="Menu" className="ml-6 hidden lg:block">
-            <ul className="flex gap-6 text-sm font-medium text-stone-700">
-              {links.map(([href, label]) => <li key={href}><a href={href} className="hover:text-olive-700">{label}</a></li>)}
+            <ul className="flex gap-7 text-sm font-medium text-stone-700">
+              {links.map(([href, label]) => <li key={href}><a href={href} className="hover:text-olive-800 hover:underline">{label}</a></li>)}
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <Link href="/desain?fokus=1" aria-label={t.nav.search} className="flex h-10 w-10 items-center justify-center rounded-full text-olive-800 hover:bg-olive-50"><Icon name="search" /></Link>
             <div className="hidden sm:block"><LangSwitch locale={locale} /></div>
-            <Link href={account.href} className="flex items-center gap-1.5 rounded-full border border-olive-200 px-3 py-1.5 text-sm font-medium text-olive-800 hover:bg-olive-50">
+            <Link href={account.href} className="flex items-center gap-1.5 rounded-[3px] border border-olive-800/30 px-3 py-1.5 text-sm font-semibold text-olive-800 hover:border-olive-800">
               <Icon name="user" className="h-4 w-4" /><span>{account.label}</span>
             </Link>
           </div>

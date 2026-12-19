@@ -10,30 +10,35 @@ const INTROS = new Set(["klasik", "burgundy", "tirai-beludru", "taman-pegunungan
 const NEW_DAYS = 30;
 export const isNew = (d: Design, now = Date.now()) => !!d.publishedAt && now - Date.parse(d.publishedAt) < NEW_DAYS * 86400000;
 
+/** Contoh kartu: gambar dipasang di alas kertas, nama di bawahnya, lalu dua tindakan. */
 export default function ProductCard({ d, locale, now }: { d: Design; locale: Locale; now: number }) {
   const t = SF[locale];
   const intro = INTROS.has(d.slug) && d.slug === d.theme && !d.style;
   const alt = intro ? undefined : d.gallery[0];
+  const tags = [isNew(d, now) && t.badgeNew, d.featured && t.badgeFeatured].filter(Boolean) as string[];
   return (
-    <article className="@container group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative isolate aspect-[4/5] overflow-hidden bg-ivory-100">
-        {intro && <IntroClip src={`/themes/${d.slug}/intro.mp4`} pauseLabel={t.pauseIntro(d.name)} playLabel={t.playIntro(d.name)} />}
-      <Link href={`/desain/${d.slug}`} className="block h-full" aria-label={d.name}>
-        <DesignArt design={d} className="transition duration-500 group-hover:scale-[1.03]" />
-        {alt && <img src={alt} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />}
-        <span className="absolute left-2 top-2 z-[2] flex gap-1">
-          {isNew(d, now) && <span className="rounded-full bg-olive-700 px-2 py-0.5 text-xs font-semibold text-white">{t.badgeNew}</span>}
-          {d.featured && <span className="rounded-full bg-gold-400 px-2 py-0.5 text-xs font-semibold text-ink">{t.badgeFeatured}</span>}
-        </span>
-      </Link>
+    <article className="group flex h-full flex-col">
+      <div className="sf-plate">
+        <div className="relative isolate aspect-[4/5] overflow-hidden bg-ivory-100">
+          {intro && <IntroClip src={`/themes/${d.slug}/intro.mp4`} pauseLabel={t.pauseIntro(d.name)} playLabel={t.playIntro(d.name)} />}
+          <Link href={`/desain/${d.slug}`} className="block h-full" aria-label={d.name} tabIndex={-1}>
+            <DesignArt design={d} className="transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]" />
+            {alt && <img src={alt} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />}
+          </Link>
+        </div>
       </div>
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <p className="text-xs font-medium uppercase tracking-wider text-gold-700">{categoryLabel(d.category, locale)}</p>
-        <h3 className="mt-0.5 font-semibold leading-snug text-ink"><Link href={`/desain/${d.slug}`} className="hover:underline">{d.name}</Link></h3>
-        <p className="mt-1 text-sm text-stone-600">{t.from} <span className="font-bold text-olive-700">{formatRupiah(d.fromPrice)}</span></p>
-        <div className="mt-auto grid grid-cols-1 gap-1.5 pt-3 @[16rem]:grid-cols-2">
-          <a href={d.demoUrl} className="btn-secondary btn-sm justify-center">{t.livePreview}</a>
-          <Link href={`/desain/${d.slug}`} className="btn-primary btn-sm justify-center">{t.select}</Link>
+      <div className="flex flex-1 flex-col pt-3.5">
+        <h3 className="sf-display text-[1.45rem] leading-tight">
+          <Link href={`/desain/${d.slug}`} className="hover:underline">{d.name}</Link>
+        </h3>
+        <p className="mt-1 text-[13px] text-stone-600">
+          {categoryLabel(d.category, locale)}
+          {tags.map((tag) => <span key={tag}> · <span className="font-semibold text-gold-700">{tag}</span></span>)}
+        </p>
+        <p className="mt-1.5 text-sm text-stone-700">{t.from} <span className="font-semibold text-ink">{formatRupiah(d.fromPrice)}</span></p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t sf-rule pt-3 mt-3 text-sm font-semibold">
+          <Link href={`/desain/${d.slug}`} className="text-olive-800 underline decoration-olive-800/30 hover:decoration-olive-800">{t.select}</Link>
+          <a href={d.demoUrl} className="text-stone-600 hover:text-olive-800 hover:underline">{t.livePreview}</a>
         </div>
       </div>
     </article>

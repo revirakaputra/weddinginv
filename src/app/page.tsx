@@ -16,6 +16,7 @@ import HeroCarousel, { type Slide } from "@/components/store/HeroCarousel";
 import ProductCard from "@/components/store/ProductCard";
 import DesignArt from "@/components/store/DesignArt";
 import PhoneMockup from "@/components/store/PhoneMockup";
+import HeroFan from "@/components/store/HeroFan";
 import Icon from "@/components/store/Icon";
 import { supportHref } from "@/components/store/AnnouncementBar";
 
@@ -28,9 +29,13 @@ export async function generateMetadata() {
 
 function SectionHead({ id, title, link, linkLabel }: { id: string; title: string; link?: string; linkLabel?: string }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 id={id} className="font-serif text-3xl italic text-olive-800 sm:text-4xl">{title}</h2>
-      {link && <Link href={link} className="shrink-0 text-sm font-semibold text-olive-700 hover:underline">{linkLabel} →</Link>}
+    <div className="mb-8 flex items-end justify-between gap-4 border-b sf-rule pb-4">
+      <h2 id={id} className="sf-display text-[2.1rem] sm:text-[2.75rem]">{title}</h2>
+      {link && (
+        <Link href={link} className="group/l inline-flex shrink-0 items-center gap-1 pb-1 text-sm font-semibold text-olive-800 hover:underline">
+          {linkLabel}<Icon name="right" className="h-4 w-4 transition-transform group-hover/l:translate-x-0.5" />
+        </Link>
+      )}
     </div>
   );
 }
@@ -39,13 +44,13 @@ function SectionHead({ id, title, link, linkLabel }: { id: string; title: string
 function ProductRow({ items, locale, now }: { items: Awaited<ReturnType<typeof publishedDesigns>>; locale: "id" | "en"; now: number }) {
   if (items.length > 4) {
     return (
-      <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:thin]">
-        {items.map((d) => <li key={d.slug} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]"><ProductCard d={d} locale={locale} now={now} /></li>)}
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] sm:gap-7">
+        {items.map((d) => <li key={d.slug} className="w-[62%] shrink-0 snap-start sm:w-[36%] lg:w-[23%]"><ProductCard d={d} locale={locale} now={now} /></li>)}
       </ul>
     );
   }
   return (
-    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 lg:grid-cols-4">
       {items.map((d) => <li key={d.slug}><ProductCard d={d} locale={locale} now={now} /></li>)}
     </ul>
   );
@@ -69,6 +74,7 @@ export default async function Home() {
   const visualFor = (slug: string, image: string) => {
     if (image) return <img src={image} alt="" className="max-h-full w-auto rounded-2xl object-contain drop-shadow-xl" />;
     const d = bySlug.get(slug) ?? heroDesign;
+    if (!slug) return <HeroFan designs={featured} />;
     return d ? <PhoneMockup className="h-full"><DesignArt design={d} eager /></PhoneMockup> : null;
   };
   const slides: Slide[] = sf.banners.length
@@ -93,75 +99,23 @@ export default async function Home() {
   const benefits = help ? [...t.benefits, t.supportBenefit] : t.benefits;
 
   return (
-    <div className="paper min-h-screen [&_p]:text-pretty" lang={locale}>
+    <div className="storefront paper min-h-screen [&_p]:text-pretty" lang={locale}>
       <StorefrontActivity stage="showcase" />
       <StoreHeader locale={locale} />
 
-      <main className="mx-auto max-w-7xl space-y-14 px-4 pb-4 pt-5 sm:pt-6">
-        {/* Hero + keunggulan */}
+      <main className="mx-auto max-w-7xl space-y-24 px-4 pb-8 pt-2 sm:px-6 sm:pt-4">
+        {/* Hero + keunggulan dalam satu baris bergaris */}
         <div>
           <HeroCarousel slides={slides} labels={t.hero} />
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5" aria-label="Benefits">
+          <ul className="grid border-b sf-rule sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none" aria-label="Benefits">
             {benefits.map(([icon, title, body]) => (
-              <li key={title} className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-white/80 p-3 sm:p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-olive-50 text-olive-700"><Icon name={icon} /></span>
-                <span><span className="block text-sm font-semibold text-ink">{title}</span><span className="mt-0.5 hidden text-xs text-stone-600 sm:block">{body}</span></span>
+              <li key={title} className="flex gap-3 border-t sf-rule py-5 first:border-t-0 sm:px-5 sm:[&:nth-child(2)]:border-t-0 lg:border-t-0 lg:border-l lg:first:border-l-0 lg:first:pl-0">
+                <Icon name={icon} className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
+                <span><span className="block font-semibold text-ink">{title}</span><span className="mt-1 block text-sm leading-relaxed text-stone-600">{body}</span></span>
               </li>
             ))}
           </ul>
         </div>
-
-        {/* Belanja per koleksi */}
-        {cats.length > 0 && (
-          <section id="koleksi" aria-labelledby="koleksi-h" className="scroll-mt-24">
-            <SectionHead id="koleksi-h" title={t.categories} />
-            <ul className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 sm:gap-8">
-              {cats.map((c) => (
-                <li key={c.key} className="shrink-0">
-                  <Link href={`/desain?kategori=${encodeURIComponent(c.key)}`} className="group flex w-24 flex-col items-center text-center sm:w-28">
-                    <span className="block h-24 w-24 overflow-hidden rounded-full border-2 border-gold-300 shadow-sm transition group-hover:border-olive-600 sm:h-28 sm:w-28">
-                      <DesignArt design={c.sample} />
-                    </span>
-                    <span className="mt-2 text-sm font-semibold text-ink">{categoryLabel(c.key, locale)}</span>
-                    <span className="text-xs text-stone-600">{t.designsCount(c.count)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Banner paket */}
-        <section id="paket" aria-label={t.nav.packages} className="grid scroll-mt-24 gap-4 md:grid-cols-2">
-          {pkgs.map((p) => {
-            const b = t.pkgBanner[p.code];
-            const compatible = designs.filter((d) => d.packages.includes(p.code));
-            const sample = compatible[0];
-            return (
-              <article key={p.code} className={`grid min-h-56 grid-cols-[1fr_auto] items-center gap-4 overflow-hidden rounded-3xl p-6 sm:p-8 ${p.code === "potret" ? "bg-olive-800 text-ivory-50" : "border border-gold-300/70 bg-ivory-100"}`}>
-                <div>
-                  <p className={`text-xs font-semibold uppercase tracking-[0.3em] ${p.code === "potret" ? "text-gold-300" : "text-gold-700"}`}>{b.kicker}</p>
-                  <h3 className={`mt-1 font-serif text-4xl italic ${p.code === "potret" ? "text-ivory-50" : "text-olive-800"}`}>{b.title}</h3>
-                  <p className={`mt-2 max-w-xs text-sm ${p.code === "potret" ? "text-olive-100" : "text-stone-700"}`}>{b.body}</p>
-                  <p className="mt-3 text-lg font-bold">{formatRupiah(p.price_idr)}</p>
-                  {compatible.length > 0 && (
-                    <Link href={`/desain?paket=${p.code}`} className={`mt-4 inline-flex rounded-full px-5 py-2 text-sm font-semibold ${p.code === "potret" ? "bg-gold-400 text-ink hover:bg-gold-300" : "bg-olive-700 text-white hover:bg-olive-800"}`}>{b.cta}</Link>
-                  )}
-                </div>
-                <div className="w-24 sm:w-32" aria-hidden>
-                  <PhoneMockup>
-                    {p.code === "potret" ? (
-                      <div className="flex h-full flex-col items-center justify-center gap-2 bg-ivory-50 p-2">
-                        <img src="/showcase/couple.svg" alt="" loading="lazy" className="aspect-square w-[80%] rounded-full border-2 border-gold-300 object-cover" />
-                        <span className="font-serif text-sm italic text-olive-800">Rani &amp; Arga</span>
-                      </div>
-                    ) : sample ? <DesignArt design={{ ...sample, theme: "klasik", thumbnail: null }} /> : null}
-                  </PhoneMockup>
-                </div>
-              </article>
-            );
-          })}
-        </section>
 
         {/* Desain unggulan */}
         {featured.length > 0 && (
@@ -171,6 +125,48 @@ export default async function Home() {
           </section>
         )}
 
+        {/* Belanja per koleksi: daftar indeks, seperti halaman isi buku contoh */}
+        {cats.length > 0 && (
+          <section id="koleksi" aria-labelledby="koleksi-h" className="scroll-mt-24">
+            <SectionHead id="koleksi-h" title={t.categories} />
+            <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+              {cats.map((c) => (
+                <li key={c.key} className="border-b sf-rule">
+                  <Link href={`/desain?kategori=${encodeURIComponent(c.key)}`} className="group flex items-center gap-4 py-3.5">
+                    <span className="sf-plate block w-14 shrink-0 !p-1"><span className="block aspect-[4/5] overflow-hidden"><DesignArt design={c.sample} /></span></span>
+                    <span className="sf-display flex-1 text-2xl group-hover:underline">{categoryLabel(c.key, locale)}</span>
+                    <span className="text-sm tabular-nums text-stone-600">{t.designsCount(c.count)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Paket: dua kartu harga berdampingan */}
+        <section id="paket" aria-labelledby="paket-h" className="scroll-mt-24">
+          <h2 id="paket-h" className="sr-only">{t.nav.packages}</h2>
+          <div className="grid border-y sf-rule md:grid-cols-2">
+            {pkgs.map((p, k) => {
+              const b = t.pkgBanner[p.code];
+              const compatible = designs.filter((d) => d.packages.includes(p.code));
+              const dark = p.code === "potret";
+              return (
+                <article key={p.code} className={`flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-12 ${dark ? "bg-olive-800 text-ivory-50" : ""} ${k ? "" : "md:pr-12"}`}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className={`sf-display text-5xl ${dark ? "!text-ivory-50" : ""}`}>{b.title}</h3>
+                    <p className={`text-2xl font-semibold tabular-nums ${dark ? "text-gold-300" : "text-ink"}`}>{formatRupiah(p.price_idr)}</p>
+                  </div>
+                  <p className={`max-w-[38ch] leading-relaxed ${dark ? "text-olive-100" : "text-stone-700"}`}>{b.body}</p>
+                  {compatible.length > 0 && (
+                    <Link href={`/desain?paket=${p.code}`} className={`mt-auto self-start ${dark ? "btn-ink !bg-ivory-50 !text-olive-800 hover:!bg-gold-300" : "btn-ink"}`}>{b.cta}</Link>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Desain terbaru — hanya bila tidak mengulang unggulan */}
         {arrivals.length > 0 && (
           <section aria-labelledby="baru-h">
@@ -179,70 +175,67 @@ export default async function Home() {
           </section>
         )}
 
-        {/* Jelajahi semua */}
-        {designs.length > 0 && (
-          <section className="flex flex-col items-center gap-4 rounded-3xl border border-gold-300/60 bg-ivory-100/70 px-6 py-10 text-center">
-            <h2 className="font-serif text-3xl italic text-olive-800 sm:text-4xl">{t.explore}</h2>
-            <p className="max-w-lg text-stone-700">{t.exploreBody(designs.length)}</p>
-            <Link href="/desain" className="btn-primary rounded-full px-8 py-3">{t.nav.all}</Link>
-          </section>
-        )}
-
-        {/* Cara kerja */}
+        {/* Cara kerja: urutan memang informasi, jadi diberi nomor */}
         <section id="cara-kerja" aria-labelledby="cara-h" className="scroll-mt-24">
           <SectionHead id="cara-h" title={t.howTitle} />
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {t.how.map(([title, body], k) => (
-              <li key={title} className="rounded-2xl border border-stone-200 bg-white/80 p-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-olive-600 font-semibold text-white">{k + 1}</span>
+              <li key={title}>
+                <span className="sf-display block text-5xl text-gold-500">{k + 1}</span>
                 <p className="mt-3 font-semibold text-ink">{title}</p>
-                <p className="mt-1 text-sm text-stone-600">{body}</p>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{body}</p>
               </li>
             ))}
           </ol>
+          {designs.length > 0 && (
+            <div className="mt-12 flex flex-col items-start gap-4 border-t sf-rule pt-8 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-[52ch] text-stone-700">{t.exploreBody(designs.length)}</p>
+              <Link href="/desain" className="btn-ink shrink-0">{t.nav.all}</Link>
+            </div>
+          )}
         </section>
 
         {/* Perbandingan paket */}
         <section aria-labelledby="banding-h">
           <SectionHead id="banding-h" title={t.compareTitle} />
-          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-200">
-                  <th scope="col" className="p-4 font-medium text-stone-600">{t.compare.feature}</th>
+                <tr className="border-b sf-rule">
+                  <th scope="col" className="py-4 pr-4 align-bottom font-medium text-stone-600">{t.compare.feature}</th>
                   {pkgs.map((p) => (
-                    <th key={p.code} scope="col" className="p-4">
-                      <span className="block font-serif text-2xl italic text-olive-800">{t.pkgBanner[p.code].title}</span>
-                      <span className="block text-lg font-bold text-ink">{formatRupiah(p.price_idr)}</span>
+                    <th key={p.code} scope="col" className="px-4 py-4 align-bottom">
+                      <span className="sf-display block text-3xl">{t.pkgBanner[p.code].title}</span>
+                      <span className="mt-1 block text-base font-semibold tabular-nums text-ink">{formatRupiah(p.price_idr)}</span>
                       <span className="block text-xs font-normal text-stone-600">{STORE[locale].packages[p.code].desc}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-stone-200/70">
                 <tr>
-                  <th scope="row" className="p-4 font-medium text-ink">{t.compare.photo}</th>
-                  {pkgs.map((p) => <td key={p.code} className="p-4">{p.allows_photo ? <Icon name="check" className="h-5 w-5 text-olive-700" /> : <span className="text-stone-400">—</span>}</td>)}
+                  <th scope="row" className="py-3.5 pr-4 font-medium text-ink">{t.compare.photo}</th>
+                  {pkgs.map((p) => <td key={p.code} className="px-4 py-3.5">{p.allows_photo ? <Icon name="check" className="h-5 w-5 text-olive-700" /> : <span className="text-stone-400">—</span>}</td>)}
                 </tr>
                 <tr>
-                  <th scope="row" className="p-4 font-medium text-ink">{t.compare.quota}</th>
-                  {pkgs.map((p) => <td key={p.code} className="p-4 tabular-nums">{p.default_quota}</td>)}
+                  <th scope="row" className="py-3.5 pr-4 font-medium text-ink">{t.compare.quota}</th>
+                  {pkgs.map((p) => <td key={p.code} className="px-4 py-3.5 tabular-nums">{p.default_quota}</td>)}
                 </tr>
                 <tr>
-                  <th scope="row" className="p-4 font-medium text-ink">{t.compare.active}</th>
-                  {pkgs.map((p) => <td key={p.code} className="p-4">{t.compare.activeVal(p.default_active_days_after_event)}</td>)}
+                  <th scope="row" className="py-3.5 pr-4 font-medium text-ink">{t.compare.active}</th>
+                  {pkgs.map((p) => <td key={p.code} className="px-4 py-3.5">{t.compare.activeVal(p.default_active_days_after_event)}</td>)}
                 </tr>
                 {t.compare.common.map((f) => (
                   <tr key={f}>
-                    <th scope="row" className="p-4 font-medium text-ink">{f}</th>
-                    {pkgs.map((p) => <td key={p.code} className="p-4"><Icon name="check" className="h-5 w-5 text-olive-700" /></td>)}
+                    <th scope="row" className="py-3.5 pr-4 font-medium text-ink">{f}</th>
+                    {pkgs.map((p) => <td key={p.code} className="px-4 py-3.5"><Icon name="check" className="h-5 w-5 text-olive-700" /></td>)}
                   </tr>
                 ))}
                 <tr>
                   <td />
                   {pkgs.map((p) => (
-                    <td key={p.code} className="p-4">
-                      {designs.some((d) => d.packages.includes(p.code)) && <Link href={`/desain?paket=${p.code}`} className="btn-secondary btn-sm">{t.compare.browse}</Link>}
+                    <td key={p.code} className="px-4 py-5">
+                      {designs.some((d) => d.packages.includes(p.code)) && <Link href={`/desain?paket=${p.code}`} className="btn-line !py-2">{t.compare.browse}</Link>}
                     </td>
                   ))}
                 </tr>
@@ -254,14 +247,14 @@ export default async function Home() {
         {/* FAQ */}
         <section id="faq" aria-labelledby="faq-h" className="mx-auto max-w-3xl scroll-mt-24">
           <SectionHead id="faq-h" title={t.faqTitle} />
-          <div className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+          <div className="divide-y divide-stone-200/80 border-b sf-rule">
             {t.faq({ quota: pkgByCode.klasik?.default_quota ?? 10, days: pkgByCode.klasik?.default_active_days_after_event ?? 30, support: !!help }).map(([q, a]) => (
-              <details key={q} className="group px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   {q}
-                  <span className="text-xl text-olive-700 transition group-open:rotate-45" aria-hidden>+</span>
+                  <Icon name="right" className="h-5 w-5 shrink-0 text-gold-600 transition-transform duration-300 group-open:rotate-90" />
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-stone-700">{a}</p>
+                <p className="mt-3 max-w-[65ch] leading-relaxed text-stone-700">{a}</p>
               </details>
             ))}
           </div>

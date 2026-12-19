@@ -42,13 +42,13 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     const s = p.toString();
     return `/desain${s ? `?${s}` : ""}`;
   };
-  const chip = (active: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${active ? "border-olive-700 bg-olive-700 text-white" : "border-stone-300 bg-white text-stone-700 hover:border-olive-500"}`;
+  const chip = (active: boolean) => `inline-flex items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-sm ${active ? "border-olive-800 bg-olive-800 text-ivory-50" : "border-olive-800/20 text-stone-700 hover:border-olive-800/60"}`;
 
   const Filters = (
     <div className="space-y-5">
       {cats.length > 1 && (
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.category}</legend>
+          <legend className="mb-2.5 text-sm font-semibold text-ink">{c.category}</legend>
           <div className="flex flex-wrap gap-2">
             <Link href={href({ kategori: undefined, hal: undefined })} className={chip(!sp.kategori)}>{c.all}</Link>
             {cats.map((x) => <Link key={x.key} href={href({ kategori: x.key, hal: undefined })} className={chip(sp.kategori === x.key)}>{categoryLabel(x.key, locale)} <span className="opacity-70">{x.count}</span></Link>)}
@@ -57,7 +57,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
       )}
       {colors.length > 1 && (
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.color}</legend>
+          <legend className="mb-2.5 text-sm font-semibold text-ink">{c.color}</legend>
           <div className="flex flex-wrap gap-2">
             <Link href={href({ warna: undefined, hal: undefined })} className={chip(!sp.warna)}>{c.all}</Link>
             {colors.map((k) => (
@@ -70,7 +70,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         </fieldset>
       )}
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">{c.pkg}</legend>
+        <legend className="mb-2.5 text-sm font-semibold text-ink">{c.pkg}</legend>
         <div className="flex flex-wrap gap-2">
           <Link href={href({ paket: undefined, hal: undefined })} className={chip(!sp.paket)}>{c.all}</Link>
           {pkgs.map((p) => <Link key={p.code} href={href({ paket: p.code, hal: undefined })} className={chip(sp.paket === p.code)}>{t.pkgBanner[p.code].title}</Link>)}
@@ -81,16 +81,16 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   );
 
   return (
-    <div className="paper min-h-screen [&_p]:text-pretty" lang={locale}>
+    <div className="storefront paper min-h-screen [&_p]:text-pretty" lang={locale}>
       <StorefrontActivity stage="showcase" />
       <StoreHeader locale={locale} />
-      <main className="mx-auto max-w-7xl px-4 pb-4 pt-6">
+      <main className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-6">
         <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
           <ol className="flex gap-2"><li><Link href="/" className="hover:underline">{c.home}</Link></li><li aria-hidden>/</li><li aria-current="page" className="text-ink">{c.title}</li></ol>
         </nav>
-        <h1 className="mt-2 font-serif text-4xl italic text-olive-800">{c.title}</h1>
+        <h1 className="sf-display mt-3 border-b sf-rule pb-5 text-5xl sm:text-6xl">{c.title}</h1>
 
-        <form action="/desain" role="search" className="mt-5 flex gap-2">
+        <form action="/desain" role="search" className="mt-6 flex max-w-2xl gap-2">
           {sp.kategori && <input type="hidden" name="kategori" value={sp.kategori} />}
           {sp.warna && <input type="hidden" name="warna" value={sp.warna} />}
           {sp.paket && <input type="hidden" name="paket" value={sp.paket} />}
@@ -98,14 +98,14 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
           <label htmlFor="cari" className="sr-only">{c.search}</label>
           <div className="relative flex-1">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-            <input id="cari" name="q" type="search" defaultValue={q} placeholder={c.search} autoFocus={sp.fokus === "1"} className="input pl-10" />
+            <input id="cari" name="q" type="search" defaultValue={q} placeholder={c.search} autoFocus={sp.fokus === "1"} className="input rounded-[3px] border-olive-800/25 bg-[#fffdf7] pl-10" />
           </div>
-          <button className="btn-primary">{c.searchBtn}</button>
+          <button className="btn-ink !py-2.5">{c.searchBtn}</button>
         </form>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[15rem_1fr]">
+        <div className="mt-8 grid gap-10 lg:grid-cols-[15rem_1fr]">
           <aside className="hidden lg:block">{Filters}</aside>
-          <details className="rounded-2xl border border-stone-200 bg-white p-4 lg:hidden">
+          <details className="border-y sf-rule py-3 lg:hidden">
             <summary className="cursor-pointer font-semibold text-ink">{c.filters}{filtered ? " •" : ""}</summary>
             <div className="mt-4">{Filters}</div>
           </details>
@@ -119,7 +119,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
                 {sp.warna && <input type="hidden" name="warna" value={sp.warna} />}
                 {sp.paket && <input type="hidden" name="paket" value={sp.paket} />}
                 <label htmlFor="urut" className="text-sm text-stone-600">{c.sort}</label>
-                <AutoSubmitSelect id="urut" name="urut" defaultValue={res.sort} className="input w-auto py-1.5 text-sm">
+                <AutoSubmitSelect id="urut" name="urut" defaultValue={res.sort} className="input w-auto rounded-[3px] border-olive-800/25 bg-[#fffdf7] py-1.5 text-sm">
                   {sorts.map((s) => <option key={s} value={s}>{c.sorts[s]}</option>)}
                 </AutoSubmitSelect>
                 <noscript><button className="btn-secondary btn-sm">{c.apply}</button></noscript>
@@ -127,24 +127,24 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
             </div>
 
             {designs.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-stone-300 bg-white/70 p-10 text-center text-stone-600">{c.empty}</p>
+              <p className="border-y sf-rule py-14 text-center text-stone-600">{c.empty}</p>
             ) : res.total === 0 ? (
-              <div className="rounded-2xl border border-dashed border-stone-300 bg-white/70 p-10 text-center">
+              <div className="border-y sf-rule py-14 text-center">
                 <p className="font-semibold text-ink">{c.noResults}</p>
                 <p className="mt-1 text-sm text-stone-600">{c.noResultsBody}</p>
-                <Link href="/desain" className="btn-secondary mt-4">{c.reset}</Link>
+                <Link href="/desain" className="btn-line mt-5">{c.reset}</Link>
               </div>
             ) : (
-              <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 md:grid-cols-3 xl:grid-cols-4">
                 {res.items.map((d) => <li key={d.slug}><ProductCard d={d} locale={locale} now={now} /></li>)}
               </ul>
             )}
 
             {res.pages > 1 && (
               <nav aria-label={c.page(res.page, res.pages)} className="mt-8 flex items-center justify-center gap-3">
-                {res.page > 1 ? <Link href={href({ hal: String(res.page - 1) })} className="btn-secondary btn-sm" rel="prev">{c.prev}</Link> : <span className="btn-secondary btn-sm pointer-events-none opacity-40">{c.prev}</span>}
+                {res.page > 1 ? <Link href={href({ hal: String(res.page - 1) })} className="btn-line !py-2" rel="prev">{c.prev}</Link> : <span className="btn-line !py-2 pointer-events-none opacity-40">{c.prev}</span>}
                 <span className="text-sm text-stone-600">{c.page(res.page, res.pages)}</span>
-                {res.page < res.pages ? <Link href={href({ hal: String(res.page + 1) })} className="btn-secondary btn-sm" rel="next">{c.next}</Link> : <span className="btn-secondary btn-sm pointer-events-none opacity-40">{c.next}</span>}
+                {res.page < res.pages ? <Link href={href({ hal: String(res.page + 1) })} className="btn-line !py-2" rel="next">{c.next}</Link> : <span className="btn-line !py-2 pointer-events-none opacity-40">{c.next}</span>}
               </nav>
             )}
           </section>
