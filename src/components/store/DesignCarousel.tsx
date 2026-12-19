@@ -1,25 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Design } from "@/lib/catalog";
 import type { Locale } from "@/lib/format";
 import ProductCard from "./ProductCard";
-import Icon from "./Icon";
 
-type Labels = { prev: string; next: string; goTo: string /* "{n}" = nomor slide */; pause: string; play: string };
+type Labels = { pause: string; play: string };
+
+/** Kecepatan geser dalam piksel per detik (sekitar 0,6 piksel per frame pada 60 fps). */
+const SPEED = 36;
 
 /**
- * Carousel desain yang berjalan sendiri: geser native (swipe di HP), maju otomatis tiap beberapa detik,
- * berhenti sementara saat disentuh/diarahkan kursor/difokus, berhenti total bila pengguna menekan jeda,
- * dan tidak berjalan sendiri bila "kurangi gerakan" aktif.
+ * Pita desain yang terus bergeser pelan ke samping tanpa henti, seperti ban berjalan.
+ * Daftar ditampilkan dua kali agar putarannya menyambung tanpa lompatan. Tetap bisa digeser/diseret
+ * dengan jari, berhenti saat kursor di atasnya atau saat disentuh, punya tombol Jeda,
+ * dan diam bila "kurangi gerakan" aktif.
  */
-export default function DesignCarousel({ items, locale, now, labels, interval = 3800 }: { items: Design[]; locale: Locale; now: number; labels: Labels; interval?: number }) {
-  const track = useRef<HTMLUListElement>(null);
-  const [active, setActive] = useState(0);
-  const [hold, setHold] = useState(false);
+export default function DesignCarousel({ items, locale, now, labels }: { items: Design[]; locale: Locale; now: number; labels: Labels }) {
+  const track = useRef<HTMLDivElement>(null);
+  const hold = useRef(false);
   const [stopped, setStopped] = useState(false);
   const [reduced, setReduced] = useState(true);
-  const n = items.length;
+  const resume = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,66 +31,66 @@ export default function DesignCarousel({ items, locale, now, labels, interval = 
     return () => m.removeEventListener("change", f);
   }, []);
 
-  // Slide yang paling dekat ke tengah dianggap aktif.
   useEffect(() => {
     const el = track.current!;
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
-    }, { root: el, threshold: 0.6 });
-    el.querySelectorAll<HTMLElement>("[data-i]").forEach((li) => io.observe(li));
-    return () => io.disconnect();
-  }, [n]);
+    let frame = 0;
+    let last = 0;
+    let pos = el.scrollLeft;
+    const step = (t: number) => {
+      const dt = last ? Math.min(t - last, 64) : 0;
+      last = t;
+      const half = el.scrollWidth / 2;
+      if (hold.current || stopped || reduced) {
+        pos = el.scrollLeft; // ikuti posisi bila pengunjung menggeser sendiri
+      } else {
+        pos += (SPEED * dt) / 1000;
+        if (pos >= half) pos -= half;
+        el.scrollLeft = pos;
+      }
+      // Bila digeser manual melewati salinan, lompat diam-diam ke posisi yang sama di salinan pertama.
+      if (el.scrollLeft >= half) { el.scrollLeft -= half; pos = el.scrollLeft; }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [stopped, reduced]);
 
-  const go = useCallback((k: number) => {
-    const el = track.current!;
-    const li = el.querySelector<HTMLElement>(`[data-i="${((k % n) + n) % n}"]`);
-    if (li) el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.clientWidth) / 2, behavior: reduced ? "auto" : "smooth" });
-  }, [n, reduced]);
+  const pause = () => { clearTimeout(resume.current); hold.current = true; };
+  const release = (delay: number) => { clearTimeout(resume.current); resume.current = setTimeout(() => { hold.current = false; }, delay); };
 
-  useEffect(() => {
-    if (n < 2 || hold || stopped || reduced) return;
-    const id = setTimeout(() => go(active + 1), interval);
-    return () => clearTimeout(id);
-  }, [active, n, hold, stopped, reduced, interval, go]);
-
-  const user = (k: number) => { setStopped(true); go(k); };
+  const row = (copy: boolean) => (
+    <ul className="flex shrink-0 gap-6 pr-6 sm:gap-8 sm:pr-8" aria-hidden={copy || undefined} inert={copy || undefined}>
+      {items.map((d) => (
+        <li key={d.slug} className="w-[62vw] max-w-[19rem] shrink-0 sm:w-[17rem]">
+          <ProductCard d={d} locale={locale} now={now} />
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
-    <div
-      className="relative"
-      data-sf-carousel
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
-      onPointerDown={() => setHold(true)}
-      onPointerUp={() => setTimeout(() => setHold(false), 2500)}
-      onKeyDown={(e) => { if (e.key === "ArrowLeft") user(active - 1); if (e.key === "ArrowRight") user(active + 1); }}
-    >
-      <ul ref={track} aria-roledescription="carousel" className="sf-track -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[18%] pb-10 pt-2 sm:gap-8 sm:px-[30%] lg:px-[36%]">
-        {items.map((d, k) => (
-          <li key={d.slug} data-i={k} data-active={k === active ? "" : undefined} aria-roledescription="slide" aria-label={`${k + 1} / ${n}`}
-            className="sf-slide w-[64%] shrink-0 snap-center sm:w-[40%] lg:w-[28%]">
-            <ProductCard d={d} locale={locale} now={now} />
-          </li>
-        ))}
-      </ul>
-      {n > 1 && (
-        <div className="flex items-center justify-center gap-4">
-          <button type="button" onClick={() => user(active - 1)} aria-label={labels.prev} className="flex h-11 w-11 items-center justify-center rounded-full text-olive-800 ring-1 ring-olive-800/15 transition hover:bg-white"><Icon name="left" /></button>
-          <div className="flex items-center gap-2">
-            {items.map((d, k) => (
-              <button key={d.slug} type="button" onClick={() => user(k)} aria-label={labels.goTo.replace("{n}", String(k + 1))} aria-current={k === active}
-                className={`h-1.5 rounded-full transition-all duration-500 ${k === active ? "w-7 bg-olive-800" : "w-1.5 bg-gold-300 hover:bg-gold-500"}`} />
-            ))}
-          </div>
-          <button type="button" onClick={() => user(active + 1)} aria-label={labels.next} className="flex h-11 w-11 items-center justify-center rounded-full text-olive-800 ring-1 ring-olive-800/15 transition hover:bg-white"><Icon name="right" /></button>
-          {!reduced && (
-            <button type="button" onClick={() => setStopped((v) => !v)} className="text-xs font-semibold text-olive-700 hover:underline">
-              {stopped ? labels.play : labels.pause}
-            </button>
-          )}
-        </div>
+    <div data-sf-marquee>
+      <div
+        ref={track}
+        className="sf-track -mx-4 flex overflow-x-auto px-4 pb-10 pt-2 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] sm:-mx-6"
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") pause(); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") release(0); }}
+        onPointerDown={(e) => { if (e.pointerType !== "mouse") pause(); }}
+        onPointerUp={(e) => { if (e.pointerType !== "mouse") release(2000); }}
+        onPointerCancel={() => release(2000)}
+        onTouchEnd={() => release(2000)}
+        onFocus={pause}
+        onBlur={() => release(0)}
+      >
+        {row(false)}
+        {row(true)}
+      </div>
+      {!reduced && (
+        <p className="text-center">
+          <button type="button" onClick={() => setStopped((v) => !v)} data-sf-toggle className="rounded-full px-4 py-2 text-xs font-semibold text-olive-700 ring-1 ring-olive-800/10 hover:bg-white">
+            {stopped ? labels.play : labels.pause}
+          </button>
+        </p>
       )}
     </div>
   );

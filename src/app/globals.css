@@ -231,11 +231,9 @@ body {
   to { transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)); opacity: 1; }
 }
 
-/* Carousel desain yang berjalan sendiri. Slide aktif tampil penuh, tetangganya sedikit mengecil dan pudar. */
-.sf-track { scrollbar-width: none; }
+/* Pita desain yang bergeser terus (lihat DesignCarousel). */
+.sf-track { scrollbar-width: none; overscroll-behavior-x: contain; }
 .sf-track::-webkit-scrollbar { display: none; }
-.sf-slide > article { transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-.sf-slide:not([data-active]) > article { transform: scale(0.93); opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) {
-  .sf-slide > article, .sf-plate { transition: none; }
+  .sf-plate { transition: none; }
 }
