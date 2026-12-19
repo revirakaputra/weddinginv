@@ -205,8 +205,8 @@ Di laptop aplikasi tetap memakai file SQLite lokal (`npm run dev`), dengan SQL d
 
 1. Buat akun Cloudflare, lalu di **R2** buat bucket `weddinginv-uploads` (sudah dibuat).
 2. Masuk ke Cloudflare dari laptop: `npx wrangler login`.
-3. Buat database D1: `npx wrangler d1 create weddinginv-db`. Salin `database_id` yang muncul ke
-   `wrangler.jsonc` (ganti `ISI_DATABASE_ID_DARI_WRANGLER_D1_CREATE`), lalu commit.
+3. Buat database D1: `npx wrangler d1 create weddinginv-db`, lalu salin `database_id` yang muncul ke
+   `wrangler.jsonc` (sudah diisi untuk database `weddinginv-db` yang dibuat 19 Desember 2026).
 4. Buat tabel: `npm run cf:migrate` (menjalankan semua file di `db/migrations` ke D1). Ulangi setiap ada
    migration baru, **sebelum** deploy kode yang membutuhkannya.
 5. Buat akun penjual pertama: `npm run admin:sql -- email@domain.com "KataSandiKuat" "Nama"`, lalu
@@ -222,6 +222,8 @@ Di laptop aplikasi tetap memakai file SQLite lokal (`npm run dev`), dengan SQL d
    `OPENAI_API_KEY` dan `DESIGN_STUDIO_MODEL` (opsional). `DATABASE_URL`, `DATABASE_AUTH_TOKEN` dan `R2_*` tidak perlu.
 4. Setelah alamat situs diketahui, isi `APP_URL`, deploy ulang, lalu ubah **Payment Notification URL** Midtrans
    ke `<APP_URL>/api/midtrans`.
+
+Di Windows, bila PowerShell menolak `npx`/`npm` ("running scripts is disabled"), pakai `npx.cmd` dan `npm.cmd`.
 
 Coba versi Workers di laptop sebelum deploy: `npx wrangler d1 migrations apply DB --local`, lalu `npm run cf:preview`.
 

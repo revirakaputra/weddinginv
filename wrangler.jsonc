@@ -10,7 +10,7 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "weddinginv" }],
   // Database. Buat sekali dengan `npx wrangler d1 create weddinginv-db`, lalu salin database_id-nya ke sini.
   // Migration memakai file di db/migrations (npm run cf:migrate).
-  "d1_databases": [{ "binding": "DB", "database_name": "weddinginv-db", "database_id": "ISI_DATABASE_ID_DARI_WRANGLER_D1_CREATE", "migrations_dir": "db/migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "weddinginv-db", "database_id": "99ba2cdb-f6e8-4c22-af2a-74e0da97d707", "migrations_dir": "db/migrations" }],
   // Foto & musik unggahan (bucket R2 yang sudah dibuat di Cloudflare → R2).
   "r2_buckets": [{ "binding": "FOTO", "bucket_name": "weddinginv-uploads" }],
   // Mengecilkan foto unggahan (pengganti sharp).
