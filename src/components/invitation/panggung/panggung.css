@@ -37,12 +37,16 @@
   transform-origin: 50% 0;
   animation: pg-breathe 5s ease-in-out infinite alternate;
 }
-/* Tirai samping: kiri bergeser ke kiri, kanan ke kanan, sementara tirai tengah naik. */
-.pg-side { position: absolute; z-index: 5; top: -1%; bottom: 0; width: 42%; background: url('/themes/panggung-cat-air/tirai-samping.webp') left top / 100% 100%; filter: drop-shadow(6px 0 14px #1c020659); }
+/* Tirai samping: kiri bergeser ke kiri, kanan ke kanan, sementara tirai tengah naik.
+   Keduanya berhenti di tepi layar (--pg-open) dan tetap membingkai panggung di bagian-bagian berikutnya. */
+.theme-panggung { --pg-open: 60%; }
+.pg-side { position: absolute; z-index: 5; top: -1%; bottom: 0; width: 42%; pointer-events: none; background: url('/themes/panggung-cat-air/tirai-samping.webp') left top / 100% 100%; filter: drop-shadow(6px 0 14px #1c020659); }
 .pg-side-l { left: 0; }
 .pg-side-r { right: 0; scale: -1 1; }
-.pg-opening .pg-side-l { animation: pg-side-l 1.6s .3s cubic-bezier(.6, 0, .3, 1) both; }
-.pg-opening .pg-side-r { animation: pg-side-r 1.6s .3s cubic-bezier(.6, 0, .3, 1) both; }
+:is(.pg-stage, .pg-velvet) .pg-side-l, .pg-cover.pg-opening .pg-side-l { translate: calc(-1 * var(--pg-open)) 0; }
+:is(.pg-stage, .pg-velvet) .pg-side-r, .pg-cover.pg-opening .pg-side-r { translate: var(--pg-open) 0; }
+.pg-opening .pg-side-l { animation: pg-side-l 1.5s .3s cubic-bezier(.6, 0, .3, 1) both; }
+.pg-opening .pg-side-r { animation: pg-side-r 1.5s .3s cubic-bezier(.6, 0, .3, 1) both; }
 .pg-cover-card {
   position: absolute; z-index: 7; left: 50%; bottom: 11%; translate: -50% 0;
   width: min(84%, 22rem); padding: 1.5rem 1.25rem 1.35rem; text-align: center;
@@ -66,14 +70,14 @@
 
 /* ---------- Bagian utama (setelah tirai terangkat) ---------- */
 .pg-stage { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; background: #e9dbc0; }
-.pg-copy { position: absolute; z-index: 3; top: 24%; left: 18%; right: 18%; text-align: center; color: var(--pg-ink); }
+.pg-copy { position: absolute; z-index: 4; top: 24%; left: 18%; right: 18%; text-align: center; color: var(--pg-ink); }
 .pg-copy .pg-kicker { color: #6f4a3c; }
 .pg-names { display: flex; flex-direction: column; align-items: center; margin: .5rem 0 .4rem; font: 400 clamp(2.7rem, 13vw, 4.4rem)/1.02 "Panggung Script", cursive; overflow-wrap: anywhere; }
 .pg-amp { font-size: .5em; line-height: 1.3; color: var(--pg-gold); }
 .pg-write { display: inline-block; padding: .14em .45em .22em; margin: -.14em -.45em -.22em; }
 .pg-tagline { font: 600 .72rem/1.5 system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #5b3b33; }
 .pg-mark { margin-top: .9rem; font: 400 clamp(2rem, 9.5vw, 2.9rem)/1.1 "Panggung Script", cursive; color: var(--pg-red); }
-.pg-banner { position: absolute; z-index: 4; left: 9%; right: 9%; bottom: 9.5%; }
+.pg-banner { position: absolute; z-index: 7; left: 9%; right: 9%; bottom: 9.5%; }
 .pg-cloth { display: block; width: 100%; }
 .pg-dove { position: absolute; top: -33%; width: 31%; }
 .pg-dove-l { left: -9%; }
@@ -86,11 +90,13 @@
   mask: linear-gradient(90deg, #000 42%, transparent 58%) 100% 0 / 250% 100% no-repeat;
 }
 .pg-on .pg-in .pg-write { animation: pg-ink 1.3s var(--t, 0s) cubic-bezier(.45, .05, .35, 1) both; }
-.pg-on :is(.pg-stage, .pg-velvet):not(.pg-in) :is(.pg-step, .pg-dove, .pg-cloth, .pg-where, .pg-print, .pg-locket) { opacity: 0; }
+.pg-on :is(.pg-stage, .pg-velvet):not(.pg-in) :is(.pg-step, .pg-banner, .pg-where, .pg-print, .pg-locket) { opacity: 0; }
 .pg-on .pg-in .pg-step { animation: pg-rise .9s var(--t, 0s) ease-out both; }
-.pg-on .pg-stage.pg-in .pg-dove-l { animation: pg-fly-l 1.5s 4.1s cubic-bezier(.2, .7, .3, 1) both, pg-bob 2.6s 5.6s ease-in-out infinite alternate; }
-.pg-on .pg-stage.pg-in .pg-dove-r { animation: pg-fly-r 1.5s 4.25s cubic-bezier(.2, .7, .3, 1) both, pg-bob 2.6s 5.8s ease-in-out infinite alternate; }
-.pg-on .pg-stage.pg-in .pg-cloth { animation: pg-unfurl 1.2s 4.9s cubic-bezier(.3, .6, .3, 1) both; }
+/* Kedua merpati membawa kain dari luar layar ke tengah: kain tidak pernah muncul sendiri. */
+.pg-on .pg-stage.pg-in .pg-banner { animation: pg-carry 2.6s 3.9s cubic-bezier(.25, .65, .3, 1) both, pg-hover 3s 6.5s ease-in-out infinite alternate; }
+.pg-on .pg-stage.pg-in .pg-dove { animation: pg-flap .32s 3.9s ease-in-out 8 alternate; }
+.pg-on .pg-stage.pg-in .pg-dove-r { animation-delay: 4.06s; }
+.pg-on .pg-stage.pg-in .pg-cloth { transform-origin: 50% 0; animation: pg-flutter .55s 3.9s ease-in-out 5 alternate; }
 
 /* ---------- Kata pembuka ---------- */
 .pg-welcome { padding: 3.6rem 1.9rem; text-align: center; background: var(--pg-paper); font-size: 1.25rem; font-style: italic; line-height: 1.6; white-space: pre-line; }
@@ -101,9 +107,19 @@
   position: relative; overflow: hidden; min-height: 100svh; color: #f8ebe1;
   background: linear-gradient(#2a040bb8, #2a040bd9), url('/themes/panggung-cat-air/tirai.webp') center / cover;
 }
-.pg-velvet-drop { position: absolute; z-index: 2; inset: 0; translate: 0 -101%; background: url('/themes/panggung-cat-air/tirai.webp') center top / cover; pointer-events: none; }
+.pg-velvet-drop { position: absolute; z-index: 4; inset: 0; translate: 0 -101%; background: url('/themes/panggung-cat-air/tirai.webp') center top / cover; pointer-events: none; }
 .pg-on .pg-velvet.pg-in .pg-velvet-drop { animation: pg-drop 2.1s cubic-bezier(.55, 0, .35, 1) both; }
-.pg-velvet-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2.2rem; padding: 4.5rem 1.5rem 5rem; text-align: center; }
+/* Sorot lampu berbentuk hati di belakang foto. */
+.pg-spot {
+  position: absolute; z-index: 0; left: 50%; top: 22%; translate: -50% 0; width: min(92%, 27rem); aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 48%, #e2525a 0, #b72a36 38%, #7d1626 60%, transparent 74%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 92C18 68 3 50 3 30 3 15 14 5 27 5c10 0 18 6 23 15C55 11 63 5 73 5c13 0 24 10 24 25 0 20-15 38-47 62z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 92C18 68 3 50 3 30 3 15 14 5 27 5c10 0 18 6 23 15C55 11 63 5 73 5c13 0 24 10 24 25 0 20-15 38-47 62z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: blur(18px); opacity: .75; mix-blend-mode: screen;
+}
+.pg-on .pg-velvet:not(.pg-in) .pg-spot { opacity: 0; }
+.pg-on .pg-velvet.pg-in .pg-spot { animation: pg-spot-in 1.4s 1s ease-out both; }
+.pg-velvet-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2.2rem; padding: 7.5rem 2.6rem 5rem; text-align: center; }
 .pg-where .pg-venue { font-size: clamp(1.4rem, 6vw, 1.9rem); letter-spacing: .16em; text-transform: uppercase; }
 .pg-where p:last-child { margin-top: .2rem; font-size: 1.15rem; font-style: italic; }
 .pg-photo { position: relative; width: min(68%, 16rem); margin: 0 0 2.5rem; }
@@ -143,18 +159,19 @@
   filter: blur(6px); opacity: .55;
   animation: pg-pulse 3.4s ease-in-out infinite alternate;
 }
-.pg-finale-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; color: #fdeee6; text-shadow: 0 2px 14px #3a040c; }
+.pg-finale-copy { position: relative; z-index: 7; display: flex; flex-direction: column; align-items: center; color: #fdeee6; text-shadow: 0 2px 14px #3a040c; }
 .pg-finale-kicker { font: 600 .72rem/1.5 system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
 .pg-finale-names { font: 400 clamp(3.2rem, 15vw, 4.6rem)/1.1 "Panggung Script", cursive; }
 .pg-finale-names i { font-size: .5em; font-style: normal; }
-.pg-close { position: absolute; z-index: 3; top: 0; bottom: 0; width: 46%; background: url('/themes/panggung-cat-air/tirai-samping.webp') left top / 100% 100%; filter: drop-shadow(6px 0 14px #0b010366); }
-.pg-close-l { left: 0; translate: -38% 0; }
-.pg-close-r { right: 0; translate: 38% 0; scale: -1 1; }
-.pg-on .pg-finale:not(.pg-in) .pg-close-l { translate: -100% 0; }
-.pg-on .pg-finale:not(.pg-in) .pg-close-r { translate: 100% 0; }
+/* Penutup: tirai kiri-kanan bergerak dari tepi ke tengah, menyisakan celah sempit seperti di awal. */
+.pg-finale .pg-side { width: 46%; }
+.pg-finale .pg-side-l { translate: -14% 0; }
+.pg-finale .pg-side-r { translate: 14% 0; }
+.pg-on .pg-finale:not(.pg-in) .pg-side-l { translate: calc(-1 * var(--pg-open)) 0; }
+.pg-on .pg-finale:not(.pg-in) .pg-side-r { translate: var(--pg-open) 0; }
 .pg-on .pg-finale:not(.pg-in) :is(.pg-heart, .pg-finale-copy) { opacity: 0; }
-.pg-on .pg-finale.pg-in .pg-close-l { animation: pg-close-l 2.4s .3s cubic-bezier(.55, 0, .3, 1) both; }
-.pg-on .pg-finale.pg-in .pg-close-r { animation: pg-close-r 2.4s .3s cubic-bezier(.55, 0, .3, 1) both; }
+.pg-on .pg-finale.pg-in .pg-side-l { animation: pg-close-l 2.2s .3s cubic-bezier(.55, 0, .3, 1) both; }
+.pg-on .pg-finale.pg-in .pg-side-r { animation: pg-close-r 2.2s .3s cubic-bezier(.55, 0, .3, 1) both; }
 .pg-on .pg-finale.pg-in .pg-finale-copy { animation: pg-rise 1.2s 1.6s ease-out both; }
 .pg-on .pg-finale.pg-in .pg-heart { animation: pg-heart-in 1.6s 1.2s ease-out both, pg-pulse 3.4s 2.8s ease-in-out infinite alternate; }
 
@@ -164,10 +181,15 @@
 @keyframes pg-fade-out { to { opacity: 0; translate: -50% .8rem; } }
 @keyframes pg-ink { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes pg-rise { from { opacity: 0; translate: 0 .7rem; filter: blur(3px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
-@keyframes pg-fly-l { from { opacity: 0; translate: -120vw -40vh; rotate: -18deg; } 55% { opacity: 1; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
-@keyframes pg-fly-r { from { opacity: 0; translate: 120vw -40vh; rotate: 18deg; } 55% { opacity: 1; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
-@keyframes pg-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
-@keyframes pg-unfurl { from { opacity: 0; clip-path: inset(0 0 92% 0); } 20% { opacity: 1; } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes pg-carry {
+  0% { opacity: 1; translate: -125vw -22vh; rotate: -7deg; }
+  45% { translate: -45vw -4vh; rotate: 3deg; }
+  80% { translate: 3vw 1.2vh; rotate: -1deg; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+@keyframes pg-hover { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+@keyframes pg-flap { from { transform: scaleY(1); } to { transform: scaleY(.86) translateY(4%); } }
+@keyframes pg-flutter { from { transform: skewX(0) scaleY(1); } to { transform: skewX(-2.5deg) scaleY(.96); } }
 @keyframes pg-drop { 0% { translate: 0 -101%; opacity: 1; } 48% { translate: 0 0; opacity: 1; } 100% { translate: 0 0; opacity: 0; } }
 @keyframes pg-drop-photo { from { opacity: 0; translate: 0 -2.5rem; rotate: 6deg; } to { opacity: 1; translate: 0 0; rotate: -5deg; } }
 @keyframes pg-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
@@ -175,7 +197,8 @@
 @keyframes pg-letter { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
 @keyframes pg-pulse { from { transform: scale(.96); } to { transform: scale(1.04); } }
 @keyframes pg-heart-in { from { opacity: 0; } to { opacity: .55; } }
-@keyframes pg-close-l { from { translate: -100% 0; } to { translate: -38% 0; } }
-@keyframes pg-close-r { from { translate: 100% 0; } to { translate: 38% 0; } }
-@keyframes pg-side-l { 0% { translate: 0 0; } 12% { translate: 2% 0; } 100% { translate: -104% 0; } }
-@keyframes pg-side-r { 0% { translate: 0 0; } 12% { translate: -2% 0; } 100% { translate: 104% 0; } }
+@keyframes pg-close-l { from { translate: calc(-1 * var(--pg-open)) 0; } to { translate: -14% 0; } }
+@keyframes pg-close-r { from { translate: var(--pg-open) 0; } to { translate: 14% 0; } }
+@keyframes pg-spot-in { from { opacity: 0; transform: scale(.8); } to { opacity: .75; transform: scale(1); } }
+@keyframes pg-side-l { 0% { translate: 0 0; } 12% { translate: 2% 0; } 100% { translate: calc(-1 * var(--pg-open)) 0; } }
+@keyframes pg-side-r { 0% { translate: 0 0; } 12% { translate: -2% 0; } 100% { translate: var(--pg-open) 0; } }

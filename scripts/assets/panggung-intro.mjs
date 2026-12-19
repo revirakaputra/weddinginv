@@ -36,7 +36,7 @@ const sideR = await sharp(sideL).flop().png().toBuffer();
 function slide(t) {
   if (t < 0.5) return 0;
   const x = Math.min(1, (t - 0.5) / 1.6);
-  return x < 0.12 ? -0.02 * (x / 0.12) : -0.02 + 1.06 * ease((x - 0.12) / 0.88);
+  return x < 0.12 ? -0.02 * (x / 0.12) : -0.02 + 0.62 * ease((x - 0.12) / 0.88); // berhenti di tepi (60%), seperti di halaman
 }
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 // Posisi tirai (0 = tertutup, 1 = terangkat penuh) pada detik t, mirip animasi pg-lift.

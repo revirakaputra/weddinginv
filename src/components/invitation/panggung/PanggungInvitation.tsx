@@ -3,7 +3,7 @@ import { guestT } from "@/lib/i18n/guest";
 import { GUEST_EXTRA } from "@/lib/i18n/guestExtra";
 import { InfoBlock, MoreSections, names, type InvitationData } from "../InvitationView";
 import MusicPlayer from "../MusicPlayer";
-import PanggungEntrance, { Letters, MEDIA, PanggungMotion, Scene, Valance } from "./PanggungStage";
+import PanggungEntrance, { Letters, MEDIA, PanggungMotion, Scene, Sides, Valance } from "./PanggungStage";
 import "./panggung.css";
 
 // Kalimat khusus tema ini (ditulis sendiri untuk Panggung Cat Air).
@@ -60,6 +60,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
     <PanggungMotion>
       <header className="pg-stage" data-pg>
         <Scene />
+        <Sides />
         <Valance />
         <div className="pg-copy">
           <p className="pg-kicker pg-step" style={{ ["--t" as string]: ".3s" }}>{t.kicker}</p>
@@ -75,7 +76,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
           <img className="pg-cloth" src={`${MEDIA}/kain.webp`} alt="" aria-hidden="true" />
           <img className="pg-dove pg-dove-l" src={`${MEDIA}/merpati.webp`} alt="" aria-hidden="true" />
           <img className="pg-dove pg-dove-r" src={`${MEDIA}/merpati.webp`} alt="" aria-hidden="true" />
-          {date && <p className="pg-date pg-step" style={{ ["--t" as string]: "5.6s" }}><time dateTime={d.eventDate ?? undefined}>{date}</time></p>}
+          {date && <p className="pg-date pg-step" style={{ ["--t" as string]: "6.4s" }}><time dateTime={d.eventDate ?? undefined}>{date}</time></p>}
         </div>
       </header>
 
@@ -88,6 +89,9 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
 
       <section className="pg-velvet" data-pg aria-label={w.invite}>
         <div className="pg-velvet-drop" aria-hidden="true" />
+        <div className="pg-spot" aria-hidden="true" />
+        <Sides />
+        <Valance />
         <div className="pg-velvet-inner">
           {(d.venueName || d.eventDate) && (
             <div className="pg-where">
@@ -117,8 +121,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
           <span className="pg-finale-kicker">{w.seeYou}</span>
           <span className="pg-finale-names">{initial(bride)}{groom && <> <i>&amp;</i> {initial(groom)}</>}</span>
         </p>
-        <div className="pg-close pg-close-l" aria-hidden="true" />
-        <div className="pg-close pg-close-r" aria-hidden="true" />
+        <Sides />
         <Valance />
       </section>
       {d.musicUrl && <MusicPlayer src={d.musicUrl} labelOn={extra.musicOn} labelOff={extra.musicOff} />}

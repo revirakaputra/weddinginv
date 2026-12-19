@@ -52,6 +52,16 @@ export function Scene() {
   );
 }
 
+// Tirai kiri dan kanan. Di sampul keduanya menutup; setelah dibuka keduanya tetap terlihat di tepi sebagai bingkai panggung.
+export function Sides() {
+  return (
+    <>
+      <div className="pg-side pg-side-l" aria-hidden="true" />
+      <div className="pg-side pg-side-r" aria-hidden="true" />
+    </>
+  );
+}
+
 export function Valance() {
   return <img className="pg-valance" src={`${MEDIA}/lambrekin.webp`} alt="" aria-hidden="true" />;
 }
@@ -97,8 +107,7 @@ export default function PanggungEntrance({ couple, salutation, locale, token, ch
     <div className={`pg-cover ${phase === "opening" ? "pg-opening" : ""}`}>
       <Scene />
       <div className="pg-curtain" aria-hidden="true" />
-      <div className="pg-side pg-side-l" aria-hidden="true" />
-      <div className="pg-side pg-side-r" aria-hidden="true" />
+      <Sides />
       <Valance />
       <div className="pg-cover-card">
         <p className="pg-kicker">{copy.kicker}</p>
