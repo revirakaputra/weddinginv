@@ -82,7 +82,7 @@ const designRows = `WITH traffic AS (
     FROM storefront_activity WHERE month = ? AND design_slug != '' GROUP BY design_slug
   ), sales AS (
     SELECT design_slug AS slug, COUNT(*) AS paid, SUM(amount_idr) AS revenue
-    FROM reported_sales WHERE paid_at >= ? AND paid_at < ?
+    FROM all_reported_sales WHERE paid_at >= ? AND paid_at < ?
     GROUP BY design_slug
   )
   SELECT d.slug, d.name_id AS name, d.published,
@@ -93,13 +93,13 @@ const designRows = `WITH traffic AS (
 
 function channelTotals(db: Db, period?: Period) {
   const query = `SELECT channel, COUNT(*) AS orders, SUM(amount_idr) AS revenue, SUM(platform_fee) AS fees
-    FROM reported_sales ${period ? "WHERE paid_at >= ? AND paid_at < ?" : ""}
+    FROM all_reported_sales ${period ? "WHERE paid_at >= ? AND paid_at < ?" : ""}
     GROUP BY channel ORDER BY revenue DESC, channel`;
   return db.all<ChannelSales>(query, ...(period ? [period.start, period.end] : []));
 }
 
 function paidTotals(db: Db, window?: Period) {
-  const query = `SELECT ${paidColumns} FROM reported_sales`;
+  const query = `SELECT ${paidColumns} FROM all_reported_sales`;
   return window
     ? db.get<PaidTotals>(`${query} WHERE paid_at >= ? AND paid_at < ?`, window.start, window.end)
     : db.get<PaidTotals>(query);
@@ -155,7 +155,7 @@ export async function sellerAnalytics(db: Db, requested?: string, now = new Date
     channelTotals(db),
     db.all<Pick<PaidTotals, "orders" | "revenue"> & { code: string; name: string }>(
       `SELECT p.code, p.name, COUNT(c.id) AS orders, COALESCE(SUM(c.amount_idr), 0) AS revenue
-       FROM packages p LEFT JOIN reported_sales c ON c.package_code = p.code AND c.paid_at >= ? AND c.paid_at < ?
+       FROM packages p LEFT JOIN all_reported_sales c ON c.package_code = p.code AND c.paid_at >= ? AND c.paid_at < ?
        GROUP BY p.code, p.name ORDER BY revenue DESC, p.code`,
       selected.start, selected.end,
     ),

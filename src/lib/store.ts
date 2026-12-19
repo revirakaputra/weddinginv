@@ -183,7 +183,7 @@ export async function fulfillCheckout(db: Database, id: string, paymentType: str
  *  berikutnya berisi link "buat kata sandi" baru. Hanya untuk akun client (bukan penjual/admin). */
 export async function resetClientAccess(db: Db, checkoutId: string) {
   const co = await getCheckout(db, checkoutId);
-  if (!co || co.status !== "paid") return { ok: false as const, error: "not_paid" };
+  if (!co || co.status !== "paid" || !co.event_id) return { ok: false as const, error: "not_paid" };
   const user = await getUserByEmail(db, co.email);
   if (!user) return { ok: false as const, error: "no_user" };
   if (user.role !== "client") return { ok: false as const, error: "not_client" };

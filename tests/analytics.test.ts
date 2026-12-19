@@ -1,3 +1,4 @@
+import { deleteEvent } from "@/lib/deleteEvent";
 import { revenueFor } from "@/lib/salesChannels";
 import { createOrder } from "@/lib/services";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -132,4 +133,24 @@ it("counts manual revenue once in the WIB payment month without adding website c
   expect(report.packages[0]).toMatchObject({ code: "potret", orders: 1 });
   expect(report.checkouts.started).toBe(0);
   await expect(createOrder(db, { ...input, idempotencyKey: "bad-fee", external: { ...input.external, fee: "160000" } })).rejects.toThrow();
+});
+
+it("deletes only the selected events and preserves account, website and manual sales", async () => {
+  await db.run("PRAGMA foreign_keys = ON");
+  const input = { coupleLabel: "Ayu & Bima", clientEmail: "one@example.test", packageCode: "potret",
+    linkQuota: 10, eventDate: "2027-05-01", paid: true };
+  const first = await createOrder(db, { ...input, idempotencyKey: "manual",
+    external: { channel: "Shopee", date: "2025-01-01", amount: "159000", fee: "5000" } });
+  const second = await createOrder(db, { ...input, idempotencyKey: "website" });
+  const third = await createOrder(db, { ...input, idempotencyKey: "keep" });
+  await db.run(`INSERT INTO checkouts (id,email,name,couple_label,event_date,package_code,theme,locale,price_idr,amount_idr,status,paid_at,event_id)
+    VALUES ('shop','one@example.test','Ayu','Ayu & Bima','2027-05-01','potret','klasik','id',29000,29000,'paid','2025-01-02T00:00:00.000Z',?)`, second.eventId);
+  await db.run("INSERT INTO chat_messages(id,event_id,sender,body) VALUES ('test',?,'admin','hello')", first.eventId);
+  await deleteEvent(db, first.eventId);
+  expect(await db.all("SELECT id FROM chat_messages")).toHaveLength(0);
+  expect(await db.all("SELECT id FROM events WHERE owner_user_id = ?", first.userId)).toHaveLength(2);
+  await deleteEvent(db, second.eventId);
+  expect(await db.all("SELECT id FROM events WHERE owner_user_id = ?", first.userId)).toEqual([{ id: third.eventId }]);
+  expect(await db.all("SELECT id FROM users WHERE id = ?", first.userId)).toHaveLength(1);
+  expect((await sellerAnalytics(db, "2025-01", now)).sales.revenue).toBe(188000);
 });

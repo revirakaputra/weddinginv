@@ -1,3 +1,4 @@
+import DeleteEventButton from "@/components/admin/DeleteEventButton";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { adminStats, listOrders } from "@/lib/services";
@@ -84,7 +85,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       ) : (
         <>
           {/* Tabel untuk layar lebar */}
-          <div className="card hidden overflow-hidden lg:block">
+          <div className="card hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-stone-100 text-xs uppercase tracking-wide text-stone-500">
                 <tr>
@@ -108,7 +109,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                     <td className="px-4 py-3">{formatTanggal(r.event_date, false, "en")}</td>
                     <td className="px-4 py-3">{formatTanggal(r.active_until, false, "en")}</td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} />{emailIssues.has(r.id) && <span className="badge bg-amber-100 text-amber-800">Email not sent</span>}</div></td>
-                    <td className="px-4 py-3 text-right"><Link href={`/admin/pesanan/${r.id}`} className="btn-secondary btn-sm">Manage</Link></td>
+                    <td className="px-4 py-3 text-right"><div className="flex flex-wrap items-center justify-end gap-1">
+                    <Link href={`/admin/pesanan/${r.id}`} className="btn-secondary btn-sm">Manage</Link>
+                    <DeleteEventButton eventId={r.id} label={[r.couple_label, r.client_email, r.package_code, formatTanggal(r.event_date, false, "en"), r.id.slice(-6)].join(" / ")} />
+                  </div></td>
                   </tr>
                 ))}
               </tbody>
@@ -132,7 +136,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                 </dl>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1"><StatusBadge status={eventStatus(r.active_until)} />{emailIssues.has(r.id) && <span className="badge bg-amber-100 text-amber-800">Email not sent</span>}</div>
-                  <Link href={`/admin/pesanan/${r.id}`} className="btn-primary btn-sm">Manage</Link>
+                  <div className="flex flex-wrap items-center justify-end gap-1">
+                    <Link href={`/admin/pesanan/${r.id}`} className="btn-primary btn-sm">Manage</Link>
+                    <DeleteEventButton eventId={r.id} label={[r.couple_label, r.client_email, r.package_code, formatTanggal(r.event_date, false, "en"), r.id.slice(-6)].join(" / ")} />
+                  </div>
                 </div>
               </li>
             ))}

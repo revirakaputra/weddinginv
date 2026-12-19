@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { deleteEvent } from "@/lib/deleteEvent";
+import { deleteObject } from "@/lib/storage";
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { AppError, createAccessLink, createOrder, getEvent, getUserByEmail, updateOrderConfig, updatePackage } from "@/lib/services";
@@ -209,4 +211,20 @@ export async function saveStorefrontAction(_: SimpleState, fd: FormData): Promis
   revalidateStore();
   revalidatePath("/admin/toko");
   return { ok: "Storefront saved. Invalid links (not starting with / or https://) were removed." };
+}
+
+export async function deleteEventAction(eventId: string, _previous: string) {
+  await requireAdmin();
+  try {
+    const files = await deleteEvent(await getDb(), eventId);
+    await Promise.all(files.map(path => deleteObject(path).catch(() => {
+      console.error("Event media cleanup failed", eventId);
+    })));
+  } catch {
+    return "Could not delete this event. Please try again.";
+  }
+  revalidatePath("/admin");
+  revalidatePath("/admin/chat");
+  revalidatePath("/dashboard");
+  return "";
 }
