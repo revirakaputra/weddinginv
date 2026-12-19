@@ -8,8 +8,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "weddinginv" }],
-  // Foto & musik unggahan. Buat bucket dengan nama ini di Cloudflare → R2 sebelum deploy pertama.
-  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "weddinginv-foto" }],
+  // Database. Buat sekali dengan `npx wrangler d1 create weddinginv-db`, lalu salin database_id-nya ke sini.
+  // Migration memakai file di db/migrations (npm run cf:migrate).
+  "d1_databases": [{ "binding": "DB", "database_name": "weddinginv-db", "database_id": "ISI_DATABASE_ID_DARI_WRANGLER_D1_CREATE", "migrations_dir": "db/migrations" }],
+  // Foto & musik unggahan (bucket R2 yang sudah dibuat di Cloudflare → R2).
+  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "weddinginv-uploads" }],
   // Mengecilkan foto unggahan (pengganti sharp).
   "images": { "binding": "IMAGES" },
   // Design studio harian: 02.00 UTC = 09.00 WIB (sama seperti jadwal Netlify sebelumnya).

@@ -13,7 +13,7 @@ Login penjual dan client sama-sama lewat `/masuk` (diarahkan sesuai peran).
 ## Teknologi
 
 - Next.js 15 (App Router), TypeScript, Tailwind CSS 4
-- **SQLite / libSQL** (`@libsql/client`): di laptop memakai file lokal, saat online memakai **Turso** (SQLite di cloud).
+- **SQLite**: di laptop file SQLite lokal lewat libSQL (`@libsql/client`), saat online **Cloudflare D1** (SQLite milik Cloudflare).
   SQL dan migration (`db/migrations/`) sama persis untuk keduanya.
 - **Cloudflare R2** untuk foto sampul saat online (bucket privat); di laptop foto disimpan di `data/uploads/`
 - `sharp` untuk validasi & optimasi foto (diubah ke WebP, maks. 1800 px)
@@ -68,7 +68,7 @@ npm run start
 ### Database
 
 - Lokal: database `data/undangan.db` (atur lewat `DATABASE_URL=file:...`), foto `data/uploads/` (atur lewat `UPLOAD_DIR`).
-- Online: isi `DATABASE_URL`/`DATABASE_AUTH_TOKEN` (Turso) dan variabel `R2_*` (lihat bagian **Online gratis**).
+- Online: database D1 dan foto R2 lewat binding di `wrangler.jsonc` (lihat bagian **Online**).
 - Migration juga dijalankan otomatis saat aplikasi pertama kali membuka database; `npm run db:migrate` aman dijalankan berulang.
 - `npm run db:seed` aman dijalankan berulang (tidak membuat data ganda) dan **menolak berjalan saat `NODE_ENV=production`**.
 - `npm run db:reset` menghapus database & foto **lokal** (khusus development; menolak bila `DATABASE_URL` bukan `file:`), lalu jalankan migrate + seed lagi.
@@ -153,8 +153,8 @@ Setiap acara demo memiliki tamu dengan kuota 1, 2, dan 4 orang. Link tamu dibuat
 
 | Variabel | Fungsi |
 |---|---|
-| `DATABASE_URL` | `file:data/undangan.db` (lokal) atau `libsql://....turso.io` (Turso) |
-| `DATABASE_AUTH_TOKEN` | Token database Turso (rahasia, hanya di server) |
+| `DATABASE_URL` | `file:data/undangan.db` (lokal). Di Cloudflare tidak dipakai: database memakai binding D1 `DB` |
+| `DATABASE_AUTH_TOKEN` | Hanya bila memakai Turso di luar Cloudflare |
 | `UPLOAD_DIR` | Folder foto privat lokal (default `./data/uploads`), tidak dipakai bila R2 aktif |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Opsional: R2 lewat API S3 bila tidak berjalan di Workers (di Workers dipakai binding `FOTO`) |
 | `SMTP_USER`, `SMTP_PASS` | Gmail + App Password untuk email |
@@ -186,41 +186,49 @@ npm run build
 (termasuk trigger database), batch atomik, aktivasi bersamaan (6 browser menekan "Buka Undangan" serentak, hanya 1 yang
 menang), hapus tamu, reset, ganti link, kedaluwarsa, aturan foto per paket, dan hitungan pemakaian bulanan.
 
-## Online: Cloudflare Workers + Turso + R2
+## Online: Cloudflare Workers + D1 + R2
 
 Aplikasi berjalan di **Cloudflare Workers** lewat adapter OpenNext (`@opennextjs/cloudflare`). Deploy bisa sesering
-apa pun. Database tetap **Turso** (SQLite di cloud). Foto & musik disimpan di **R2** lewat binding `FOTO`
-(tanpa kunci akses), dan foto dikecilkan dengan binding **Images**. Design studio harian berjalan lewat
-**Cron Trigger** pukul 09.00 WIB. Semua pengaturan ada di `wrangler.jsonc`.
+apa pun. Database memakai **D1** (SQLite milik Cloudflare) lewat binding `DB`. Foto & musik disimpan di **R2**
+lewat binding `FOTO` (bucket `weddinginv-uploads`), dan foto dikecilkan dengan binding **Images**. Design studio
+harian berjalan lewat **Cron Trigger** pukul 09.00 WIB. Semua pengaturan ada di `wrangler.jsonc`.
+Di laptop aplikasi tetap memakai file SQLite lokal (`npm run dev`), dengan SQL dan migration yang sama.
 
 > Paket gratis Workers memberi 10 ms CPU per permintaan. Bila halaman sering gagal dengan error 1102,
 > pindah ke paket Workers Paid (5 dolar per bulan), yang memberi hingga 30 detik CPU.
+>
+> D1 tidak punya transaksi seperti SQLite biasa: perintah dalam satu "transaksi" dijalankan berurutan.
+> Batasan penting tetap dijaga database (trigger kuota link, indeks unik, UPDATE bersyarat), tetapi bila
+> sebuah proses gagal di tengah jalan, perubahan yang sudah tersimpan tidak dibatalkan otomatis.
 
-### 1. Siapkan akun (dikerjakan sendiri)
+### 1. Siapkan Cloudflare (sekali, dari laptop)
 
-1. **Turso** (turso.tech): buat database, salin URL (`libsql://...`) dan token-nya.
-2. **Cloudflare**: buat akun, lalu di **R2** buat bucket bernama `weddinginv-foto`
-   (atau ganti `bucket_name` di `wrangler.jsonc` dengan nama bucket Anda).
-3. **Gmail**: aktifkan verifikasi 2 langkah, lalu buat **App Password** untuk `SMTP_PASS`.
+1. Buat akun Cloudflare, lalu di **R2** buat bucket `weddinginv-uploads` (sudah dibuat).
+2. Masuk ke Cloudflare dari laptop: `npx wrangler login`.
+3. Buat database D1: `npx wrangler d1 create weddinginv-db`. Salin `database_id` yang muncul ke
+   `wrangler.jsonc` (ganti `ISI_DATABASE_ID_DARI_WRANGLER_D1_CREATE`), lalu commit.
+4. Buat tabel: `npm run cf:migrate` (menjalankan semua file di `db/migrations` ke D1). Ulangi setiap ada
+   migration baru, **sebelum** deploy kode yang membutuhkannya.
+5. Buat akun penjual pertama: `npm run admin:sql -- email@domain.com "KataSandiKuat" "Nama"`, lalu
+   `npx wrangler d1 execute DB --remote --file=admin.sql`, lalu hapus file `admin.sql`.
+6. **Gmail**: aktifkan verifikasi 2 langkah, lalu buat **App Password** untuk `SMTP_PASS`.
 
 ### 2. Hubungkan repository
 
 1. Cloudflare → **Workers & Pages → Create → Import a repository** → pilih repository ini.
-2. **Build command**: `npm run cf:build` (menjalankan migration database lalu build untuk Workers).
-3. **Deploy command**: `npx opennextjs-cloudflare deploy`.
-4. **Variables and Secrets** (untuk build *dan* runtime): `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `APP_URL`,
-   `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_NAME` (opsional),
-   `CRON_SECRET` (teks acak panjang), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `OPENAI_API_KEY` dan `DESIGN_STUDIO_MODEL`
-   (opsional). Variabel `R2_*` tidak perlu.
-5. Setelah alamat situs diketahui, isi `APP_URL`, deploy ulang, lalu ubah **Payment Notification URL** Midtrans
+2. **Build command**: `npm run cf:build`. **Deploy command**: `npx opennextjs-cloudflare deploy`.
+3. **Variables and Secrets**: `APP_URL`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`, `SMTP_USER`, `SMTP_PASS`,
+   `EMAIL_FROM_NAME` (opsional), `CRON_SECRET` (teks acak panjang), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`,
+   `OPENAI_API_KEY` dan `DESIGN_STUDIO_MODEL` (opsional). `DATABASE_URL`, `DATABASE_AUTH_TOKEN` dan `R2_*` tidak perlu.
+4. Setelah alamat situs diketahui, isi `APP_URL`, deploy ulang, lalu ubah **Payment Notification URL** Midtrans
    ke `<APP_URL>/api/midtrans`.
 
-Coba di laptop sebelum deploy: `npm run cf:preview` (menjalankan versi Workers secara lokal).
+Coba versi Workers di laptop sebelum deploy: `npx wrangler d1 migrations apply DB --local`, lalu `npm run cf:preview`.
 
 ### 3. Catatan
 
 - Email Gmail di Workers dikirim lewat socket TCP bawaan Workers (port 465). Port 25 diblokir Cloudflare.
-- Foto lama tidak perlu dipindahkan bila sebelumnya R2 belum pernah dipakai.
+- Data lama di database sebelumnya tidak ikut pindah otomatis ke D1.
 
 ## Aset & lisensi
 
