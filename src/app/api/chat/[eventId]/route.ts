@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getEvent, AppError } from "@/lib/services";
-import { chatAllowed, listMessages, markRead, sendMessage, type ChatSender } from "@/lib/chat";
+import { buyerUnread, chatAllowed, listMessages, markRead, sendMessage, type ChatSender } from "@/lib/chat";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +24,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ even
   if (a instanceof Response) return a;
   const after = new URL(request.url).searchParams.get("after") ?? undefined;
   const db = await getDb();
+  if (a.role === "client" && new URL(request.url).searchParams.has("unread")) {
+    return NextResponse.json(await buyerUnread(db, eventId), { headers: { "Cache-Control": "no-store" } });
+  }
   const messages = await listMessages(db, eventId, after && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(after) ? after : undefined);
   if (messages.some((m) => m.sender !== a.role)) await markRead(db, eventId, a.role);
   return NextResponse.json({ messages }, { headers: { "Cache-Control": "no-store" } });

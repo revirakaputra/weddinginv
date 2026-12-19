@@ -68,3 +68,11 @@ export async function sellerUnread(db: Db) {
   );
   return { total, latest: latest ?? null };
 }
+export async function buyerUnread(db: Db, eventId: string) {
+  const latest = await db.get<{ id: string; body: string; total: number }>(
+    `SELECT id, body, COUNT(*) OVER () AS total FROM chat_messages
+     WHERE event_id = ? AND sender = 'admin' AND read_by_client = 0
+     ORDER BY created_at DESC, id DESC LIMIT 1`, eventId,
+  );
+  return latest ?? { id: null, body: "", total: 0 };
+}
