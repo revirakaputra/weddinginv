@@ -60,7 +60,7 @@
   .tk-couple { grid-template-columns: 1fr auto 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tk *, .tk *::before { animation: none !important; transition: none !important; }
+  .tk:not([data-preview]) *, .tk:not([data-preview]) *::before { animation: none !important; transition: none !important; }
 }
 .tk[data-long="true"] .tk-couple .tk-names { font-size: clamp(2.2rem, 10vw, 3.8rem); }
 /* Pilihan kedua di sampul untuk HP dengan "Kurangi Gerakan" */

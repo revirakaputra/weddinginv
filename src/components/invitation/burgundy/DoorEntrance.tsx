@@ -108,7 +108,7 @@ export default function DoorEntrance(p: Props) {
     setOpened(e, cfg);
     setPlaying(true);
     const tl = gsap.timeline({ onComplete: finish });
-    if (reducedMotion()) tl.to(e.root, { autoAlpha: 0, duration: 0.8 }, 0.3);
+    if (p.token && reducedMotion()) tl.to(e.root, { autoAlpha: 0, duration: 0.8 }, 0.3);
     else cameraThrough(tl, e, cfg, 0.15);
     tlRef.current = tl;
     return () => {
@@ -122,7 +122,8 @@ export default function DoorEntrance(p: Props) {
     const T = cfg.timing;
     const tl = gsap.timeline({ onComplete: whole ? finish : undefined });
     openDoors(tl, e, cfg);
-    if (whole && reducedMotion()) {
+    // Pratinjau (tanpa token) selalu memutar animasi penuh; halaman tamu menghormati "kurangi gerakan".
+    if (whole && p.token && reducedMotion()) {
       tl.to(e.root, { autoAlpha: 0, duration: 0.8 }, T.doorsEnd);
     } else if (whole) {
       cameraThrough(tl, e, cfg, T.camera);

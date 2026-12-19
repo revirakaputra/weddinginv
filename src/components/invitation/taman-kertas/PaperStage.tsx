@@ -40,7 +40,7 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
 
   useEffect(() => {
     let cancelled = false;
-    setCalm(reducedMotion());
+    setCalm(!!token && reducedMotion());
     loading.current = SCENES[scene]().then((create) => {
       if (cancelled || !canvas.current) return;
       garden.current = create(canvas.current);
@@ -48,7 +48,7 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
       setStatus("ready");
     }).catch(() => { if (!cancelled) setStatus("failed"); });
     return () => { cancelled = true; garden.current?.dispose(); garden.current = null; };
-  }, [live, scene]);
+  }, [live, scene, token]);
 
   useEffect(() => {
     if (phase !== "open") return;
@@ -71,7 +71,9 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
     setPhase("opening");
     setError(false);
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const instant = reducedMotion() && submitter?.value !== "animasi";
+    // Halaman tamu menghormati pengaturan "kurangi gerakan" (pembukaan langsung, dengan tombol "Buka dengan animasi").
+    // Pratinjau (tanpa token: dashboard client, toko) selalu memutar animasi, karena tujuannya melihat desainnya.
+    const instant = !!token && reducedMotion() && submitter?.value !== "animasi";
     // Sinyal lambat: tunggu adegan selesai dimuat supaya pembukaannya tidak terlewat, paling lama 8 detik.
     const animation = Promise.race([loading.current, new Promise((done) => setTimeout(done, 8000))]).then(() => {
       opened.current = true;
@@ -105,7 +107,7 @@ export default function PaperStage({ scene = "taman-kertas", couple, salutation,
   const long = `${a}${b}`.length > 18;
   const label = <><span>{a}</span>{b && <> <span>&amp; {b}</span></>}</>; // Baris hanya patah di antara dua nama.
   return (
-    <div className={CLASS[scene]} lang={locale} data-long={long} data-phase={phase} data-status={status}>
+    <div className={CLASS[scene]} lang={locale} data-long={long} data-phase={phase} data-status={status} data-preview={token ? undefined : ""}>
       <section className="tk-hero" ref={hero}>
         <div className="tk-view">
           <canvas ref={canvas} aria-hidden="true" />
