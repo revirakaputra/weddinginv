@@ -23,6 +23,7 @@ import {
   addWish,
   listWishes,
   saveExtras,
+  themeOptions,
 } from "@/lib/services";
 import { salutation, normalizeWhatsapp, formatRupiah, formatTanggal } from "@/lib/format";
 import { routeUrl, validateMapsUrl } from "@/lib/maps";
@@ -294,5 +295,25 @@ describe("konten tambahan & ucapan", () => {
     await saveExtras(db, eventId, parseExtras({ wishesEnabled: false }));
     const g2 = await addGuests(db, eventId, [{ name: "Sinta", pax: 1 }]);
     expect(g2).toBeTruthy();
+  });
+});
+
+describe("tema pesanan", () => {
+  it("lets the seller set the theme on a manual order and change it later, and rejects unknown themes", async () => {
+    const created = await createOrder(db, {
+      coupleLabel: "Sari & Dimas", clientEmail: "sari.tema@contoh.test", packageCode: "potret", linkQuota: 10,
+      eventDate: "2027-05-01", idempotencyKey: "tema-1", theme: "panggung-cat-air", paid: true,
+    });
+    let ev = (await getEvent(db, created.eventId))!;
+    expect(ev.theme).toBe("panggung-cat-air");
+    expect(ev.payment_status).toBe("lunas");
+
+    await updateOrderConfig(db, ev.id, { packageCode: "potret", linkQuota: 10, activeUntil: ev.active_until, paymentStatus: "lunas", theme: "malam-lentera" });
+    ev = (await getEvent(db, created.eventId))!;
+    expect(ev.theme).toBe("malam-lentera");
+
+    await expect(updateOrderConfig(db, ev.id, { packageCode: "potret", linkQuota: 10, activeUntil: ev.active_until, paymentStatus: "lunas", theme: "tidak-ada" })).rejects.toThrow();
+    await expect(createOrder(db, { coupleLabel: "A & B", clientEmail: "ab@contoh.test", packageCode: "klasik", linkQuota: 5, eventDate: "2027-05-01", idempotencyKey: "tema-2", theme: "tidak-ada" })).rejects.toThrow();
+    expect((await themeOptions(db)).find((t) => t.code === "panggung-cat-air")).toBeTruthy();
   });
 });

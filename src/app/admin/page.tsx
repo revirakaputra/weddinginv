@@ -29,6 +29,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-bold text-ink">Dashboard &amp; clients</h1>
           <p className="text-sm text-stone-600">Clients are created automatically when they pay in the store.</p>
         </div>
+        <Link href="/admin/pesanan/baru" className="btn-primary">New order (paid elsewhere)</Link>
       </div>
 
       <SellerAnalytics report={report} orderFilters={{ q: sp.q, paket: sp.paket, status: sp.status }} />

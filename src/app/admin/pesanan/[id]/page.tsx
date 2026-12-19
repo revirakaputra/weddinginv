@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { getEvent, listGuests, listPackages } from "@/lib/services";
+import { getEvent, listGuests, listPackages, themeOptions } from "@/lib/services";
 import { eventStatus, formatJam, formatRupiah, formatTanggal, packageName, tzAbbr } from "@/lib/format";
 import { PackageBadge, StatusBadge } from "@/components/admin/Badges";
 import { OrderConfigForm, AccessLinkForm } from "./Forms";
@@ -18,6 +18,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
   const owner = (await db.get<{ email: string; name: string; has_pw: number }>("SELECT email, name, password_hash IS NOT NULL AS has_pw FROM users WHERE id = ?", ev.owner_user_id))!;
   const guests = await listGuests(db, id);
   const packages = (await listPackages(db)).map((p) => ({ code: p.code, name: packageName(p.code, "en") }));
+  const themes = await themeOptions(db);
   const co = await db.get<CheckoutRow>("SELECT * FROM checkouts WHERE event_id = ? AND status = 'paid'", id);
   const count = (f: (g: (typeof guests)[number]) => boolean) => guests.filter(f).length;
 
@@ -42,7 +43,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <p className="mb-4 text-sm text-stone-600">
             Price at order: {formatRupiah(ev.price_idr)} · Ends: <strong>{formatTanggal(ev.active_until, true, "en")}</strong>
           </p>
-          <OrderConfigForm eventId={ev.id} packages={packages} pkg={ev.package_code} quota={ev.link_quota} used={guests.length} activeUntil={ev.active_until} />
+          <OrderConfigForm eventId={ev.id} packages={packages} themes={themes} theme={ev.theme} pkg={ev.package_code} quota={ev.link_quota} used={guests.length} activeUntil={ev.active_until} />
         </section>
 
         <div className="space-y-6">

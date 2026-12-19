@@ -20,6 +20,8 @@ export async function createOrderAction(_: OrderState, fd: FormData): Promise<Or
   try {
     const res = await createOrder(await getDb(), {
       coupleLabel: values.couple ?? "",
+      theme: values.theme || undefined,
+      paid: true,
       clientEmail: values.email ?? "",
       packageCode: values.package ?? "",
       linkQuota: Number(values.quota),
@@ -51,6 +53,7 @@ export async function updateOrderAction(_: SimpleState, fd: FormData): Promise<S
       linkQuota: Number(fd.get("quota")),
       activeUntil: String(fd.get("activeUntil")),
       paymentStatus: "lunas",
+      theme: fd.has("theme") ? String(fd.get("theme")) : undefined,
     });
     revalidatePath(`/admin/pesanan/${id}`);
     revalidatePath("/admin");

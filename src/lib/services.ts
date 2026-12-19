@@ -54,6 +54,15 @@ export type EventRow = {
 export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air"] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === "string" && (THEMES as readonly string[]).includes(v);
+
+/** Nama tema untuk penjual: nama desain di katalog (slug = tema), atau kode tema bila tidak ada. */
+export async function themeOptions(db: Db) {
+  const rows = await db.all<{ slug: string; name: string }>(
+    `SELECT slug, name_en AS name FROM designs WHERE slug IN (${THEMES.map(() => "?").join(", ")})`, ...THEMES,
+  );
+  const names = new Map(rows.map((r) => [r.slug, r.name]));
+  return THEMES.map((code) => ({ code, name: names.get(code) || code }));
+}
 export type InvitationRow = {
   id: string;
   event_id: string;
@@ -175,6 +184,10 @@ export async function deleteAuthSession(db: Db, token: string) {
 // ---------- Pesanan / acara ----------
 export type CreateOrderInput = {
   coupleLabel: string;
+  /** Tema undangan; pesanan manual dari penjual (mis. dari Shopee). Bawaan: klasik. */
+  theme?: string;
+  /** Sudah dibayar di luar toko (pesanan manual dari penjual). */
+  paid?: boolean;
   clientEmail: string;
   clientName?: string;
   packageCode: string;
@@ -197,6 +210,8 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
   if (dup) return { eventId: dup.id, userId: dup.owner_user_id, newUser: false, duplicate: true };
 
   if (coupleLabel.length < 3) throw new AppError("Nama pasangan wajib diisi, misalnya “Rani & Arga”.", "Couple name is required, e.g. “Rani & Arga”.");
+  const theme = input.theme ?? "klasik";
+  if (!isTheme(theme)) throw new AppError("Tema tidak dikenal.", "Unknown theme.");
   if (!isEmail(email)) throw new AppError("Email client tidak valid.", "Invalid client email.");
   const pkg = await getPackage(db, input.packageCode);
   if (!pkg) throw new AppError("Pilih paket Klasik atau Potret.", "Choose the Classic or Portrait package.");
@@ -228,9 +243,9 @@ export async function createOrder(db: Database, input: CreateOrderInput): Promis
     }
     const eventId = newId();
     await t.run(
-      `INSERT INTO events (id, owner_user_id, package_code, price_idr, couple_label, bride_name, groom_name, event_date, event_time, link_quota, active_until, idempotency_key)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      eventId, user.id, pkg.code, pkg.price_idr, coupleLabel, bride ?? "", groom ?? "", input.eventDate || null, input.eventDate ? "10:00" : null, input.linkQuota, activeUntil, input.idempotencyKey,
+      `INSERT INTO events (id, owner_user_id, package_code, price_idr, couple_label, bride_name, groom_name, event_date, event_time, link_quota, active_until, idempotency_key, theme, payment_status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      eventId, user.id, pkg.code, pkg.price_idr, coupleLabel, bride ?? "", groom ?? "", input.eventDate || null, input.eventDate ? "10:00" : null, input.linkQuota, activeUntil, input.idempotencyKey, theme, input.paid ? "lunas" : "belum",
     );
     return { eventId, userId: user.id, newUser, duplicate: false };
   });
@@ -314,8 +329,9 @@ export async function monthlyUsage(db: Db, now = new Date(), period?: { start: s
 export async function updateOrderConfig(
   db: Database,
   eventId: string,
-  input: { packageCode: string; linkQuota: number; activeUntil: string; paymentStatus: string },
+  input: { packageCode: string; linkQuota: number; activeUntil: string; paymentStatus: string; theme?: string },
 ) {
+  if (input.theme !== undefined && !isTheme(input.theme)) throw new AppError("Tema tidak dikenal.", "Unknown theme.");
   const pkg = await getPackage(db, input.packageCode);
   if (!pkg) throw new AppError("Paket tidak dikenal.", "Unknown package.");
   if (!Number.isInteger(input.linkQuota) || input.linkQuota < 1 || input.linkQuota > 1000) throw new AppError("Kuota link harus 1–1000.", "Link quota must be 1–1000.");
@@ -333,6 +349,10 @@ export async function updateOrderConfig(
       "UPDATE events SET package_code = ?, link_quota = ?, active_until = ?, payment_status = ?, updated_at = ? WHERE id = ?",
       pkg.code, input.linkQuota, input.activeUntil, input.paymentStatus, nowIso(), eventId,
     );
+    // Hanya penjual yang memanggil fungsi ini (lihat app/admin/actions.ts). Gaya desain studio dilepas bila tema diganti.
+    if (r.changes > 0 && input.theme !== undefined) {
+      await t.run("UPDATE events SET theme = ?, design_style = CASE WHEN theme = ? THEN design_style ELSE NULL END WHERE id = ?", input.theme, input.theme, eventId);
+    }
     if (r.changes === 0) throw new AppError("Pesanan tidak ditemukan.", "Order not found.");
   });
 }
@@ -598,11 +618,6 @@ export async function setUserLocale(db: Db, userId: string, locale: string) {
 export async function setInvitationLocale(db: Db, eventId: string, locale: string) {
   if (!isLocale(locale)) throw new AppError("Bahasa tidak dikenal.", "Unknown language.");
   await db.run("UPDATE events SET invitation_locale = ?, updated_at = ? WHERE id = ?", locale, nowIso(), eventId);
-}
-
-export async function setTheme(db: Db, eventId: string, theme: string) {
-  if (!isTheme(theme)) throw new AppError("Tema tidak dikenal.", "Unknown theme.");
-  await db.run("UPDATE events SET theme = ?, updated_at = ? WHERE id = ?", theme, nowIso(), eventId);
 }
 
 // ---------- Konten tambahan, musik, ucapan ----------
