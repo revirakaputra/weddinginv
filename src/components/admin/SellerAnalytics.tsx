@@ -36,6 +36,56 @@ function StatsList({ stats }: { stats: readonly (readonly [label: string, value:
 }
 
 type Report = Awaited<ReturnType<typeof sellerAnalytics>>;
+
+function MonthComparison({ report }: { report: Report }) {
+  const { traffic, previousTraffic, sales, previousSales, periods, designs } = report;
+  const selected = labelMonth(periods.selected.month);
+  const previous = labelMonth(periods.previous.month);
+  const partial = periods.current.month === periods.selected.month;
+  const rows = [
+    ["Store visitors", traffic.visitors, previousTraffic.visitors],
+    ["Preview visitors", traffic.previews, previousTraffic.previews],
+    ["Checkout visitors", traffic.checkoutVisitors, previousTraffic.checkoutVisitors],
+  ] as const;
+  const peak = Math.max(1, ...rows.flatMap(([, a, b]) => [a, b]));
+  const difference = sales.revenue - previousSales.revenue;
+  const leader = designs[0];
+  return (
+    <section className="card min-w-0 p-4" aria-labelledby="sales-funnel">
+      <h3 id="sales-funnel" className="font-semibold text-ink">Visitors by stage</h3>
+      <div className="my-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-stone-700">
+        {[selected, previous].map((label, i) => (
+          <span key={label} className="flex items-center gap-2">
+            <span className={i ? "size-3 rounded-sm bg-stone-400" : "size-3 rounded-sm bg-olive-700"} />
+            {label}{!i && partial && " to date"}
+          </span>
+        ))}
+      </div>
+      {rows.map(([label, current, prior]) => (
+        <div key={label} className="mb-3 text-sm">
+          <p className="font-medium text-ink">{label}</p>
+          {[current, prior].map((value, i) => (
+            <div key={i} className="flex items-center gap-3 text-xs tabular-nums">
+              <span className="flex-1 rounded-sm bg-stone-100" aria-hidden="true">
+                <span className={i ? "block h-2 rounded-sm bg-stone-400" : "block h-2 rounded-sm bg-olive-700"}
+                  style={{ width: (100 * value / peak) + "%" }} />
+              </span>
+              <span className="min-w-12 text-right"><span className="sr-only">{i ? previous : selected} </span>{count.format(value)}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p className="text-xs text-stone-600">Unique browsers per stage. Visitors can skip stages.</p>
+      <div className="mt-4 space-y-1 border-t border-stone-200 pt-3 text-sm text-ink">
+        <p>Revenue {partial && "so far "}{difference === 0 ? "matches" :
+          "is " + formatRupiah(Math.abs(difference)) + (difference > 0 ? " above" : " below")} the full {previous} total.</p>
+        {leader?.paid > 0 && <p>{leader.name} {designs[1]?.paid === leader.paid ? "shares the lead" : "leads"} with {count.format(leader.paid)} paid {leader.paid === 1 ? "order" : "orders"}.</p>}
+        {report.checkouts.started > 0 && <p>{count.format(report.checkouts.paid)} of {count.format(report.checkouts.started)} checkouts started in {selected} were paid.</p>}
+      </div>
+    </section>
+  );
+}
+
 const dayLabel = (day: string) => String(Number(day.slice(8)));
 
 /** Satu batang per hari; tinggi relatif terhadap max agar desain bisa dibandingkan. */
@@ -140,8 +190,8 @@ export default function SellerAnalytics({ report, orderFilters }: {
     <section aria-labelledby="analytics-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="analytics-heading" className="text-lg font-semibold text-ink">Monthly analytics</h2>
-          <p className="text-sm text-stone-600">{selectedMonth} · Asia/Jakarta</p>
+          <h2 id="analytics-heading" className="text-lg font-semibold text-ink">Monthly overview</h2>
+          <p className="text-sm text-stone-600">{selectedMonth}{periods.selected.month === periods.current.month && " to date"} | Asia/Jakarta</p>
         </div>
         <Form action="/admin" className="flex flex-wrap items-end gap-2">
           {Object.entries(orderFilters).map(([key, value]) => value && <input type="hidden" key={key} name={key} value={value} />)}
@@ -155,7 +205,7 @@ export default function SellerAnalytics({ report, orderFilters }: {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <RevenueCard allTime={report.lifetime.revenue} currentMonth={report.currentSales.revenue} monthLabel={labelMonth(periods.current.month)} />
+        <RevenueCard allTime={report.lifetime.revenue} key={periods.selected.month} selectedRevenue={sales.revenue} monthLabel={selectedMonth} />
         <Metric label="Paid orders" value={count.format(sales.orders)} detail={comparison(count.format(previousSales.orders))} />
         <Metric label="Showcase visitors" value={count.format(traffic.visitors)}
           detail={`${comparison(count.format(previousTraffic.visitors))} · ${count.format(report.lifetimeTraffic)} since tracking began`} />
@@ -166,6 +216,7 @@ export default function SellerAnalytics({ report, orderFilters }: {
       </div>
 
       <div className="grid items-start gap-3 lg:grid-cols-2">
+        <MonthComparison report={report} />
         <section className="card p-4" aria-labelledby="top-designs">
           <h3 id="top-designs" className="font-semibold text-ink">Top 5 designs</h3>
           <p className="mt-1 text-xs text-stone-600">Ranked by paid orders, then preview visitors.</p>
@@ -191,20 +242,6 @@ export default function SellerAnalytics({ report, orderFilters }: {
               ))}
             </ol>
           )}
-        </section>
-
-        <section className="card p-4" aria-labelledby="sales-funnel">
-          <h3 id="sales-funnel" className="font-semibold text-ink">Purchase funnel</h3>
-          <StatsList stats={[
-            ["Showcase visitors", count.format(traffic.visitors)],
-            ["Preview visitors", count.format(traffic.previews)],
-            ["Checkout visitors", count.format(traffic.checkoutVisitors)],
-            ["Checkout attempts submitted", count.format(checkouts.started)],
-            ["Paid orders this month", count.format(sales.orders)],
-          ]} />
-          <p className="text-xs text-stone-600">
-            Visitor counts are unique browsers for each stage. Visits from before tracking began are unavailable.
-          </p>
         </section>
 
         <section className="card p-4" aria-labelledby="package-summary">
