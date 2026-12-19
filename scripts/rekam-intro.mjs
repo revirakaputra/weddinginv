@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 const [base = "http://localhost:3000", ...only] = process.argv.slice(2);
 // Lama perekaman setelah tombol ditekan (detik); bila lebih panjang dari klip, dipercepat.
-const DESIGNS = { klasik: 5, burgundy: 7, "tirai-beludru": 6, "taman-pegunungan": 6.5, minangkabau: 4.6, "sakura-fuji": 4.4, "taman-kertas": 5.6, "malam-lentera": 6, "gapura-bali": 5.8, "wayang-kulit": 5.7 };
+const DESIGNS = { klasik: 5, burgundy: 7, "tirai-beludru": 6, "taman-pegunungan": 6.5, minangkabau: 4.6, "sakura-fuji": 4.4, "taman-kertas": 5.6, "malam-lentera": 6, "gapura-bali": 5.8, "wayang-kulit": 5.7, "panggung-cat-air": 5 };
 const FPS = 24, SECONDS = 5, HOLD = 0.5, FADE = 8, W = 480, H = 600;
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

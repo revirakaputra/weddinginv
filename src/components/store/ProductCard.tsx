@@ -5,8 +5,8 @@ import { SF } from "@/lib/i18n/storefront";
 import DesignArt from "./DesignArt";
 import IntroClip from "./IntroClip";
 
-// Desain yang punya public/themes/<slug>/intro.mp4 (dibuat dengan scripts/rekam-intro.mjs).
-const INTROS = new Set(["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit"]);
+// Desain yang punya public/themes/<slug>/intro.mp4 (dibuat dengan scripts/rekam-intro.mjs; Panggung Cat Air dengan scripts/assets/panggung-intro.mjs).
+const INTROS = new Set(["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air"]);
 const NEW_DAYS = 30;
 export const isNew = (d: Design, now = Date.now()) => !!d.publishedAt && now - Date.parse(d.publishedAt) < NEW_DAYS * 86400000;
 
