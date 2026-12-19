@@ -29,7 +29,8 @@ const Stage3D = forwardRef<Stage3DHandle, { start: "closed" | "open"; date?: str
       let seen: IntersectionObserver | undefined;
       if (new URLSearchParams(location.search).has("2d")) return; // untuk membandingkan dengan versi 2D
       import("./stage3d").then(({ canRun3D, createPanggung3D }) => {
-        if (cancelled || !canRun3D()) return;
+        // Tidak berpindah ke 3D bila tamu sudah menekan Buka Undangan dan versi 2D sedang membuka tirai.
+        if (cancelled || !canRun3D() || host.classList.contains("pg-opening")) return;
         try {
           stage.current = createPanggung3D(el, { start, date });
         } catch {

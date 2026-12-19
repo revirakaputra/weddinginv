@@ -203,6 +203,23 @@ def fabric(w, h, folds_hint=0):
     return finish(col, np.ones((h, w), np.float32), w, h)
 
 
+def paper(w=768, h=768):
+    """Kertas cat air krem untuk latar bagian isi: butiran halus, noda lembut, bisa diulang tanpa sambungan terlihat."""
+    base = np.array([0.965, 0.925, 0.86])
+    n = 0.03 * smooth_noise(w, h, 90) + 0.02 * smooth_noise(w, h, 22) + 0.018 * smooth_noise(w, h, 2.2)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    weave = np.sin((xx + yy) * 2 * np.pi / (w / 96)) * np.sin((xx - yy) * 2 * np.pi / (w / 80)) * 0.012
+    col = base * (1 + n + weave)[..., None]
+    # Supaya bisa diulang: campur dengan dirinya yang digeser setengah, memakai bobot yang hilang di tepi.
+    wx = np.sin(np.pi * xx / w) ** 2
+    wy = np.sin(np.pi * yy / h) ** 2
+    wgt = (wx * wy)[..., None]
+    shifted = np.roll(np.roll(col, h // 2, 0), w // 2, 1)
+    col = col * wgt + shifted * (1 - wgt)
+    rgb = (np.clip(col, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(rgb, "RGB")
+
+
 def save(img, name, size=None):
     if size:
         img = img.resize(size, Image.LANCZOS)
@@ -215,3 +232,4 @@ save(center_curtain(1125, 2000), "tirai", (900, 1600))
 save(side_drape(500, 2000), "tirai-samping", (400, 1600))
 save(valance(1350, 450), "lambrekin", (1080, 360))
 save(fabric(1024, 1024), "kain-3d", (768, 768))
+save(paper(), "kertas")

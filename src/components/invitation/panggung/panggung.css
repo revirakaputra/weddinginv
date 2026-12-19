@@ -147,10 +147,57 @@
 .pg-on .pg-velvet.pg-in .pg-letters > span { animation: pg-letter .7s calc(2.9s + var(--d)) ease-out both; }
 .pg-velvet .pg-locket { animation: pg-swing 3.2s ease-in-out infinite alternate; }
 
-/* ---------- Rincian acara dan bagian lain ---------- */
-.pg-info { padding: 3.2rem 1.4rem; background: var(--pg-paper); }
-.theme-panggung .paper { background: var(--pg-paper); }
-.theme-panggung .paper h2 { color: var(--pg-red); }
+/* ---------- Rincian acara dan bagian lain: gaya panggung cat air ----------
+   Bagian-bagian ini dipakai bersama semua tema, jadi di sini hanya tampilannya yang diubah. */
+.theme-panggung :is(.pg-welcome, .pg-info, .paper) {
+  background: url('/themes/panggung-cat-air/kertas.webp') center top / 384px repeat, var(--pg-paper);
+}
+.pg-info, .theme-panggung .paper { position: relative; }
+/* Lambrekin kecil di atas tiap kelompok, seolah setiap bagian adalah babak baru di panggung. */
+.pg-info::before, .theme-panggung .paper::before {
+  content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; aspect-ratio: 3 / 1; max-height: 7.5rem;
+  background: url('/themes/panggung-cat-air/lambrekin.webp') center top / 100% auto no-repeat; pointer-events: none;
+}
+.pg-info { padding: 7rem 1.4rem 3.2rem; }
+.theme-panggung .paper { padding-top: 5.5rem; }
+/* Bingkai dalam: garis merah tipis dan emas, menggantikan bingkai emas umum. */
+.theme-panggung .paper > div:first-child { inset: .7rem !important; border: 1px solid #b8934866 !important; border-radius: 2px !important; outline: 1px solid #7d162633; outline-offset: -5px; }
+/* Judul bagian ditulis dengan huruf kaligrafi merah. */
+.theme-panggung .paper section > h2 { font: 400 clamp(2.2rem, 9vw, 2.8rem)/1.15 "Panggung Script", cursive !important; color: var(--pg-red) !important; font-style: normal !important; }
+.theme-panggung .gold-rule { background: linear-gradient(90deg, transparent, #b8934899, transparent) !important; }
+.theme-panggung .paper section :is([class*="text-olive-8"], [class*="text-olive-7"]) { color: var(--pg-red) !important; }
+.theme-panggung :is(.pg-info, .paper) :is([class*="text-ink"]) { color: var(--pg-ink) !important; }
+/* Kotak-kotak (tamu, hitung mundur, rekening, ucapan) jadi kartu kertas dengan tepi bergerigi halus. */
+.theme-panggung :is(.pg-info, .paper) :is([class*="rounded-xl"][class*="border-gold"], [class*="rounded-2xl"][class*="border-gold"]) {
+  border-radius: 3px !important; border: 1px solid #c9a86d !important;
+  background: #fffaf2cc !important;
+  box-shadow: 0 1px 0 #fff inset, 0 8px 18px -12px #5a1c1c55, 0 0 0 4px #fffaf280, 0 0 0 5px #7d162622;
+}
+.theme-panggung .paper [role="timer"] > div { position: relative; }
+.theme-panggung .paper [role="timer"] p:first-child { font-family: "Cormorant Garamond", Georgia, serif !important; color: var(--pg-red) !important; }
+/* Tombol utama: beludru merah; tombol garis: merah di atas kertas. */
+.theme-panggung :is(.pg-info, .paper) [class*="bg-olive-6"] {
+  background: linear-gradient(#8e1d2d, #6b1220) !important; color: #fbefe3 !important; border-radius: 2px !important;
+  box-shadow: 0 2px 0 #4a0a14, 0 10px 18px -10px #4a0a14aa; letter-spacing: .06em;
+}
+.theme-panggung :is(.pg-info, .paper) [class*="bg-olive-6"]:hover { background: linear-gradient(#9b2333, #74152a) !important; }
+.theme-panggung :is(.pg-info, .paper) :is(a, button)[class*="border-gold-500"] {
+  border-color: #7d1626 !important; color: #7d1626 !important; border-radius: 2px !important; background: #fffaf2b3 !important;
+}
+.theme-panggung :is(.pg-info, .paper) [class*="bg-olive-50"] { background: #fbeee6 !important; border-color: #d9a9a0 !important; }
+.theme-panggung :is(.pg-info, .paper) textarea { border-radius: 3px !important; border-color: #c9a86d !important; background: #fffaf2 !important; }
+.theme-panggung :is(.pg-info, .paper) textarea:focus { border-color: var(--pg-red) !important; box-shadow: 0 0 0 3px #7d162633 !important; }
+.theme-panggung .paper ol[class*="border-l"] { border-color: #b8934899 !important; }
+.theme-panggung .paper ol li > span[class*="rounded-full"] { border-color: var(--pg-red) !important; background: #fffaf2 !important; }
+/* Penanda kecil berbentuk hati di antara bagian. */
+.theme-panggung .paper section + section::before {
+  content: ""; display: block; width: 1.1rem; height: 1rem; margin: -2.2rem auto 1.4rem;
+  background: var(--pg-red); opacity: .55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 92C18 68 3 50 3 30 3 15 14 5 27 5c10 0 18 6 23 15C55 11 63 5 73 5c13 0 24 10 24 25 0 20-15 38-47 62z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 92C18 68 3 50 3 30 3 15 14 5 27 5c10 0 18 6 23 15C55 11 63 5 73 5c13 0 24 10 24 25 0 20-15 38-47 62z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Tombol musik: bulat merah beludru. */
+.theme-panggung button[class*="fixed"][class*="bottom-4"] { background: #7d1626 !important; color: #fbefe3 !important; border-color: #b89348 !important; }
 .pg-on .pg-info:not(.pg-in) { opacity: 0; }
 .pg-on .pg-info.pg-in { animation: pg-rise .8s ease-out both; }
 

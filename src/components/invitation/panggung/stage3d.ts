@@ -319,7 +319,8 @@ export function createPanggung3D(canvas: HTMLCanvasElement, { start, date }: { s
   }
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
-  const visibility = new IntersectionObserver(([e]) => setRunning(e.isIntersecting));
+  // Gerak tetap berjalan selama pembukaan berlangsung, walau browser sempat melaporkan kanvas tidak terlihat.
+  const visibility = new IntersectionObserver(([e]) => setRunning(e.isIntersecting || tweens.length > 0));
   visibility.observe(canvas);
   const move = (e: PointerEvent) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = 1 - (e.clientY / innerHeight) * 2; };
   addEventListener("pointermove", move, { passive: true });
@@ -328,8 +329,12 @@ export function createPanggung3D(canvas: HTMLCanvasElement, { start, date }: { s
   return {
     open(done) {
       const t = state.time;
+      let finished = false;
+      const finish = () => { if (finished) return; finished = true; clearTimeout(guard); done(); };
+      // Pengaman: bila browser menahan animasi (tab di belakang, perangkat sibuk), pembukaan tetap selesai.
+      const guard = setTimeout(() => { tweens = []; state.slide = state.lift = 1; draw(); finish(); }, 3200);
       tweens.push({ key: "slide", from: state.slide, to: 1, at: t + 0.15, dur: 1.5 });
-      tweens.push({ key: "lift", from: state.lift, to: 1, at: t + 0.3, dur: 1.9, done });
+      tweens.push({ key: "lift", from: state.lift, to: 1, at: t + 0.3, dur: 1.9, done: finish });
       setRunning(true);
     },
     carry() {
