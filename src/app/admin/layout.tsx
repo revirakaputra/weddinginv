@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { logoutAction } from "@/app/masuk/actions";
+import { getDb } from "@/lib/db";
+import { sellerUnread } from "@/lib/chat";
+import SellerChatNotifier from "@/components/chat/SellerChatNotifier";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
+  const unread = (await sellerUnread(await getDb())).total;
   return (
     <div className="min-h-screen bg-stone-50">
       <header className="sticky top-0 z-20 border-b border-olive-800 bg-olive-800 text-ivory-50">
@@ -16,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
           <nav className="flex gap-4 text-sm" aria-label="Seller menu">
             <Link href="/admin" className="hover:underline">Dashboard</Link>
+            <SellerChatNotifier initial={unread} />
             <Link href="/admin/desain" className="hover:underline">Designs</Link>
             <Link href="/admin/toko" className="hover:underline">Store &amp; promo</Link>
             <a href="/" target="_blank" className="hover:underline">View store ↗</a>

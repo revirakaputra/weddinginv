@@ -15,6 +15,7 @@ export type PackageRow = {
   allows_photo: number;
   default_quota: number;
   default_active_days_after_event: number;
+  allows_chat?: number;
 };
 export type EventRow = {
   id: string;

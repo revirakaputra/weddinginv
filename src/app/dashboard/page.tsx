@@ -15,6 +15,7 @@ import { photoUrl } from "@/lib/view";
 import EventForm from "@/components/dashboard/EventForm";
 import PhotoManager from "@/components/dashboard/PhotoManager";
 import { selectEventAction } from "./actions";
+import ChatBox from "@/components/chat/ChatBox";
 
 export async function generateMetadata() {
   return { title: dashT((await currentLocale())).metaTitle.event };
@@ -66,6 +67,20 @@ export default async function AcaraSaya() {
       </div>
 
       <ThemePicker value={event.theme} />
+
+      {pkg.allows_chat ? (
+        <section className="card space-y-3 p-5" aria-labelledby="chat-title">
+          <div>
+            <h2 id="chat-title" className="font-bold text-ink">{l === "en" ? "Chat with the seller" : "Chat dengan penjual"}</h2>
+            <p className="text-sm text-stone-600">{l === "en" ? "Ask anything about your invitation." : "Tanyakan apa saja tentang undangan Anda."}</p>
+          </div>
+          <ChatBox eventId={event.id} role="client" className="h-96"
+            hint={l === "en" ? "This chat is answered during working hours, 09:00–17:00 WIB." : "Chat ini akan dibalas pada jam kerja, 09.00–17.00 WIB."}
+            labels={l === "en"
+              ? { placeholder: "Write a message…", send: "Send", sending: "Sending…", empty: "No messages yet.", me: "You", them: "Seller", failed: "The message could not be sent. Try again." }
+              : { placeholder: "Tulis pesan…", send: "Kirim", sending: "Mengirim…", empty: "Belum ada pesan.", me: "Anda", them: "Penjual", failed: "Pesan gagal terkirim. Coba lagi." }} />
+        </section>
+      ) : null}
       <InvitationLanguage value={event.invitation_locale} />
       <MusicManager mode={event.music_mode} hasCustom={!!event.music_path} previewUrl={musicUrl(event)} />
 
