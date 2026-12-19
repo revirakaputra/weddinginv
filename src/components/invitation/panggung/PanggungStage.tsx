@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { activateInvitationAction, openInvitationAction } from "@/app/u/actions";
 import { guestT } from "@/lib/i18n/guest";
 import type { Locale } from "@/lib/format";
+import Stage3D, { type Stage3DHandle } from "./Stage3D";
 
 export const MEDIA = "/themes/panggung-cat-air";
 
@@ -77,6 +78,7 @@ export default function PanggungEntrance({ couple, salutation, locale, token, ch
   const [error, setError] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef(false);
+  const three = useRef<Stage3DHandle>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   async function open(event: FormEvent<HTMLFormElement>) {
@@ -85,7 +87,9 @@ export default function PanggungEntrance({ couple, salutation, locale, token, ch
     pending.current = true;
     setPhase("opening");
     setError(false);
-    const curtain = new Promise<void>((resolve) => { timer.current = setTimeout(resolve, OPEN_MS); });
+    const curtain = three.current?.ready()
+      ? three.current.open()
+      : new Promise<void>((resolve) => { timer.current = setTimeout(resolve, OPEN_MS); });
     try {
       const [activation] = await Promise.all([token ? activateInvitationAction(token) : null, curtain]);
       if (token) {
@@ -106,6 +110,7 @@ export default function PanggungEntrance({ couple, salutation, locale, token, ch
   return (
     <div className={`pg-cover ${phase === "opening" ? "pg-opening" : ""}`}>
       <Scene />
+      <Stage3D ref={three} start="closed" />
       <div className="pg-curtain" aria-hidden="true" />
       <Sides />
       <Valance />

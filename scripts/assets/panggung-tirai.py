@@ -194,6 +194,15 @@ def valance(w=1080, h=360):
     return img
 
 
+def fabric(w, h, folds_hint=0):
+    """Kain polos untuk versi 3D: hanya warna, sapuan kuas, dan tekstur krayon. Lipatannya dibuat oleh bentuk 3D."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = 0.55 + 0.1 * smooth_noise(w, h, 160) + 0.06 * streaks(w, h, 90, 40)
+    col = SHADOW * (1 - v[..., None]) + BASE * v[..., None]
+    col = col + (LIGHT - col) * np.clip(streaks(w, h, 90, 18) * 0.7 + smooth_noise(w, h, 70) * 0.6 - 0.2, 0, 1)[..., None] * 0.35
+    return finish(col, np.ones((h, w), np.float32), w, h)
+
+
 def save(img, name, size=None):
     if size:
         img = img.resize(size, Image.LANCZOS)
@@ -205,3 +214,4 @@ def save(img, name, size=None):
 save(center_curtain(1125, 2000), "tirai", (900, 1600))
 save(side_drape(500, 2000), "tirai-samping", (400, 1600))
 save(valance(1350, 450), "lambrekin", (1080, 360))
+save(fabric(1024, 1024), "kain-3d", (768, 768))

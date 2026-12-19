@@ -28,6 +28,11 @@
 .pg-shrub-r { right: 18.5%; scale: -1 1; animation-delay: -3s; }
 .pg-valance { position: absolute; z-index: 6; top: 0; left: 0; width: 100%; pointer-events: none; }
 
+/* ---------- Versi 3D: kanvas di atas gambar 2D; gambar 2D disembunyikan setelah 3D siap ---------- */
+.pg-canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.pg-3d > .pg-canvas { opacity: 1; }
+.pg-3d > :is(.pg-scene, .pg-curtain, .pg-side, .pg-valance, .pg-banner) { visibility: hidden; }
+
 /* ---------- Sampul: tirai tertutup + kartu tamu ---------- */
 .pg-cover { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; background: #e9dbc0; }
 .pg-cover .pg-scene, .pg-stage .pg-scene { z-index: 0; }

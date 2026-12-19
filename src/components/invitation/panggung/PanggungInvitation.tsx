@@ -4,6 +4,7 @@ import { GUEST_EXTRA } from "@/lib/i18n/guestExtra";
 import { InfoBlock, MoreSections, names, type InvitationData } from "../InvitationView";
 import MusicPlayer from "../MusicPlayer";
 import PanggungEntrance, { Letters, MEDIA, PanggungMotion, Scene, Sides, Valance } from "./PanggungStage";
+import Stage3D from "./Stage3D";
 import "./panggung.css";
 
 // Kalimat khusus tema ini (ditulis sendiri untuk Panggung Cat Air).
@@ -60,6 +61,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
     <PanggungMotion>
       <header className="pg-stage" data-pg>
         <Scene />
+        <Stage3D start="open" date={date} carryDelay={3.9} />
         <Sides />
         <Valance />
         <div className="pg-copy">
