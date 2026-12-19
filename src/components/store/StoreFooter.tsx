@@ -17,7 +17,7 @@ export default async function StoreFooter({ locale }: { locale: Locale }) {
   ].filter(Boolean) as { href: string; label: string }[];
   const legal = [pick(sf.privacy, locale) && ["/kebijakan-privasi", t.footer.privacy], pick(sf.terms, locale) && ["/syarat", t.footer.terms]].filter(Boolean) as string[][];
   return (
-    <footer className="mt-24 border-t sf-rule">
+    <footer className="sf-glow mt-28">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="sf-display text-3xl">{STORE[locale].brand}</p>
@@ -48,7 +48,7 @@ export default async function StoreFooter({ locale }: { locale: Locale }) {
           </div>
         )}
       </div>
-      <div className="mx-auto max-w-7xl border-t sf-rule px-5 py-5 text-xs text-stone-600">
+      <div className="mx-auto max-w-7xl px-5 pb-8 pt-2 text-center text-xs text-stone-600">
         © {new Date().getFullYear()} {STORE[locale].brand}. {t.footer.rights} {t.footer.payment}
       </div>
     </footer>

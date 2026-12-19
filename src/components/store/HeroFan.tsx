@@ -16,7 +16,7 @@ export default function HeroFan({ designs }: { designs: Pick<Design, "slug" | "t
       {cards.map((d, k) => (
         <div key={d.slug} className="sf-plate col-start-1 row-start-1 w-[46%] max-w-[15rem]"
           style={{ "--fx": spread[k].fx, "--fy": spread[k].fy, "--fr": spread[k].fr, zIndex: spread[k].z, animationDelay: `${0.15 + k * 0.08}s` } as React.CSSProperties}>
-          <div className="aspect-[4/5] overflow-hidden bg-ivory-100"><DesignArt design={d} eager /></div>
+          <div className="aspect-[4/5]"><DesignArt design={d} eager /></div>
         </div>
       ))}
     </div>

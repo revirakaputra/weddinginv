@@ -42,7 +42,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     const s = p.toString();
     return `/desain${s ? `?${s}` : ""}`;
   };
-  const chip = (active: boolean) => `inline-flex items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-sm ${active ? "border-olive-800 bg-olive-800 text-ivory-50" : "border-olive-800/20 text-stone-700 hover:border-olive-800/60"}`;
+  const chip = (active: boolean) => `inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors ${active ? "bg-olive-800 text-ivory-50" : "bg-white/60 text-stone-700 ring-1 ring-olive-800/10 hover:bg-white"}`;
 
   const Filters = (
     <div className="space-y-5">
@@ -88,24 +88,24 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         <nav aria-label="Breadcrumb" className="text-sm text-stone-600">
           <ol className="flex gap-2"><li><Link href="/" className="hover:underline">{c.home}</Link></li><li aria-hidden>/</li><li aria-current="page" className="text-ink">{c.title}</li></ol>
         </nav>
-        <h1 className="sf-display mt-3 border-b sf-rule pb-5 text-5xl sm:text-6xl">{c.title}</h1>
+        <h1 className="sf-display mt-4 text-center text-5xl sm:text-6xl">{c.title}</h1>
 
-        <form action="/desain" role="search" className="mt-6 flex max-w-2xl gap-2">
+        <form action="/desain" role="search" className="mx-auto mt-8 flex max-w-2xl gap-2">
           {sp.kategori && <input type="hidden" name="kategori" value={sp.kategori} />}
           {sp.warna && <input type="hidden" name="warna" value={sp.warna} />}
           {sp.paket && <input type="hidden" name="paket" value={sp.paket} />}
           {sp.urut && <input type="hidden" name="urut" value={sp.urut} />}
           <label htmlFor="cari" className="sr-only">{c.search}</label>
           <div className="relative flex-1">
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-            <input id="cari" name="q" type="search" defaultValue={q} placeholder={c.search} autoFocus={sp.fokus === "1"} className="input rounded-[3px] border-olive-800/25 bg-[#fffdf7] pl-10" />
+            <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+            <input id="cari" name="q" type="search" defaultValue={q} placeholder={c.search} autoFocus={sp.fokus === "1"} className="input rounded-full border-0 bg-white/80 py-3 pl-11 shadow-[0_14px_30px_-22px_rgba(74,52,30,0.5)] ring-1 ring-olive-800/10" />
           </div>
           <button className="btn-ink !py-2.5">{c.searchBtn}</button>
         </form>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[15rem_1fr]">
           <aside className="hidden lg:block">{Filters}</aside>
-          <details className="border-y sf-rule py-3 lg:hidden">
+          <details className="rounded-[1.5rem] bg-white/60 px-5 py-4 lg:hidden">
             <summary className="cursor-pointer font-semibold text-ink">{c.filters}{filtered ? " •" : ""}</summary>
             <div className="mt-4">{Filters}</div>
           </details>
@@ -119,7 +119,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
                 {sp.warna && <input type="hidden" name="warna" value={sp.warna} />}
                 {sp.paket && <input type="hidden" name="paket" value={sp.paket} />}
                 <label htmlFor="urut" className="text-sm text-stone-600">{c.sort}</label>
-                <AutoSubmitSelect id="urut" name="urut" defaultValue={res.sort} className="input w-auto rounded-[3px] border-olive-800/25 bg-[#fffdf7] py-1.5 text-sm">
+                <AutoSubmitSelect id="urut" name="urut" defaultValue={res.sort} className="input w-auto rounded-full border-0 bg-white/80 py-1.5 text-sm ring-1 ring-olive-800/10">
                   {sorts.map((s) => <option key={s} value={s}>{c.sorts[s]}</option>)}
                 </AutoSubmitSelect>
                 <noscript><button className="btn-secondary btn-sm">{c.apply}</button></noscript>
@@ -127,15 +127,15 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
             </div>
 
             {designs.length === 0 ? (
-              <p className="border-y sf-rule py-14 text-center text-stone-600">{c.empty}</p>
+              <p className="rounded-[2rem] bg-white/50 px-6 py-14 text-center text-stone-600">{c.empty}</p>
             ) : res.total === 0 ? (
-              <div className="border-y sf-rule py-14 text-center">
+              <div className="rounded-[2rem] bg-white/50 px-6 py-14 text-center">
                 <p className="font-semibold text-ink">{c.noResults}</p>
                 <p className="mt-1 text-sm text-stone-600">{c.noResultsBody}</p>
                 <Link href="/desain" className="btn-line mt-5">{c.reset}</Link>
               </div>
             ) : (
-              <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 md:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-12 sm:gap-x-8 md:grid-cols-3 xl:grid-cols-4">
                 {res.items.map((d) => <li key={d.slug}><ProductCard d={d} locale={locale} now={now} /></li>)}
               </ul>
             )}

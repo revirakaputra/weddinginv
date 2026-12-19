@@ -63,7 +63,7 @@ export default async function DesignDetail({ params, searchParams }: { params: P
             <p className="mt-3 text-sm text-stone-600">
               {[categoryLabel(design.category, locale), ...design.colors.map((c) => colorLabel(c, locale))].join(" · ")}
             </p>
-            {design.description && <p className="mt-5 max-w-[60ch] border-t sf-rule pt-5 leading-relaxed text-stone-700">{design.description}</p>}
+            {design.description && <p className="mt-6 max-w-[60ch] leading-relaxed text-stone-700">{design.description}</p>}
 
             <PackagePicker
               locale={locale}
@@ -77,9 +77,9 @@ export default async function DesignDetail({ params, searchParams }: { params: P
         </div>
 
         {related.length > 0 && (
-          <section aria-labelledby="terkait" className="mt-24">
-            <h2 id="terkait" className="sf-display mb-8 border-b sf-rule pb-4 text-[2.1rem] sm:text-[2.75rem]">{t.detail.related}</h2>
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 lg:grid-cols-4">
+          <section aria-labelledby="terkait" className="mt-28">
+            <span className="sf-sprig mb-4" aria-hidden /><h2 id="terkait" className="sf-display mb-10 text-center text-[2.4rem] sm:text-[3.25rem]">{t.detail.related}</h2>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
               {related.map((d) => <li key={d.slug}><ProductCard d={d} locale={locale} now={Date.now()} /></li>)}
             </ul>
           </section>

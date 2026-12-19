@@ -38,7 +38,7 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
     <section
       aria-roledescription="carousel"
       aria-label="Banner"
-      className="relative overflow-hidden border-y sf-rule"
+      className="sf-glow relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -57,7 +57,7 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
         {slides.map((s, k) => (
           <div key={s.key} role="group" aria-roledescription="slide" aria-label={`${k + 1} / ${n}`} aria-hidden={k !== i} inert={k !== i} className="grid w-full shrink-0 items-center gap-10 px-1 py-10 sm:px-4 md:grid-cols-[1.05fr_1fr] md:py-16 lg:py-20">
             <div className="order-2 text-center md:order-1 md:text-left">
-              <h2 className="sf-display mx-auto max-w-[14ch] text-[2.6rem] sm:text-6xl md:mx-0 lg:text-[4.5rem]">{s.title}</h2>
+              <h2 className="sf-display mx-auto max-w-[13ch] text-[2.9rem] sm:text-6xl md:mx-0 lg:text-[5rem]">{s.title}</h2>
               {s.body && <p className="mx-auto mt-5 max-w-[42ch] text-[1.05rem] leading-relaxed text-stone-700 md:mx-0">{s.body}</p>}
               <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
                 <a href={s.cta.href} className="btn-ink">{s.cta.label}</a>
@@ -71,8 +71,8 @@ export default function HeroCarousel({ slides, labels, interval = 6000 }: { slid
       </div>
       {n > 1 && (
         <>
-          <button type="button" onClick={() => user(i - 1)} aria-label={labels.prev} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border sf-rule bg-ivory-50/90 text-olive-800 hover:bg-ivory-50 sm:flex"><Icon name="left" /></button>
-          <button type="button" onClick={() => user(i + 1)} aria-label={labels.next} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border sf-rule bg-ivory-50/90 text-olive-800 hover:bg-ivory-50 sm:flex"><Icon name="right" /></button>
+          <button type="button" onClick={() => user(i - 1)} aria-label={labels.prev} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-olive-800 ring-1 ring-olive-800/10 backdrop-blur-sm hover:bg-white sm:flex"><Icon name="left" /></button>
+          <button type="button" onClick={() => user(i + 1)} aria-label={labels.next} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-olive-800 ring-1 ring-olive-800/10 backdrop-blur-sm hover:bg-white sm:flex"><Icon name="right" /></button>
           <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
             {slides.map((s, k) => (
               <button key={s.key} type="button" onClick={() => user(k)} aria-label={labels.goTo.replace("{n}", String(k + 1))} aria-current={k === i} className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-olive-800" : "w-2 bg-gold-300 hover:bg-gold-500"}`} />

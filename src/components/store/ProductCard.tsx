@@ -27,17 +27,17 @@ export default function ProductCard({ d, locale, now }: { d: Design; locale: Loc
           </Link>
         </div>
       </div>
-      <div className="flex flex-1 flex-col pt-3.5">
-        <h3 className="sf-display text-[1.45rem] leading-tight">
+      <div className="flex flex-1 flex-col items-center px-2 pt-5 text-center">
+        <h3 className="sf-display text-[1.6rem] leading-tight">
           <Link href={`/desain/${d.slug}`} className="hover:underline">{d.name}</Link>
         </h3>
         <p className="mt-1 text-[13px] text-stone-600">
           {categoryLabel(d.category, locale)}
-          {tags.map((tag) => <span key={tag}> · <span className="font-semibold text-gold-700">{tag}</span></span>)}
+          {tags.map((tag) => <span key={tag}> · <span className="text-gold-700">{tag}</span></span>)}
         </p>
-        <p className="mt-1.5 text-sm text-stone-700">{t.from} <span className="font-semibold text-ink">{formatRupiah(d.fromPrice)}</span></p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t sf-rule pt-3 mt-3 text-sm font-semibold">
-          <Link href={`/desain/${d.slug}`} className="text-olive-800 underline decoration-olive-800/30 hover:decoration-olive-800">{t.select}</Link>
+        <p className="mt-1 text-sm text-stone-700">{t.from} <span className="font-semibold text-ink">{formatRupiah(d.fromPrice)}</span></p>
+        <div className="mt-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-3 text-sm font-semibold">
+          <Link href={`/desain/${d.slug}`} className="text-olive-800 underline decoration-olive-800/25 hover:decoration-olive-800">{t.select}</Link>
           <a href={d.demoUrl} className="text-stone-600 hover:text-olive-800 hover:underline">{t.livePreview}</a>
         </div>
       </div>

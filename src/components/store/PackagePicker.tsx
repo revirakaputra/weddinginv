@@ -22,7 +22,7 @@ export default function PackagePicker(p: { locale: Locale; design: string; demo:
         <legend className="mb-3 font-semibold text-ink">{t.detail.packages}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {p.packages.map((x) => (
-            <label key={x.code} className={`flex cursor-pointer flex-col rounded-[3px] border p-4 transition-colors ${sel === x.code ? "border-olive-800 bg-[#fffdf7] shadow-[inset_0_0_0_1px_var(--color-olive-800)]" : "border-olive-800/20 hover:border-olive-800/50"}`}>
+            <label key={x.code} className={`flex cursor-pointer flex-col rounded-[1.5rem] p-5 transition ${sel === x.code ? "bg-white shadow-[var(--sf-shadow)] ring-2 ring-olive-800" : "bg-white/50 ring-1 ring-olive-800/10 hover:bg-white/80"}`}>
               <span className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-semibold text-ink">
                   <input type="radio" name="paket" value={x.code} checked={sel === x.code} onChange={() => setSel(x.code)} className="h-4 w-4 accent-olive-700" />
@@ -36,7 +36,7 @@ export default function PackagePicker(p: { locale: Locale; design: string; demo:
         </div>
       </fieldset>
 
-      <div className="mt-6 border-y sf-rule py-5">
+      <div className="mt-6 rounded-[1.5rem] bg-white/50 p-5">
         <p className="text-sm font-semibold text-ink">{t.detail.included} — {STORE[p.locale].packages[pkg.code].name}</p>
         <ul className="mt-2 grid gap-1.5 text-sm text-stone-700 sm:grid-cols-2">
           {pkg.photo && <li className="flex gap-2"><Icon name="check" className="h-4 w-4 shrink-0 text-olive-700" />{t.compare.photo}</li>}
@@ -46,7 +46,7 @@ export default function PackagePicker(p: { locale: Locale; design: string; demo:
         </ul>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex items-center gap-3 border-t sf-rule bg-[#f8f1e2]/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex items-center gap-3 bg-[#f8f1e2]/95 px-4 py-3 shadow-[0_-12px_30px_-22px_rgba(74,52,30,0.5)] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <p className="text-2xl font-bold text-ink sm:hidden">{formatRupiah(pkg.price)}</p>
         <a href={demo} className="btn-line ml-auto sm:ml-0"><Icon name="expand" className="h-4 w-4" /><span className="hidden sm:inline">{t.detail.fullscreen}</span></a>
         <Link href={order} className="btn-ink flex-1 text-base sm:flex-none">{t.detail.order} · {formatRupiah(pkg.price)}</Link>

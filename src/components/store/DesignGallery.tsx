@@ -13,7 +13,7 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
   const thumbs = 2 + images.length;
   return (
     <div>
-      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden border-y sf-rule p-4 sm:aspect-[5/5]">
+      <div className="sf-glow flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2.25rem] p-6 sm:aspect-[5/5]">
         {sel === 0 && (
           <PhoneMockup className="h-full">
             <div className="relative h-full w-full">
@@ -33,7 +33,7 @@ export default function DesignGallery({ name, live, art, images, labels }: { nam
               onClick={() => setSel(k)}
               aria-label={k === 0 ? labels.mobile : labels.showImage.replace("{n}", String(k))}
               aria-pressed={sel === k}
-              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-[3px] border bg-[#fffdf7] text-xs font-semibold text-olive-800 ${sel === k ? "border-olive-800 shadow-[inset_0_0_0_1px_var(--color-olive-800)]" : "border-olive-800/20 hover:border-olive-800/50"}`}
+              className={`flex h-16 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/70 text-xs font-semibold text-olive-800 ${sel === k ? "ring-2 ring-olive-800" : "ring-1 ring-olive-800/10 hover:bg-white"}`}
             >
               {k === 0 ? <Icon name="phone" className="h-5 w-5" /> : k === 1 ? <span className="pointer-events-none h-full w-full">{art}</span> : <img src={images[k - 2]} alt="" loading="lazy" className="h-full w-full object-cover" />}
             </button>
