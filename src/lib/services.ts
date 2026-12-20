@@ -53,7 +53,7 @@ export type EventRow = {
   created_at: string;
   updated_at: string;
 };
-export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air", "bilik-foto", "kamera-instan"] as const;
+export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air", "bilik-foto", "kamera-instan", "tuas-cinta"] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === "string" && (THEMES as readonly string[]).includes(v);
 

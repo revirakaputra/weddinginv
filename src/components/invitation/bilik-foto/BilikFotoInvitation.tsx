@@ -9,6 +9,9 @@ import { Booth, Strip, Vinyl, initial, longDate, shortDate } from "./BilikParts"
 import { Camera, Print } from "../kamera-instan/InstanParts";
 import "./bilik-foto.css";
 import "../kamera-instan/kamera-instan.css";
+import SlotEntrance from "../tuas-cinta/SlotEntrance";
+import { Machine } from "../tuas-cinta/SlotParts";
+import "../tuas-cinta/tuas-cinta.css";
 
 // Kalimat khusus tema ini (ditulis sendiri untuk Bilik Foto).
 const WORDS = {
@@ -43,12 +46,17 @@ function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" 
     ? <img src={d.photoUrl} alt="" loading="lazy" decoding="async" style={{ objectPosition: `${d.focusX}% ${d.focusY}%` }} />
     : <span className="bf-mono" aria-hidden="true">{initial(bride)}<i>&amp;</i>{initial(groom)}</span>;
   const both = [bride, groom].filter(Boolean).join(" & ");
-  const instant = variant === "instant";
+  const instant = variant === "instant" || variant === "slot";
   const keepsake = instant ? <Print state="done" {...strip} /> : <Strip state="done" {...strip} />;
+  const hero = variant === "slot"
+    ? <Machine names={d.locale === "en" ? "Save the Date" : "Simpan Tanggalnya"} reels={[initial(bride), "&", initial(groom) || "♡"].map((target) => ({ target, spin: 0, delay: 0 })) as Parameters<typeof Machine>[0]["reels"]} />
+    : variant === "instant"
+      ? <Camera a={bride} b={groom}><Print state="develop" {...strip} /></Camera>
+      : <Booth><Strip state="develop" {...strip} /></Booth>;
   return (
     <BilikMotion>
       {/* Layar pertama sama dengan sampul: strip yang tadi tercetak kini fotonya muncul perlahan. */}
-      <header className={`bf-cover bf-hero ${instant ? "ki-cover" : ""}`} data-bf>
+      <header className={`bf-cover bf-hero ${variant === "instant" ? "ki-cover" : variant === "slot" ? "tc-cover" : ""}`} data-bf>
         <div className="bf-top">
           <p className="bf-kicker">{t.kicker}</p>
           <h1 className="bf-names">
@@ -57,7 +65,7 @@ function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" 
             {groom && <span>{groom}</span>}
           </h1>
         </div>
-        {instant ? <Camera a={bride} b={groom}><Print state="develop" {...strip} /></Camera> : <Booth><Strip state="develop" {...strip} /></Booth>}
+        {hero}
         <div className="bf-bottom">
           {date && <p className="bf-date"><time dateTime={d.eventDate ?? undefined}>{date}</time></p>}
           <p className="bf-scroll">{w.scroll}</p>
@@ -132,12 +140,15 @@ function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" 
   );
 }
 
-export type Variant = "booth" | "instant";
+export type Variant = "booth" | "instant" | "slot";
+const themeClass = (v: Variant) => `theme-bilik ${v === "instant" ? "theme-instan" : v === "slot" ? "theme-tuas" : ""}`;
 
 export function BilikFotoCover({ token, couple, salutation, locale, eventDate, variant = "booth" }: { token: string; couple: readonly [string, string]; salutation: string; locale: Locale; eventDate: string | null; variant?: Variant }) {
   return (
-    <main className={`theme-bilik ${variant === "instant" ? "theme-instan" : ""}`} lang={locale}>
-      <BilikEntrance {...{ token, couple, salutation, locale, variant }} date={longDate(eventDate)} stripDate={shortDate(eventDate)} />
+    <main className={themeClass(variant)} lang={locale}>
+      {variant === "slot"
+        ? <SlotEntrance {...{ token, couple, salutation, locale, eventDate }} date={longDate(eventDate)} />
+        : <BilikEntrance {...{ token, couple, salutation, locale, variant }} date={longDate(eventDate)} stripDate={shortDate(eventDate)} />}
     </main>
   );
 }
@@ -145,9 +156,11 @@ export function BilikFotoCover({ token, couple, salutation, locale, eventDate, v
 export default function BilikFotoInvitation({ data: d, mode, token, variant = "booth" }: { data: InvitationData; mode: "live" | "preview"; token?: string; variant?: Variant }) {
   const content = <Content d={d} mode={mode} token={token} variant={variant} />;
   return (
-    <div className={`theme-bilik ${variant === "instant" ? "theme-instan" : ""}`} lang={d.locale} data-preview={mode === "preview" ? "" : undefined}>
-      {mode === "preview"
-        ? <BilikEntrance variant={variant} couple={names(d)} salutation={d.salutation} locale={d.locale} date={longDate(d.eventDate)} stripDate={shortDate(d.eventDate)}>{content}</BilikEntrance>
+    <div className={themeClass(variant)} lang={d.locale} data-preview={mode === "preview" ? "" : undefined}>
+      {mode === "preview" && variant === "slot"
+        ? <SlotEntrance couple={names(d)} salutation={d.salutation} locale={d.locale} date={longDate(d.eventDate)} eventDate={d.eventDate}>{content}</SlotEntrance>
+        : mode === "preview"
+        ? <BilikEntrance variant={variant === "instant" ? "instant" : "booth"} couple={names(d)} salutation={d.salutation} locale={d.locale} date={longDate(d.eventDate)} stripDate={shortDate(d.eventDate)}>{content}</BilikEntrance>
         : content}
     </div>
   );

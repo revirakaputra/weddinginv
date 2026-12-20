@@ -1,0 +1,133 @@
+/* Tuas Cinta: mesin tuas orisinal (hijau sage, kuningan, krem). Tarik pertama menampilkan tanggal, tarik kedua inisial.
+   Isi undangan memakai susunan Photo Booth dengan palet gading dan sage. */
+
+/* ---------- Palet ---------- */
+.theme-tuas {
+  --bf-cream: #2f3a33;   /* teks utama: hijau tua */
+  --bf-wine: #5f7f6a;    /* aksen sage */
+  --bf-deep: #efe6d6;
+  --bf-ink: #2f3a33;
+  --tc-brass: #c49a4a;
+  --color-ink: #2f3a33;
+  --color-olive-800: #2f3a33;
+  --color-olive-700: #44604f;
+  --color-olive-600: #5f7f6a;
+  --color-olive-500: #5f7f6a;
+  --color-olive-200: rgb(95 127 106 / .3);
+  --color-olive-100: #edf2ec;
+  --color-olive-50: #edf2ec;
+  --color-gold-300: #e4d6b8;
+  --color-gold-400: #d2b77f;
+  --color-gold-500: #b48a3e;
+  --color-gold-600: #94702f;
+  --color-gold-700: #6f5422;
+  --color-ivory-50: #fffdf8;
+  --color-ivory-100: #f6efe2;
+  --color-ivory-200: #ece2cf;
+  --color-stone-500: #6d7469;
+  --color-stone-600: #5a6157;
+  --color-stone-700: #464c44;
+  background: radial-gradient(ellipse 90% 60% at 50% 28%, #fffdf8 0%, #f7f0e3 55%, #efe6d6 100%) fixed;
+}
+.theme-tuas::before { opacity: .06; mix-blend-mode: multiply; }
+.theme-tuas .bf-names { text-shadow: none; color: #2f3a33; }
+.theme-tuas .bf-open button { border-color: rgb(47 58 51 / .5); background: rgb(255 255 255 / .5); }
+.theme-tuas .bf-open button:hover, .theme-tuas .bf-open button:focus-visible { background: #5f7f6a; border-color: #5f7f6a; color: #fff; }
+.theme-tuas .bf-mute { border-color: rgb(47 58 51 / .25); background: rgb(255 255 255 / .6); }
+.theme-tuas :is(a, button).bg-olive-600 { color: #fff; }
+.theme-tuas :is(.bf-names-card, .bf-detail, .bf-env, .bf-info), .theme-tuas .bf-more section { background: linear-gradient(170deg, #fffdf8, #f5eee1); }
+.theme-tuas :is(.bf-names-card, .bf-detail, .bf-polaroid, .bf-invite, .bf-info), .theme-tuas .bf-more section { box-shadow: 0 18px 34px -22px rgb(60 70 55 / .5), 0 2px 6px rgb(60 70 55 / .1); }
+.theme-tuas :is(.bf-wax, .bf-seal) { background: radial-gradient(circle at 40% 35%, #7f9f88, #4f6d5a 70%); color: #f6f1e4; }
+.theme-tuas .bf-vinyl circle[fill="#7a1222"] { fill: #5f7f6a; }
+.theme-tuas .bf-vinyl circle[stroke="#a8323f"] { stroke: #8fb09a; }
+.theme-tuas .bf-envelope { background: linear-gradient(170deg, #fffaf0, #ede2cd); }
+.theme-tuas .bf-envelope::after { background: linear-gradient(175deg, #fbf4e6, #e8dbc2); }
+.theme-tuas .bf-flap { background: linear-gradient(#f1e6d1, #e0d0b3); }
+.theme-tuas .gold-rule { background: linear-gradient(90deg, transparent, rgb(95 127 106 / .45) 25%, rgb(95 127 106 / .75) 50%, rgb(95 127 106 / .45) 75%, transparent); }
+.theme-tuas .bf-more section::before, .theme-tuas .bf-info::before { background: rgb(196 154 74 / .4); }
+.theme-tuas .bf-more section:nth-of-type(even)::before { background: rgb(143 176 154 / .45); }
+.theme-tuas [role="timer"] > div { background: radial-gradient(circle at 50% 35%, #7f9f88, #4f6d5a 80%); box-shadow: 0 0 0 .3rem #fffdf8, 0 12px 20px -10px rgb(60 70 55 / .45); }
+
+/* ---------- Mesin ---------- */
+.tc-machine { position: relative; flex: none; width: min(64vw, 16.5rem, 31svh); margin-right: 8%; container-type: inline-size; }
+.tc-crown {
+  position: relative; height: 36cqw; margin: 0 7cqw -2cqw; border-radius: 40cqw 40cqw 2cqw 2cqw;
+  background: linear-gradient(#a9c3ad, #86a68f); box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .5) inset, 0 2cqw 4cqw -2cqw rgb(40 50 40 / .4);
+}
+.tc-bulbs { position: absolute; inset: 2.5cqw; border-radius: inherit; border: 2.2cqw dotted #fff3c9; opacity: .9; }
+.tc-plate {
+  position: absolute; inset: 9cqw 11cqw 5cqw; display: grid; place-items: center; border-radius: 30cqw 30cqw 2cqw 2cqw;
+  background: linear-gradient(#fffaf0, #efe4cf); box-shadow: 0 .6cqw 1.2cqw rgb(0 0 0 / .15) inset;
+}
+.tc-plate-names { color: #44604f; font: 400 8.2cqw/1 "Bilik Script", cursive; white-space: nowrap; }
+.tc-cabinet {
+  position: relative; z-index: 1; height: 96cqw; border-radius: 6cqw 6cqw 4cqw 4cqw;
+  background: radial-gradient(ellipse 80% 40% at 30% 0%, rgb(255 255 255 / .35), transparent 70%), linear-gradient(#9bb8a1, #6f9079);
+  box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .5) inset, 0 3cqw 6cqw -2cqw rgb(40 50 40 / .45);
+}
+.tc-window {
+  position: absolute; left: 7cqw; right: 7cqw; top: 7cqw; height: 30cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; padding: 2.4cqw;
+  border-radius: 3cqw; background: linear-gradient(#f9f1df, #e7d6b2); box-shadow: 0 0 0 1.2cqw var(--tc-brass), 0 1.4cqw 2cqw rgb(0 0 0 / .25);
+}
+.tc-reel {
+  position: relative; height: 25cqw; overflow: hidden; border-radius: 1.6cqw; background: linear-gradient(#e9e6df, #ffffff 30%, #ffffff 70%, #e2ded6);
+  box-shadow: 0 .8cqw 1.2cqw rgb(0 0 0 / .25) inset;
+}
+.tc-col { position: absolute; inset: 0 0 auto; display: grid; }
+.tc-sym { height: 25cqw; display: grid; place-items: center; color: #2f3a33; font: 600 12cqw/1 "Cormorant Garamond", Georgia, serif; }
+.tc-sym-sm { font-size: 7.6cqw; letter-spacing: .02em; }
+.tc-deck { position: absolute; left: 12cqw; right: 12cqw; top: 46cqw; display: flex; justify-content: space-between; }
+.tc-deck i { width: 9cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #f3d791, #a9802f 70%); box-shadow: 0 .8cqw 1.2cqw rgb(0 0 0 / .3); }
+.tc-tray {
+  position: absolute; left: 14cqw; right: 14cqw; bottom: 9cqw; height: 24cqw; border-radius: 4cqw 4cqw 10cqw 10cqw;
+  background: linear-gradient(#86a68f, #5f7f6a); box-shadow: 0 .6cqw 0 rgb(255 255 255 / .35) inset;
+}
+.tc-tray span { position: absolute; left: 18%; right: 18%; top: 30%; height: 22%; border-radius: 3cqw; background: #2f3a33; box-shadow: 0 .4cqw 0 rgb(255 255 255 / .3); }
+
+/* Tuas di sisi kanan. */
+.tc-lever { position: absolute; z-index: 2; right: -15cqw; top: 40cqw; width: 14cqw; height: 52cqw; }
+.tc-lever::after { /* dudukan */
+  content: ""; position: absolute; left: 0; bottom: 0; width: 12cqw; height: 16cqw; border-radius: 3cqw 6cqw 6cqw 3cqw;
+  background: linear-gradient(90deg, #8a6a2c, #e8c983 45%, #a9802f); box-shadow: 0 1cqw 1.6cqw rgb(0 0 0 / .3);
+}
+.tc-lever button { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.tc-lever button:disabled { cursor: default; }
+.tc-rod {
+  position: absolute; left: 4.5cqw; bottom: 8cqw; width: 3cqw; height: 36cqw; transform-origin: 50% 100%; border-radius: 2cqw;
+  background: linear-gradient(90deg, #8a8d90, #f0f1f2 45%, #9a9da0);
+}
+.tc-knob {
+  position: absolute; left: 0; top: 0; width: 12cqw; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #ffffff 0 8%, #e7a36f 18%, #b4572f 75%); box-shadow: 0 1cqw 1.6cqw rgb(0 0 0 / .35);
+}
+
+/* ---------- Gerak ---------- */
+@keyframes tc-spin { from { transform: translateY(0); } to { transform: translateY(calc(var(--n) * -25cqw)); } }
+@keyframes tc-rod { 0% { transform: none; } 35%, 55% { transform: scaleY(.18); } 100% { transform: none; } }
+@keyframes tc-knob { 0% { transform: none; } 35%, 55% { transform: translateY(30cqw); } 100% { transform: none; } }
+@keyframes tc-blink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes tc-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(1.6cqw); } }
+@keyframes tc-pop {
+  0% { transform: translate(0, 0) scale(.3); opacity: 1; }
+  35% { transform: translate(calc(var(--x) * .6), var(--y)) rotate(var(--r)); opacity: 1; }
+  100% { transform: translate(var(--x), 70vh) rotate(calc(var(--r) * 3)); opacity: 0; }
+}
+.tc-spinning { animation: tc-spin var(--d) cubic-bezier(.15, .65, .2, 1) both; }
+.tc-pull .tc-rod { animation: tc-rod .7s ease-in-out; }
+.tc-pull .tc-knob { animation: tc-knob .7s ease-in-out; }
+.tc-cover:is([data-step="idle"], [data-step="date"]) .tc-knob { animation: tc-nudge 1.6s ease-in-out infinite; }
+.tc-cover:is([data-step="spin1"], [data-step="spin2"], [data-step="done"]) .tc-bulbs { animation: tc-blink .5s steps(2, jump-none) infinite; }
+.tc-cover[data-step="done"] .tc-bulbs { animation-duration: 1.2s; }
+.tc-confetti { position: absolute; left: 50%; top: 30%; width: 0; height: 0; pointer-events: none; z-index: 20; }
+.tc-confetti i { position: absolute; width: 2.4cqw; height: 3.6cqw; border-radius: .6cqw; background: #d8b35d; animation: tc-pop 2.6s var(--t) cubic-bezier(.2, .6, .4, 1) both; }
+.tc-confetti i:nth-child(3n+1) { background: #8fb09a; }
+.tc-confetti i:nth-child(3n+2) { background: #f0c7b8; border-radius: 50%; }
+
+/* Sampul: tombol dan tanggal muncul setelah tarikan kedua. */
+.tc-cover:not(.bf-hero)[data-step]:not([data-step="done"]) .bf-bottom { opacity: 0; visibility: hidden; }
+.tc-cover:not(.bf-hero)[data-step="done"] .bf-bottom > * { animation: bf-fade .8s .4s ease-out both; }
+.tc-cover .tc-prompt { bottom: 10svh; color: #44604f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-tuas:not([data-preview]) .tc-cover:not([data-preview]) * { animation: none !important; }
+}
