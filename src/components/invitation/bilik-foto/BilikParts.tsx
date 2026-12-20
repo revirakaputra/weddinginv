@@ -55,9 +55,9 @@ export function Strip({ photo, focusX = 50, focusY = 35, a, b, date, alt, state,
 }
 
 // Mesin bilik foto: panel logam, lensa, lampu kilat, dan celah tempat strip foto keluar.
-export function Booth({ children, flash = false }: { children: React.ReactNode; flash?: boolean }) {
+export function Booth({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`bf-booth ${flash ? "bf-booth-flash" : ""}`}>
+    <div className="bf-booth">
       <div className="bf-head" aria-hidden="true">
         <span className="bf-lamp" />
         <span className="bf-lens" />

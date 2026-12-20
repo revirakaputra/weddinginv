@@ -92,14 +92,15 @@
   container-type: inline-size; width: 48%; height: max-content;
   background: linear-gradient(#fbf9f5, #f1ede6); box-shadow: 0 6px 14px rgb(0 0 0 / .45);
 }
-.bf-strip-in { display: grid; gap: 4.5cqw; padding: 6cqw 6cqw 0; }
+/* Satu kolom selebar strip: isi tidak pernah mendorong strip keluar dari bingkai putihnya. */
+.bf-strip-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4.5cqw; padding: 6cqw 6cqw 0; }
 .bf-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #2b2928; }
 .bf-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(1.03); }
 .bf-mark {
   position: absolute; inset: 0; display: grid; place-items: center; color: #efe9e0;
   font: 400 34cqw/1 "Bilik Script", cursive; background: radial-gradient(circle at 50% 40%, #4a4644, #1e1c1b 75%);
 }
-.bf-strip-cap { margin: 0; padding: 5cqw 0 6cqw; color: #2b2523; font: 400 13cqw/1 "Bilik Script", cursive; text-align: center; white-space: nowrap; }
+.bf-strip-cap { min-width: 0; margin: 0; padding: 5cqw 0 6cqw; color: #2b2523; font: 400 9.5cqw/1 "Bilik Script", cursive; text-align: center; white-space: nowrap; overflow: hidden; }
 /* Kertas foto yang belum jadi (di sampul). */
 .bf-blank .bf-frame { background: linear-gradient(160deg, #d9d3ca, #bdb6ac); }
 .bf-blank .bf-frame::after {
@@ -217,19 +218,7 @@
 .bf-finale .bf-script i { font-size: .6em; font-style: normal; }
 
 /* ---------- Gerak: hanya bila JavaScript jalan (.bf-on) ---------- */
-@keyframes bf-flash { 0%, 100% { opacity: .55; box-shadow: 0 0 0 2px #6f7175; } 50% { opacity: 1; box-shadow: 0 0 0 2px #6f7175, 0 0 24px 10px #fffdf6, 0 0 80px 30px rgb(255 253 246 / .55); } }
 @keyframes bf-blink { 0%, 100% { background: #5a1219; } 50% { background: #ff4a4a; box-shadow: 0 0 0 1px #3a3b3e, 0 0 8px #ff4a4a; } }
-/* Strip keluar sedikit demi sedikit, berhenti sejenak di tiap bingkai, lalu berhenti seperti cetakan sungguhan. */
-@keyframes bf-print {
-  0%, 8% { transform: translateY(-101%); }
-  18%, 26% { transform: translateY(-77%); }
-  36%, 44% { transform: translateY(-54%); }
-  54%, 62% { transform: translateY(-31%); }
-  74%, 82% { transform: translateY(-8%); }
-  92% { transform: translateY(1.2%); }
-  96% { transform: translateY(-.4%); }
-  100% { transform: none; }
-}
 @keyframes bf-fade { from { opacity: 0; transform: translateY(10px); } }
 @keyframes bf-develop { from { opacity: .08; filter: grayscale(1) brightness(2.4) contrast(.5) blur(2px); } }
 @keyframes bf-whiteout { 0% { opacity: 0; } 25% { opacity: .95; } 100% { opacity: 0; } }
@@ -247,13 +236,37 @@
 @keyframes bf-up { from { opacity: 0; transform: translateY(18px); } }
 @keyframes bf-leave { to { opacity: 0; transform: translateY(-3%); filter: blur(2px); } }
 
-/* Sampul: lampu kilat empat kali, lalu strip tercetak, lalu tombol muncul. */
-.bf-booth-flash .bf-lamp { animation: bf-flash .38s .5s 4 ease-in-out both; }
-.bf-booth-flash .bf-led { animation: bf-blink .5s 2s 9 steps(2, jump-none) both; }
-.bf-printing { animation: bf-print 5.6s 2.1s cubic-bezier(.4, 0, .25, 1) both; }
-.bf-cover:not(.bf-hero) .bf-bottom > * { animation: bf-fade .9s 6.9s ease-out both; }
-.bf-cover:not(.bf-hero) .bf-bottom > .bf-date { animation-delay: 6.5s; }
-.bf-cover:not(.bf-hero) .bf-top { animation: bf-fade 1s .2s ease-out both; }
+/* Sampul: menunggu ketukan, lalu empat jepretan. Tiap jepretan = kilat tipis selayar + bunyi rana, lalu strip maju satu bingkai. */
+.bf-cover[data-step] .bf-top { animation: bf-fade 1s .2s ease-out both; }
+.bf-cover[data-step="idle"] { cursor: pointer; }
+.bf-cover[data-step="idle"] .bf-printing { transform: translateY(-101%); }
+.bf-cover[data-step="shoot"] .bf-printing {
+  transform: translateY(calc(-101% + var(--p, 0) * 23%));
+  transition: transform .55s .12s cubic-bezier(.4, 0, .25, 1);
+}
+.bf-cover[data-step="done"] .bf-printing { animation: bf-settle .8s cubic-bezier(.3, .6, .3, 1) both; }
+.bf-cover[data-step="shoot"] .bf-lamp { opacity: .9; }
+.bf-cover[data-step="shoot"] .bf-led { animation: bf-blink .5s steps(2, jump-none) infinite; }
+.bf-cover:is([data-step="idle"], [data-step="shoot"]) .bf-bottom { opacity: 0; visibility: hidden; }
+.bf-cover[data-step="done"] .bf-bottom > * { animation: bf-fade .8s .5s ease-out both; }
+.bf-cover[data-step="done"] .bf-bottom > .bf-date { animation-delay: .2s; }
+@keyframes bf-settle { 0% { transform: translateY(-9%); } 70% { transform: translateY(1.2%); } 85% { transform: translateY(-.4%); } 100% { transform: none; } }
+@keyframes bf-camflash { 0% { opacity: 0; } 12% { opacity: .62; } 100% { opacity: 0; } }
+@keyframes bf-tap { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.bf-camflash {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, #fffaf0 55%, #f6efe2 100%);
+  animation: bf-camflash .32s ease-out both;
+}
+.bf-tap {
+  position: absolute; z-index: 5; left: 50%; bottom: 9svh; translate: -50% 0; padding: .6rem 1.2rem; border: 0; background: none;
+  color: var(--bf-cream); font: 600 .68rem/1.4 system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; white-space: nowrap;
+  animation: bf-tap 1.8s ease-in-out infinite; cursor: pointer;
+}
+.bf-mute {
+  position: absolute; z-index: 6; top: .9rem; right: .9rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 1px solid rgb(244 236 224 / .45); background: rgb(34 5 10 / .4); color: var(--bf-cream); cursor: pointer;
+}
 .bf-whiteout { position: absolute; inset: 0; z-index: 9; background: #fffdf8; opacity: 0; pointer-events: none; }
 .bf-opening .bf-whiteout { animation: bf-whiteout 1.1s ease-out both; }
 .bf-opening :is(.bf-top, .bf-bottom) { animation: bf-leave .6s ease-in both; }
