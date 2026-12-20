@@ -49,7 +49,7 @@ function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" 
   const instant = variant === "instant" || variant === "slot";
   const keepsake = instant ? <Print state="done" {...strip} /> : <Strip state="done" {...strip} />;
   const hero = variant === "slot"
-    ? <Machine names={d.locale === "en" ? "Save the Date" : "Simpan Tanggalnya"} reels={[initial(bride), "&", initial(groom) || "♡"].map((value) => ({ value, state: "still", tick: 0 })) as Parameters<typeof Machine>[0]["reels"]} />
+    ? <Machine reels={[initial(bride), "&", initial(groom) || "♡"].map((value) => ({ value, spin: 0 })) as Parameters<typeof Machine>[0]["reels"]} />
     : variant === "instant"
       ? <Camera a={bride} b={groom}><Print state="develop" {...strip} /></Camera>
       : <Booth><Strip state="develop" {...strip} /></Booth>;

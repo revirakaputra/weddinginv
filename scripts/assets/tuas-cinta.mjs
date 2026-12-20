@@ -1,23 +1,25 @@
-// Sampul katalog tema Tuas Cinta: gambar mesin (public/themes/tuas-cinta/mesin.webp, dibuat dengan
-// scripts/assets/tuas-cinta-mesin.mjs) di atas latar gading, dengan nama dan tanggal contoh.
-// Pemakaian: node scripts/assets/tuas-cinta.mjs
+// Sampul katalog tema Tuas Cinta: bagian-bagian mesin (scripts/assets/tuas-cinta-bagian.mjs) disusun di atas latar putih,
+// dengan nama dan tanggal contoh. Pemakaian: node scripts/assets/tuas-cinta.mjs
 import path from "node:path";
 import sharp from "sharp";
 
-const OUT = path.resolve("public/themes/tuas-cinta");
-const machine = await sharp(path.join(OUT, "mesin.webp")).resize(660).png().toBuffer();
-const lever = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="660" height="743">
-  <defs><radialGradient id="k" cx="34%" cy="28%" r="70%"><stop offset="0" stop-color="#fff4ee"/><stop offset=".2" stop-color="#f0b29e"/><stop offset=".6" stop-color="#d98269"/><stop offset="1" stop-color="#b45f4b"/></radialGradient>
-  <linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#8e9194"/><stop offset=".4" stop-color="#f4f5f6"/><stop offset="1" stop-color="#8a8d90"/></linearGradient></defs>
-  <rect x="597" y="262" width="18" height="185" rx="9" fill="url(#r)"/>
-  <circle cx="606" cy="261" r="36" fill="url(#k)"/>
-</svg>`);
+const DIR = path.resolve("public/themes/tuas-cinta");
+const S = 0.72; // skala kanvas 870 x 1066 ke sampul
+const put = async (file, x, y, w) => ({ input: await sharp(path.join(DIR, file)).resize(Math.round(w * S)).png().toBuffer(), left: Math.round(OX + x * S), top: Math.round(OY + y * S) });
+const OX = (1080 - 870 * S) / 2, OY = 290;
+const heart = await sharp(path.join(DIR, "hati.webp")).resize(Math.round(84 * S)).png().toBuffer();
+const parts = [
+  await put("batang.webp", 790.5, 165, 39),
+  await put("bola.webp", 751.5, 0, 117),
+  await put("badan.webp", 0, 105, 745),
+  await put("dudukan.webp", 735, 660, 130),
+  ...[164, 378, 589].map((c) => ({ input: heart, left: Math.round(OX + (c - 42) * S), top: Math.round(OY + 487 * S) })),
+];
 const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350">
-  <defs><radialGradient id="bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#fffdf8"/><stop offset=".55" stop-color="#f7f0e3"/><stop offset="1" stop-color="#efe6d6"/></radialGradient></defs>
-  <rect width="1080" height="1350" fill="url(#bg)"/>
-  <text x="540" y="140" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="8" fill="#5a6157">UNDANGAN PERNIKAHAN</text>
-  <text x="540" y="240" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="92" fill="#2f3a33">Rani &amp; Arga</text>
+  <rect width="1080" height="1350" fill="#ffffff"/>
+  <text x="540" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="8" fill="#5a6157">UNDANGAN PERNIKAHAN</text>
+  <text x="540" y="230" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="92" fill="#2f3a33">Rani &amp; Arga</text>
   <text x="540" y="1150" text-anchor="middle" font-family="Georgia, serif" font-size="56" letter-spacing="4" fill="#2f3a33">27 · 07 · 2029</text>
 </svg>`);
-await sharp(bg).composite([{ input: machine, left: 210, top: 300 }, { input: lever, left: 210, top: 300 }]).webp({ quality: 84 }).toFile(path.join(OUT, "sampul.webp"));
+await sharp(bg).composite(parts).webp({ quality: 84 }).toFile(path.join(DIR, "sampul.webp"));
 console.log("OK");

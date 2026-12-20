@@ -5,12 +5,10 @@ import { useRouter } from "next/navigation";
 import { activateInvitationAction, openInvitationAction } from "@/app/u/actions";
 import { guestT } from "@/lib/i18n/guest";
 import type { Locale } from "@/lib/format";
-import { Confetti, Machine, type ReelSpin } from "./SlotParts";
+import { Confetti, HEART, Machine, type ReelSpin } from "./SlotParts";
 
 const OPEN_MS = 1000;
 const SPIN_MS = 2600;
-const LOCKS = [1300, 1850, 2400];
-const ROLL_MS = 85;
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWY";
 const MUTE_KEY = "bf-mute";
@@ -43,9 +41,10 @@ function playPull(ctx: AudioContext) {
   tone(ctx, t + 0.02, 70, 0.16, 0.3);
   // detak gulungan yang melambat
   let at = t + 0.15;
-  while (at < t + 2.4) { tone(ctx, at, 1800 + Math.round(at * 10) % 2 * 300, 0.02, 0.05, "square"); at += 0.085; }
-  // denting tiap gulungan berhenti
-  [1.3, 1.85, 2.4].forEach((d, i) => tone(ctx, t + d, 1320 + i * 220, 0.35, 0.18));
+  let gap = 0.12;
+  while (at < t + 2.45) { tone(ctx, at, 1800 + Math.round(at * 10) % 2 * 300, 0.02, 0.05, "square"); at += gap; gap = at < t + 0.9 ? Math.max(0.05, gap - 0.01) : gap + 0.006; }
+  // denting tiap gulungan berhenti, kiri ke kanan
+  [1.5, 1.95, 2.4].forEach((d, i) => tone(ctx, t + d, 1320 + i * 220, 0.35, 0.18));
 }
 function playWin(ctx: AudioContext) {
   const t = ctx.currentTime + 0.01;
@@ -71,27 +70,13 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   // Tarik pertama: tanggal. Tarik kedua: inisial. Lalu tombol buka.
   const [step, setStep] = useState<"idle" | "spin1" | "date" | "spin2" | "done">("idle");
   const [muted, setMuted] = useState(false);
-  const [tick, setTick] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const roller = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const [error, setError] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const pending = useRef(false);
   const audio = useRef<AudioContext | null>(null);
   const mutedRef = useRef(false);
-  useEffect(() => () => { timers.current.forEach(clearTimeout); if (roller.current) clearInterval(roller.current); audio.current?.close().catch(() => {}); }, []);
-
-  function roll() {
-    const t0 = Date.now();
-    setElapsed(0);
-    if (roller.current) clearInterval(roller.current);
-    roller.current = setInterval(() => {
-      const e = Date.now() - t0;
-      setElapsed(e);
-      setTick((n) => n + 1);
-      if (e >= SPIN_MS && roller.current) { clearInterval(roller.current); roller.current = null; }
-    }, ROLL_MS);
-  }
+  useEffect(() => () => { timers.current.forEach(clearTimeout); audio.current?.close().catch(() => {}); }, []);
   useEffect(() => {
     const m = localStorage.getItem(MUTE_KEY) === "1";
     mutedRef.current = m;
@@ -103,16 +88,13 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   const dr = dateReels(eventDate, locale);
   const ini: [string, string, string] = [initial(a), "&", initial(b) || "♡"];
   const round = step === "spin1" || step === "date" ? 1 : step === "spin2" || step === "done" ? 2 : 0;
-  const targets = round === 0 ? ["♡", "♡", "♡"] : round === 1 ? dr : ini;
-  const rolling = step === "spin1" || step === "spin2";
-  // Saat berputar: nilai acak yang masuk akal (tanggal / huruf), gulungan kiri berhenti lebih dulu.
-  const shuffle = (i: number, n: number) => round === 1
-    ? [String(1 + ((n * 7 + i * 3) % 28)).padStart(2, "0"), MONTHS[(n * 5 + i) % 12], String(2024 + ((n * 3 + i) % 7))][i]
-    : [LETTERS[(n * 7 + i) % LETTERS.length], ["&", "♡", "+"][n % 3], LETTERS[(n * 11 + i * 5) % LETTERS.length]][i];
-  const reels = targets.map((t, i) => {
-    const locked = !rolling || elapsed >= LOCKS[i];
-    return { value: locked ? t : shuffle(i, tick), state: !round ? "still" : locked ? "locked" : "rolling", tick: locked ? -1 : tick };
-  }) as [ReelSpin, ReelSpin, ReelSpin];
+  // Isi yang lewat saat gulungan berputar: hati dan nilai acak yang masuk akal (tanggal / huruf).
+  const fill = (i: number) => Array.from({ length: 7 + i * 3 }, (_, k) => k % 3 === 2 ? HEART : round === 1
+    ? [String(1 + ((k * 7 + i * 3) % 28)).padStart(2, "0"), MONTHS[(k * 5 + i) % 12], String(2024 + ((k * 3 + i) % 7))][i]
+    : [LETTERS[(k * 7 + i) % LETTERS.length], "&", LETTERS[(k * 11 + i * 5) % LETTERS.length]][i]);
+  const reels = [0, 1, 2].map((i): ReelSpin => round === 0
+    ? { value: HEART, spin: 0 }
+    : round === 1 ? { value: dr[i], from: HEART, fill: fill(i), spin: 1 } : { value: ini[i], from: dr[i], fill: fill(i), spin: 2 }) as [ReelSpin, ReelSpin, ReelSpin];
 
   function sound(fn: (c: AudioContext) => void) {
     if (mutedRef.current) return;
@@ -129,12 +111,10 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   function pull() {
     if (step === "idle") {
       setStep("spin1");
-      roll();
       sound(playPull);
       timers.current.push(setTimeout(() => setStep("date"), SPIN_MS));
     } else if (step === "date") {
       setStep("spin2");
-      roll();
       sound(playPull);
       timers.current.push(setTimeout(() => { setStep("done"); sound(playWin); }, SPIN_MS));
     }
@@ -175,8 +155,8 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   const canPull = step === "idle" || step === "date";
   const prompt = step === "idle" ? (en ? "Pull the lever" : "Tarik tuasnya") : step === "date" ? (en ? "Pull once more" : "Tarik sekali lagi") : null;
   return (
-    <div className={`bf-cover bf-on tc-cover ${phase === "opening" ? "bf-opening" : ""}`} data-step={step} data-preview={token ? undefined : ""}>
-      <noscript><style>{".tc-cover .bf-bottom{opacity:1!important;visibility:visible!important}.bf-tap,.bf-mute,.tc-lever button{display:none!important}"}</style></noscript>
+    <div className={`bf-cover bf-on tc-cover ${step === "done" ? "tc-win" : ""} ${phase === "opening" ? "bf-opening" : ""}`} data-step={step} data-preview={token ? undefined : ""}>
+      <noscript><style>{".tc-cover .bf-bottom{opacity:1!important;visibility:visible!important}.bf-tap,.bf-mute,.tc-lever-hit{display:none!important}"}</style></noscript>
       <button type="button" className="bf-mute" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? (en ? "Turn sound on" : "Nyalakan suara") : (en ? "Mute" : "Matikan suara")}>
         <SoundIcon muted={muted} />
       </button>
@@ -188,8 +168,8 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
           {b && <span>{b}</span>}
         </h1>
       </div>
-      <Machine names={en ? "Save the Date" : "Simpan Tanggalnya"} reels={reels} pulling={step === "spin1" || step === "spin2"}
-        lever={<button type="button" onClick={pull} disabled={!canPull} aria-label={prompt ?? (en ? "Lever" : "Tuas")}><span className="tc-rod" /><span className="tc-knob" /></button>}>
+      <Machine reels={reels} pulling={step === "spin1" || step === "spin2"}
+        lever={<button type="button" className="tc-lever-hit" onClick={pull} disabled={!canPull} aria-label={prompt ?? (en ? "Lever" : "Tuas")} />}>
         {step === "done" && <Confetti />}
       </Machine>
       {prompt && <button type="button" className="bf-tap tc-prompt" onClick={pull}>{prompt}</button>}
