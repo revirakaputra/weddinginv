@@ -13,7 +13,7 @@ const TEXT = {
     "gapura-bali": ["Gapura Bali", "Candi bentar terbelah ke jalan berpenjor, pura meru, sawah terasering, dan Gunung Agung."],
     "wayang-kulit": ["Wayang Kulit", "Gunungan terbelah di depan kelir ke halaman keraton, pendopo joglo, dan sepasang wayang pengantin."],
     "panggung-cat-air": ["Panggung Cat Air", "Tirai merah cat air terangkat ke gapura batu, nama tertulis seperti kaligrafi, dan merpati membawa tanggal."],
-    "bilik-foto": ["Bilik Foto", "Mesin bilik foto mencetak strip foto hitam-putih, lalu amplop terbuka menjadi kolase kartu."],
+    "bilik-foto": ["Photo Booth", "Mesin bilik foto mencetak strip foto hitam-putih, lalu amplop terbuka menjadi kolase kartu."],
     klasik: ["Klasik", "Kertas krem, ornamen batik & bunga emas."],
     burgundy: ["Vintage Burgundy", "Intro pintu kayu 3D yang terbuka, bunga marun, partikel emas."],
     "tirai-beludru": ["Tirai Beludru", "Tirai marun tersibak dari bawah, menampilkan ruang pesta bercahaya lilin."],
