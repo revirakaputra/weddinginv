@@ -1,6 +1,6 @@
 // Tuas Cinta versi 3D: mesin tuas dimodelkan dengan three.js mengikuti gambar pemilik toko
 // (badan hijau sage membulat, lengkung dengan papan krem "SIMPAN TANGGALNYA" dan lampu, jendela gulungan emas,
-// tiga tombol emas, celah emas, dudukan emas, batang krom, dan bola koral).
+// tiga tombol emas, celah emas, dudukan tuas emas di sisi kanan, batang krom pendek, dan bola koral kecil).
 // Dipakai di atas versi 2D: bila WebGL tidak ada atau perangkat lemah, versi 2D tetap tampil.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -158,51 +158,53 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     return mesh;
   };
 
-  // Ukuran mengikuti gambar (1 satuan = 100 piksel lembar aset). Badan: lebar 7.45, tinggi 7.0, alas di y = 0.
-  const BW = 7.45, BH = 7.0, BD = 2.6, FRONT = BD / 2 + 0.15;
-  const WIN = { w: 6.15, h: 2.15, y: 5.35 };
+  // Ukuran mengikuti lembar acuan pemilik toko (1 satuan = 100 piksel). Badan: lebar 6.46, tinggi 5.27, alas di y = 0.
+  const BW = 6.46, BH = 5.27, BD = 2.5, FRONT = BD / 2 + 0.15;
+  const WIN = { w: 5.5, h: 1.8, y: 3.94 };
   // Badan dengan lubang jendela gulungan.
-  const body = roundedRect(BW - 0.3, BH - 0.3, 0.45, 0, BH / 2);
+  const body = roundedRect(BW - 0.3, BH - 0.3, 0.42, 0, BH / 2);
   body.holes.push(roundedHole(WIN.w, WIN.h, 0.12, 0, WIN.y));
   add(extrude(body, BD, 0.15), sage);
   // Ruang di balik jendela.
-  add(new THREE.BoxGeometry(WIN.w, WIN.h, 0.1).translate(0, WIN.y, -0.6), dark);
-  // Bingkai jendela emas.
-  const winFrame = roundedRect(WIN.w + 0.5, WIN.h + 0.5, 0.25, 0, WIN.y);
-  winFrame.holes.push(roundedHole(WIN.w + 0.02, WIN.h + 0.02, 0.12, 0, WIN.y));
-  add(extrude(winFrame, 0.16, 0.06), gold).position.z = FRONT;
-  for (const x of [-1.03, 1.06]) add(new RoundedBoxGeometry(0.16, WIN.h, 0.3, 2, 0.06), gold).position.set(x, WIN.y, FRONT - 0.2);
+  add(new THREE.BoxGeometry(WIN.w, WIN.h, 0.1).translate(0, WIN.y, -BD / 2 + 0.1), dark);
+  // Bingkai jendela emas dan dua sekat.
+  const winFrame = roundedRect(WIN.w + 0.2, WIN.h + 0.22, 0.22, 0, WIN.y);
+  winFrame.holes.push(roundedHole(WIN.w - 0.02, WIN.h - 0.02, 0.12, 0, WIN.y));
+  add(extrude(winFrame, 0.14, 0.06), gold).position.z = FRONT;
+  for (const x of [-0.86, 0.98]) add(new RoundedBoxGeometry(0.15, WIN.h, 0.3, 2, 0.06), gold).position.set(x, WIN.y, FRONT - 0.12);
 
-  // Lengkung atas, papan krem bertulisan, bingkai emas, dan lampu.
-  const arch = add(extrude(halfEllipse(3.3, 2.65), 1.8, 0.12), sage);
-  arch.position.set(0, BH - 0.2, -0.2);
-  const plaque = add(extrude(halfEllipse(2.55, 1.95), 0.12, 0.04), plaqueMat);
-  plaque.position.set(0, BH - 0.12, 0.92);
-  const rimCurve = new THREE.EllipseCurve(0, 0, 2.62, 2.02, 0, Math.PI, false, 0);
+  // Lengkung atas (sedikit mundur dari muka badan), papan krem bertulisan, bingkai emas, dan lampu.
+  const arch = add(extrude(halfEllipse(2.8, 1.95), 1.6, 0.1), sage);
+  arch.position.set(0, BH - 0.08, -0.15);
+  const plaque = add(extrude(halfEllipse(2.14, 1.42), 0.1, 0.04), plaqueMat);
+  plaque.position.set(0, BH - 0.02, 0.8);
+  const rimCurve = new THREE.EllipseCurve(0, 0, 2.2, 1.48, 0, Math.PI, false, 0);
   const rimPts = rimCurve.getPoints(60).map((p) => new THREE.Vector3(p.x, p.y, 0));
-  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts), 80, 0.065, 10, false), gold).position.set(0, BH - 0.12, 1.0);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.2), new THREE.MeshBasicMaterial({
-    map: textTexture("SIMPAN TANGGALNYA", { w: 1024, h: 300, font: '600 120px "Cormorant Garamond", Georgia, serif', color: "#2b3a30", ornament: true }),
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts), 80, 0.055, 10, false), gold).position.set(0, BH - 0.02, 0.88);
+  add(new THREE.CylinderGeometry(0.05, 0.05, 4.45, 10).rotateZ(Math.PI / 2), gold).position.set(0, BH + 0.02, 0.88);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.27), new THREE.MeshBasicMaterial({
+    map: textTexture("SIMPAN TANGGALNYA", { w: 1024, h: 325, font: '600 120px "Cormorant Garamond", Georgia, serif', color: "#24382b", ornament: true }),
     transparent: true, toneMapped: false,
   }));
-  label.position.set(0, BH + 0.85, 1.03);
+  label.position.set(0, BH + 0.52, 0.92);
   machine.add(label);
   own.push(label.geometry);
 
   const bulbs: THREE.MeshStandardMaterial[] = [];
-  const bulbGeo = new THREE.SphereGeometry(0.15, 20, 14);
-  const socketGeo = new THREE.CylinderGeometry(0.13, 0.15, 0.1, 16).rotateX(Math.PI / 2);
+  const BULBS = 14;
+  const bulbGeo = new THREE.SphereGeometry(0.135, 20, 14);
+  const socketGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.1, 16).rotateX(Math.PI / 2);
   own.push(bulbGeo, socketGeo);
-  for (let i = 0; i < 17; i++) {
-    const a = Math.PI - (i / 16) * Math.PI;
-    const x = Math.cos(a) * 2.98, y = BH - 0.1 + Math.sin(a) * 2.32;
+  for (let i = 0; i < BULBS; i++) {
+    const a = Math.PI - 0.1 - (i / (BULBS - 1)) * (Math.PI - 0.2);
+    const x = Math.cos(a) * 2.47, y = BH + Math.sin(a) * 1.7;
     const m = new THREE.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffd27a, emissiveIntensity: 0.3, roughness: 0.25 });
     bulbs.push(m);
     const bulb = new THREE.Mesh(bulbGeo, m);
-    bulb.position.set(x, y, 0.98);
+    bulb.position.set(x, y, 0.82);
     machine.add(bulb);
     const socket = new THREE.Mesh(socketGeo, gold);
-    socket.position.set(x, y, 0.9);
+    socket.position.set(x, y, 0.74);
     machine.add(socket);
   }
 
@@ -214,19 +216,19 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     if (v === HEART) return heartTex;
     let t = symbolCache.get(v);
     if (!t) {
-      t = textTexture(v, { w: 256, h: 256, font: `600 ${v.length > 2 ? 110 : 160}px "Cormorant Garamond", Georgia, serif`, color: "#2f4235" });
+      t = textTexture(v, { w: 256, h: 256, font: `600 ${v.length > 2 ? 110 : 160}px "Cormorant Garamond", Georgia, serif`, color: "#24382b" });
       symbolCache.set(v, t);
     }
     return t;
   };
-  const R = 1.22, RW = 1.92;
+  const R = 1.05, RW = 1.66;
   const reelGeo = new THREE.CylinderGeometry(R, R, RW, 64, 1, false).rotateZ(Math.PI / 2);
-  const symGeo = new THREE.PlaneGeometry(0.95, 0.95);
+  const symGeo = new THREE.PlaneGeometry(0.8, 0.8);
   own.push(reelGeo, symGeo);
   type ReelState = { group: THREE.Group; syms: THREE.Mesh[]; angle: number; from: number; to: number; t0: number; dur: number; spinning: boolean; front: number; onStop?: () => void };
-  const reels: ReelState[] = [-2.08, 0.05, 2.16].map((x, i) => {
+  const reels: ReelState[] = [-1.78, 0.06, 1.9].map((x, i) => {
     const group = new THREE.Group();
-    group.position.set(x, WIN.y, FRONT - 0.15 - R);
+    group.position.set(x, WIN.y, FRONT - 0.12 - R);
     machine.add(group);
     group.add(new THREE.Mesh(reelGeo, cream));
     const syms: THREE.Mesh[] = [];
@@ -241,15 +243,27 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     return { group, syms, angle: 0, from: 0, to: 0, t0: 0, dur: 0, spinning: false, front: 0 };
   });
   const setSym = (r: ReelState, k: number, v: string) => { (r.syms[k].material as THREE.MeshBasicMaterial).map = symbolTexture(v); (r.syms[k].material as THREE.MeshBasicMaterial).needsUpdate = true; };
+  // Hanya simbol di depan yang tampil jelas; yang mendekati tepi jendela memudar, seperti di gambar acuan.
+  const fadeSymbols = (r: ReelState) => {
+    r.syms.forEach((m, k) => {
+      let d = (k * STEP - r.angle) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      const o = Math.min(1, Math.max(0, 1 - (Math.abs(d) - 0.4) / 0.35));
+      (m.material as THREE.MeshBasicMaterial).opacity = o;
+      m.visible = o > 0.01;
+    });
+  };
+  reels.forEach(fadeSymbols);
 
   // Tombol emas.
   const buttons: { mesh: THREE.Group; t0: number }[] = [];
-  const domeGeo = new THREE.SphereGeometry(0.36, 32, 20).scale(1, 1, 0.5);
-  const ringGeo = new THREE.TorusGeometry(0.4, 0.07, 14, 40);
+  const domeGeo = new THREE.SphereGeometry(0.3, 32, 20).scale(1, 1, 0.55);
+  const ringGeo = new THREE.TorusGeometry(0.33, 0.06, 14, 40);
   own.push(domeGeo, ringGeo);
-  for (const x of [-2.2, 0.1, 2.28]) {
+  for (const x of [-1.85, 0.06, 1.91]) {
     const g = new THREE.Group();
-    g.position.set(x, 3.3, FRONT);
+    g.position.set(x, 2.3, FRONT);
     g.add(new THREE.Mesh(ringGeo, gold));
     const dome = new THREE.Mesh(domeGeo, gold);
     dome.position.z = 0.04;
@@ -258,30 +272,34 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     buttons.push({ mesh: g, t0: -1 });
   }
 
-  // Panel bawah dengan celah emas.
-  add(extrude(roundedRect(5.4, 1.7, 0.45, -0.02, 1.55), 0.12, 0.08), sageDark).position.z = FRONT;
-  const slot = roundedRect(3.65, 0.62, 0.3, -0.02, 1.59);
-  slot.holes.push(roundedHole(3.35, 0.36, 0.17, -0.02, 1.59));
-  add(extrude(slot, 0.08, 0.04), gold).position.z = FRONT + 0.14;
-  add(new THREE.PlaneGeometry(3.35, 0.36).translate(-0.02, 1.59, 0), dark).position.z = FRONT + 0.11;
+  // Panel bawah yang sedikit menonjol, dengan celah emas.
+  add(extrude(roundedRect(4.65, 1.16, 0.5, 0, 1.06), 0.1, 0.07), sageDark).position.z = FRONT;
+  const slot = roundedRect(2.98, 0.44, 0.22, 0, 1.1);
+  slot.holes.push(roundedHole(2.76, 0.3, 0.15, 0, 1.1));
+  add(extrude(slot, 0.08, 0.035), gold).position.z = FRONT + 0.12;
+  add(new THREE.PlaneGeometry(2.76, 0.3).translate(0, 1.1, 0), dark).position.z = FRONT + 0.09;
 
-  // Dudukan tuas di sisi kanan, batang krom dan bola koral satu rakitan yang berputar di porosnya.
-  const mount = add(new RoundedBoxGeometry(0.95, 1.75, 1.05, 4, 0.25), gold);
-  mount.position.set(BW / 2 + 0.35, 3.2, 0.2);
-  const cap = add(new THREE.TorusGeometry(0.26, 0.07, 12, 32).rotateY(Math.PI / 2), gold);
-  cap.position.set(BW / 2 + 0.83, 3.55, 0.2);
+  // Dudukan tuas emas menempel di sisi kanan badan; batang krom pendek dan bola koral kecil berputar di porosnya.
+  const SIDE = BW / 2;
+  const plate = add(new RoundedBoxGeometry(0.16, 1.38, 1.0, 3, 0.06), gold);
+  plate.position.set(SIDE + 0.06, 1.84, 0.1);
+  const mount = add(new RoundedBoxGeometry(0.62, 1.2, 0.86, 4, 0.26), gold);
+  mount.position.set(SIDE + 0.43, 1.92, 0.1);
+  const face = add(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 32).rotateZ(Math.PI / 2), gold);
+  face.position.set(SIDE + 0.75, 1.95, 0.1);
+  const foot = add(new RoundedBoxGeometry(0.4, 0.22, 0.7, 2, 0.08), gold);
+  foot.position.set(SIDE + 0.3, 1.18, 0.1);
   const arm = new THREE.Group();
-  arm.position.set(BW / 2 + 0.5, 3.55, 0.2);
+  arm.position.set(SIDE + 0.43, 2.2, 0.1);
   machine.add(arm);
-  const rod = add(new THREE.CylinderGeometry(0.1, 0.1, 5.4, 24).translate(0, 2.7, 0), chrome, arm);
-  const stem = add(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 16).translate(0, 5.55, 0), chrome, arm);
-  const ball = add(new THREE.SphereGeometry(0.56, 40, 28).translate(0, 6.2, 0), coral, arm);
-  const leverParts = [rod, stem, ball, mount];
+  const rod = add(new THREE.CylinderGeometry(0.11, 0.11, 1.35, 24).translate(0, 0.62, 0), chrome, arm);
+  const ball = add(new THREE.SphereGeometry(0.31, 40, 28).translate(0, 1.55, 0), coral, arm);
+  const leverParts = [rod, ball, mount, face];
 
-  // Kamera tetap, sedikit dari atas.
+  // Kamera tetap, lurus dari depan dan sedikit dari atas.
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-  const target = new THREE.Vector3(0.6, 5.1, 0);
-  camera.position.set(0.9, 5.6, 24);
+  const target = new THREE.Vector3(0.38, 3.6, 0);
+  camera.position.set(0.7, 4.2, 24);
   camera.lookAt(target);
 
   function resize() {
@@ -289,9 +307,9 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // muatkan mesin (lebar ~9.4, tinggi ~10.4) di kanvas
-    const fitH = Math.max(11.2, 10.8 / camera.aspect);
-    camera.position.z = fitH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + 1.5;
+    // muatkan mesin (lebar ~7.3, tinggi ~7.3) di kanvas
+    const fitH = Math.max(8.0, 8.0 / camera.aspect);
+    camera.position.z = fitH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + 1.3;
     camera.lookAt(target);
     camera.updateProjectionMatrix();
   }
@@ -312,9 +330,9 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
     if (leverT0 >= 0) {
       const t = now - leverT0;
       let a = 0;
-      if (t < 0.3) a = 1.15 * Math.pow(t / 0.3, 2);
-      else if (t < 0.4) a = 1.15;
-      else { const s = t - 0.4; a = 1.15 * Math.exp(-6.5 * s) * Math.cos(9 * s); if (s > 1.4) { a = 0; leverT0 = -1; } }
+      if (t < 0.3) a = 1.25 * Math.pow(t / 0.3, 2);
+      else if (t < 0.4) a = 1.25;
+      else { const s = t - 0.4; a = 1.25 * Math.exp(-6.5 * s) * Math.cos(9 * s); if (s > 1.4) { a = 0; leverT0 = -1; } }
       arm.rotation.x = a;
     }
     // gulungan
@@ -328,6 +346,7 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
         else { r.angle = r.to; r.spinning = false; r.onStop?.(); }
       }
       r.group.rotation.x = r.angle;
+      fadeSymbols(r);
     }
     if (mode === "spin" && reels.every((r) => !r.spinning)) mode = "idle";
     // tombol: tekan lalu memantul
@@ -343,7 +362,7 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
       if (mode === "win" && now - winT0 < 2.7) v = 0.4 + 2.2 * (0.5 + 0.5 * Math.cos((now - winT0) * Math.PI * 2 / 0.9));
       else {
         const speed = mode === "spin" ? 1.4 : 0.32;
-        const p = (((now * speed - i / 17) % 1) + 1) % 1;
+        const p = (((now * speed - i / BULBS) % 1) + 1) % 1;
         v = 0.3 + 2.3 * Math.pow(Math.max(0, Math.cos(p * Math.PI * 2)), 10);
       }
       m.emissiveIntensity = v;
