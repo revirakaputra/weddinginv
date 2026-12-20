@@ -11,6 +11,27 @@
   --bf-paper: #efe5d6;
   --bf-ink: #221c1b;
   --bf-silver: #c9cbce;
+  /* Isi undangan (RSVP, hitung mundur, siaran langsung, hadiah, ucapan, tombol) memakai komponen bersama.
+     Warnanya dipetakan ke gaya Bilik Foto: kartu krem, tinta arang, aksen anggur. */
+  --color-ink: #221c1b;
+  --color-olive-800: #221c1b;
+  --color-olive-700: #3a0811;
+  --color-olive-600: #5a0f1b;
+  --color-olive-500: #5a0f1b;
+  --color-olive-200: rgb(90 15 27 / .25);
+  --color-olive-100: #efe2d8;
+  --color-olive-50: #efe2d8;
+  --color-gold-300: #d4bcb3;
+  --color-gold-400: #b99290;
+  --color-gold-500: #7d2a35;
+  --color-gold-600: #5a0f1b;
+  --color-gold-700: #4a0c15;
+  --color-ivory-50: #fbf7f1;
+  --color-ivory-100: #f1e8dc;
+  --color-ivory-200: #e7dccb;
+  --color-stone-500: #7a6a66;
+  --color-stone-600: #5e504c;
+  --color-stone-700: #463a37;
   min-height: 100svh;
   color: var(--bf-cream);
   font-family: "Cormorant Garamond", Georgia, serif;
@@ -205,11 +226,35 @@
 .bf-welcome { padding: 2rem 1.75rem 3rem; text-align: center; font-size: 1.2rem; line-height: 1.6; }
 .bf-welcome p { margin: 0 0 1rem; }
 .bf-opening-line { font: 400 1.9rem/1.2 "Bilik Script", cursive; }
-.bf-info, .theme-bilik .paper { color: var(--bf-ink); }
+.bf-info, .theme-bilik .bf-more section { color: var(--bf-ink); }
 .bf-info {
   scroll-margin-top: 1rem; margin-bottom: 1.5rem; padding: 2rem 1.25rem; width: min(calc(100% - 2rem), 32rem) !important;
   background: linear-gradient(170deg, #f7f0e5, #eadfcd); box-shadow: 0 24px 40px -20px rgb(0 0 0 / .7); rotate: -.6deg;
 }
+/* Bagian bersama sebagai kartu krem yang tersebar di atas latar anggur, seperti kolase di atas. */
+.theme-bilik .bf-more .paper { background: none; padding-bottom: 2rem; }
+.theme-bilik .bf-more .paper > .pointer-events-none { display: none; }
+.theme-bilik .bf-more section {
+  width: min(calc(100% - 2rem), 32rem); margin: 0 auto 1.5rem; padding: 2.2rem 1.4rem;
+  background: linear-gradient(170deg, #f7f0e5, #eadfcd); box-shadow: 0 24px 40px -20px rgb(0 0 0 / .7);
+}
+.theme-bilik .bf-more section:nth-of-type(odd) { rotate: .6deg; }
+.theme-bilik .bf-more section:nth-of-type(even) { rotate: -.6deg; }
+.theme-bilik :is(.bf-more, .bf-info) h2 { font-family: "Bilik Script", cursive; font-style: normal; font-weight: 400; font-size: 2.6rem; line-height: 1.1; }
+.theme-bilik .bf-more section > p.italic:last-child { font-family: "Bilik Script", cursive; font-style: normal; }
+.theme-bilik .gold-rule { background: linear-gradient(90deg, transparent, rgb(90 15 27 / .45) 25%, rgb(90 15 27 / .7) 50%, rgb(90 15 27 / .45) 75%, transparent); }
+.theme-bilik .bf-more section > h2 + div svg { display: none; }
+.theme-bilik .bf-more section > h2 + div::after { content: ""; flex: none; order: 1; width: .4rem; height: .4rem; rotate: 45deg; background: var(--bf-wine); }
+.theme-bilik .bf-more section > h2 + div > :last-child { order: 2; }
+/* Tombol: kotak bersudut tegas seperti tombol sampul, huruf kapital berjarak. */
+.theme-bilik :is(.bf-more, .bf-info) :is(a, button)[class*="rounded-full"] { border-radius: 2px; letter-spacing: .16em; text-transform: uppercase; font-size: .72rem; }
+.theme-bilik :is(a, button).bg-olive-600 { color: var(--bf-cream); }
+.theme-bilik :is(.bf-more, .bf-info) [class*="rounded-xl"], .theme-bilik :is(.bf-more, .bf-info) [class*="rounded-2xl"] { border-radius: 2px; }
+/* Hitung mundur seperti bingkai strip foto: kotak arang, angka krem. */
+.theme-bilik [role="timer"] > div { border: 0; border-radius: 0; background: radial-gradient(circle at 50% 35%, #4a4644, #1e1c1b 80%); box-shadow: 0 0 0 .35rem #fbf9f5, 0 10px 18px -6px rgb(0 0 0 / .45); }
+.theme-bilik [role="timer"] { gap: 1rem; padding: .35rem; }
+.theme-bilik [role="timer"] > div > p:first-child { color: #f3eee6; }
+.theme-bilik [role="timer"] > div > p:last-child { color: #cfc7bf; }
 .bf-more { scroll-margin-top: 1rem; }
 .bf-finale { display: grid; justify-items: center; gap: 1rem; padding: 4rem 1.5rem 7rem; text-align: center; }
 .bf-finale-strip { width: 5.5rem; rotate: 4deg; }
