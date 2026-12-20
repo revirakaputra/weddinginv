@@ -6,31 +6,26 @@ export type ReelSpin = { value: string; state: "still" | "rolling" | "locked"; t
 // Satu gulungan: selama berputar nilainya berganti cepat (setiap ganti meluncur turun sekejap),
 // lalu berhenti di nilai tujuan dengan sedikit pantulan.
 export function Reel({ value, state, tick }: ReelSpin) {
+  // Hati di gambar mesin sudah tampil saat diam, jadi gulungan dibiarkan transparan.
+  const blank = state === "still" && value === "♡";
   return (
-    <span className={`tc-reel tc-${state}`}>
+    <span className={`tc-reel tc-${state} ${blank ? "tc-blank" : ""}`}>
       <span key={`${tick}-${value}`} className={`tc-sym ${value.length > 2 ? "tc-sym-sm" : ""}`}>{value}</span>
     </span>
   );
 }
 
-export function Machine({ names, reels, pulling, lever, children }: {
-  names: string; reels: [ReelSpin, ReelSpin, ReelSpin]; pulling?: boolean; lever?: ReactNode; children?: ReactNode;
+// Mesin: gambar mesin dari pemilik toko, dengan gulungan dan tuas yang bergerak diletakkan di atasnya.
+export function Machine({ reels, pulling, lever, children }: {
+  names?: string; reels: [ReelSpin, ReelSpin, ReelSpin]; pulling?: boolean; lever?: ReactNode; children?: ReactNode;
 }) {
   return (
     <div className="tc-machine">
-      <span className="tc-ground" aria-hidden="true" />
-      <div className="tc-crown" aria-hidden="true">
-        <span className="tc-bulbs" />
-        <span className="tc-plate"><span className="tc-plate-names">{names}</span></span>
+      <img className="tc-art" src="/themes/tuas-cinta/mesin.webp" alt="" aria-hidden="true" decoding="async" />
+      <div className="tc-window" role="img" aria-label={reels.map((r) => r.value).join(" ")}>
+        {reels.map((r, i) => <Reel key={i} {...r} />)}
       </div>
-      <div className="tc-cabinet">
-        <div className="tc-window" role="img" aria-label={reels.map((r) => r.value).join(" ")}>
-          {reels.map((r, i) => <Reel key={i} {...r} />)}
-        </div>
-        <div className="tc-deck" aria-hidden="true"><i /><i /><i /></div>
-        <div className="tc-tray" aria-hidden="true"><span /></div>
-      </div>
-      <div className={`tc-lever ${pulling ? "tc-pull" : ""}`}>{lever}</div>
+      <div className={`tc-lever ${pulling ? "tc-pull" : ""}`}>{lever ?? <span aria-hidden="true"><span className="tc-rod" /><span className="tc-knob" /></span>}</div>
       {children}
     </div>
   );
