@@ -271,6 +271,7 @@ export default function InvitationView({ data, mode, token }: { data: Invitation
   if (data.theme === "wayang-kulit") return <WayangKulitInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "panggung-cat-air") return <PanggungInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "bilik-foto") return <BilikFotoInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "kamera-instan") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="instant" />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;

@@ -1,0 +1,91 @@
+/* Kamera Instan: kamera instan orisinal (badan merah muda pudar, alas krem) yang mengeluarkan satu cetakan foto besar.
+   Sisanya memakai gaya Photo Booth (theme-bilik). */
+
+/* ---------- Kamera ---------- */
+.ki-stage { position: relative; flex: none; width: min(72vw, 18.5rem, 33svh); aspect-ratio: 100 / 162; container-type: inline-size; }
+.ki-body {
+  position: absolute; z-index: 1; inset: 0 0 auto; height: 56cqw; border-radius: 7cqw 7cqw 2cqw 2cqw;
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 0%, rgb(255 255 255 / .45), transparent 70%),
+    linear-gradient(#e6cbc2, #cda69c);
+  box-shadow: 0 -.4cqw 0 rgb(255 255 255 / .6) inset, 0 -1.2cqw 2cqw rgb(0 0 0 / .12) inset;
+}
+.ki-flash {
+  position: absolute; left: 8cqw; top: 8cqw; width: 17cqw; height: 25cqw; padding: 1.6cqw; border-radius: 2.2cqw;
+  background: linear-gradient(#f6f0ea, #d9cbc3); box-shadow: 0 .5cqw 1cqw rgb(0 0 0 / .2);
+}
+.ki-flash i {
+  display: block; width: 100%; height: 100%; border-radius: 1cqw;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .75) 0 1.1cqw, rgb(200 196 190 / .6) 1.1cqw 2.2cqw),
+    linear-gradient(#fdfcf9, #d8d4cd);
+}
+.ki-lens {
+  position: absolute; left: 50%; top: 5cqw; translate: -50% 0; width: 42cqw; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 47%, #8d8b8c 48%, #e9e7e6 50%, #6f6d6e 53%, transparent 54%),
+    repeating-radial-gradient(circle, #1d191a 0 1.2cqw, #2a2526 1.2cqw 1.6cqw),
+    #1d191a;
+  box-shadow: 0 1.6cqw 3cqw rgb(0 0 0 / .35), 0 0 0 1.4cqw #2b2526;
+}
+.ki-lens i {
+  position: absolute; inset: 27%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / .75) 0 5%, transparent 12%),
+    radial-gradient(circle at 62% 66%, rgb(150 120 190 / .45), transparent 40%),
+    radial-gradient(circle, #2e3644 0%, #0b0d12 70%);
+  box-shadow: 0 0 0 .8cqw #3b3536, 0 0 0 1.4cqw #8f8a89;
+}
+.ki-finder {
+  position: absolute; right: 8cqw; top: 9cqw; width: 17cqw; height: 15cqw; padding: 2.2cqw; border-radius: 3cqw;
+  background: #2b2324; box-shadow: 0 .5cqw 1cqw rgb(0 0 0 / .25);
+}
+.ki-finder i { display: block; width: 100%; height: 100%; border-radius: 1cqw; background: linear-gradient(140deg, #9aa3ad, #4c535c 60%, #2a2e33); }
+.ki-shutter {
+  position: absolute; left: 10cqw; top: 38cqw; width: 11cqw; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #b23043, #6e0f1d 70%);
+  box-shadow: 0 0 0 1cqw #f2e8e0, 0 1cqw 1.6cqw rgb(0 0 0 / .35);
+}
+.ki-plate {
+  position: absolute; right: 8cqw; top: 40cqw; padding: .8cqw 2.4cqw; border-radius: 1cqw;
+  color: #6b2e33; font: 400 5.2cqw/1 "Bilik Script", cursive; background: rgb(255 255 255 / .35);
+  box-shadow: 0 .3cqw 0 rgb(255 255 255 / .5) inset, 0 -.2cqw .4cqw rgb(0 0 0 / .12) inset;
+}
+.ki-base {
+  position: absolute; z-index: 2; left: -1.5cqw; right: -1.5cqw; top: 54cqw; height: 26cqw; border-radius: 2cqw 2cqw 5cqw 5cqw;
+  background: linear-gradient(#f5eee3, #ddcfbb); box-shadow: 0 3cqw 5cqw -1cqw rgb(0 0 0 / .55), 0 .4cqw 0 rgb(255 255 255 / .7) inset;
+}
+.ki-slot {
+  position: absolute; left: 13.5cqw; right: 13.5cqw; top: 8cqw; height: 2.2cqw; border-radius: 2cqw;
+  background: #120e0e; box-shadow: 0 .5cqw 0 rgb(255 255 255 / .8), 0 -.3cqw .6cqw rgb(0 0 0 / .4) inset;
+}
+/* Cetakan keluar dari celah: area ini memotong cetakan tepat di garis celah. */
+.ki-out { position: absolute; z-index: 3; left: 13cqw; right: 13cqw; top: 63.2cqw; bottom: 0; overflow: hidden; }
+
+/* ---------- Cetakan foto instan ---------- */
+.ki-print {
+  container-type: inline-size; width: 100%; aspect-ratio: 88 / 107; display: flex; flex-direction: column;
+  padding: 6.5cqw 6.5cqw 0; border-radius: 2cqw; background: linear-gradient(#fdfbf7, #f1ece4); box-shadow: 0 1.5cqw 3cqw rgb(0 0 0 / .3);
+}
+.ki-photo { position: relative; flex: none; aspect-ratio: 1; overflow: hidden; border-radius: 1cqw; background: linear-gradient(160deg, #3a3532, #24201e); }
+.ki-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.85) sepia(.18) contrast(1.06); }
+.ki-mono {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .1em; color: #efe9e0;
+  font: 400 30cqw/1 "Bilik Script", cursive; background: radial-gradient(circle at 50% 40%, #4a4644, #1e1c1b 75%);
+}
+.ki-mono i { font-size: .55em; opacity: .8; }
+.ki-cap { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.5cqw; margin: 0; color: #2b2523; text-align: center; min-width: 0; }
+.ki-cap-names { max-width: 100%; overflow: hidden; white-space: nowrap; font: 400 10cqw/1 "Bilik Script", cursive; }
+.ki-cap-date { font: 600 3.6cqw/1 system-ui, sans-serif; letter-spacing: .28em; color: #6b5a55; }
+
+/* Dalam kolase dan penutup. */
+.bf-mini.ki-mini { left: 3%; top: 40%; width: 26%; }
+.bf-finale-strip.ki-finale { width: 9.5rem; }
+
+/* ---------- Gerak ---------- */
+@keyframes ki-pop { 0% { background: #fff; box-shadow: 0 0 0 transparent; } 30% { background: #fff; box-shadow: 0 0 6cqw 3cqw #fffdf6; } 100% { box-shadow: 0 0 0 transparent; } }
+@keyframes ki-develop { from { opacity: .95; filter: brightness(.1) sepia(.9) contrast(.6) blur(1px); } 55% { filter: brightness(.7) sepia(.6) contrast(.85); } }
+.ki-cover[data-step="idle"] .ki-ejecting { transform: translateY(-101%); }
+.ki-cover[data-step="shoot"] .ki-ejecting { transition: transform 2.6s .45s cubic-bezier(.33, .05, .3, 1); }
+.ki-cover[data-step="shoot"] .ki-flash i { animation: ki-pop .5s .3s ease-out both; }
+.bf-on .ki-develop .ki-photo :is(img, .ki-mono) { animation: ki-develop 4.5s .6s ease-out both; }

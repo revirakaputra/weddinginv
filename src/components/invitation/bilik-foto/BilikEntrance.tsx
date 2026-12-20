@@ -6,6 +6,7 @@ import { activateInvitationAction, openInvitationAction } from "@/app/u/actions"
 import { guestT } from "@/lib/i18n/guest";
 import type { Locale } from "@/lib/format";
 import { Booth, Strip } from "./BilikParts";
+import { Camera, Print } from "../kamera-instan/InstanParts";
 
 // Animasi hanya menyala setelah JavaScript jalan; tanpa JS semua isi tetap terlihat.
 // Setiap bagian [data-bf] mendapat kelas bf-in sekali saat pertama terlihat.
@@ -29,7 +30,6 @@ export function BilikMotion({ children }: { children: ReactNode }) {
 }
 
 const OPEN_MS = 1100;
-const SHOTS = 4;
 const SHOT_GAP = 1000;
 const MUTE_KEY = "bf-mute";
 
@@ -77,8 +77,10 @@ function SoundIcon({ muted }: { muted: boolean }) {
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export default function BilikEntrance({ couple, salutation, locale, date, stripDate, token, children }: {
+export default function BilikEntrance({ couple, salutation, locale, date, stripDate, token, children, variant = "booth" }: {
   couple: readonly [string, string]; salutation: string; locale: Locale; date: string | null; stripDate: string | null; token?: string; children?: ReactNode;
+  /** "booth" = bilik foto, empat jepretan; "instant" = kamera instan, satu jepretan dan satu cetakan besar. */
+  variant?: "booth" | "instant";
 }) {
   const copy = guestT(locale);
   const en = locale === "en";
@@ -118,13 +120,14 @@ export default function BilikEntrance({ couple, salutation, locale, date, stripD
       audio.current = new AC();
       audio.current.resume().catch(() => {});
     } catch { audio.current = null; }
-    for (let i = 1; i <= SHOTS; i++) {
+    const shots = variant === "instant" ? 1 : 4;
+    for (let i = 1; i <= shots; i++) {
       timers.current.push(setTimeout(() => {
         setShot(i);
         if (audio.current && !mutedRef.current) shutter(audio.current);
       }, 350 + (i - 1) * SHOT_GAP));
     }
-    timers.current.push(setTimeout(() => setStep("done"), 350 + SHOTS * SHOT_GAP));
+    timers.current.push(setTimeout(() => setStep("done"), variant === "instant" ? 3600 : 350 + shots * SHOT_GAP));
   }
 
   async function open(event: FormEvent<HTMLFormElement>) {
@@ -153,9 +156,9 @@ export default function BilikEntrance({ couple, salutation, locale, date, stripD
   if (phase === "open") return <>{children}</>;
   const [a, b] = couple;
   return (
-    <div className={`bf-cover bf-on ${phase === "opening" ? "bf-opening" : ""}`} data-step={step} data-preview={token ? undefined : ""}
+    <div className={`bf-cover bf-on ${variant === "instant" ? "ki-cover" : ""} ${phase === "opening" ? "bf-opening" : ""}`} data-step={step} data-preview={token ? undefined : ""}
       onClick={step === "idle" ? start : undefined}>
-      <noscript><style>{".bf-cover[data-step] .bf-printing{transform:none!important}.bf-cover[data-step] .bf-bottom{opacity:1!important;visibility:visible!important}.bf-tap,.bf-mute{display:none!important}"}</style></noscript>
+      <noscript><style>{".bf-cover[data-step] :is(.bf-printing,.ki-ejecting){transform:none!important}.bf-cover[data-step] .bf-bottom{opacity:1!important;visibility:visible!important}.bf-tap,.bf-mute{display:none!important}"}</style></noscript>
       <button type="button" className="bf-mute" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? (en ? "Turn sound on" : "Nyalakan suara") : (en ? "Mute" : "Matikan suara")}>
         <SoundIcon muted={muted} />
       </button>
@@ -167,9 +170,9 @@ export default function BilikEntrance({ couple, salutation, locale, date, stripD
           {b && <span>{b}</span>}
         </h1>
       </div>
-      <Booth>
-        <Strip state="blank" a={a} b={b} date={stripDate} className="bf-printing" style={{ ["--p" as string]: shot }} />
-      </Booth>
+      {variant === "instant"
+        ? <Camera a={a} b={b}><Print state="blank" a={a} b={b} date={stripDate} className="ki-ejecting" /></Camera>
+        : <Booth><Strip state="blank" a={a} b={b} date={stripDate} className="bf-printing" style={{ ["--p" as string]: shot }} /></Booth>}
       <div className="bf-bottom">
         {date && <p className="bf-date">{date}</p>}
         <p className="bf-guest">{salutation}</p>
@@ -179,7 +182,7 @@ export default function BilikEntrance({ couple, salutation, locale, date, stripD
         </form>
         {error && <p role="alert" className="bf-error">{en ? "The invitation could not be opened. Try again." : "Undangan belum bisa dibuka. Silakan coba lagi."}</p>}
       </div>
-      {step === "idle" && <button type="button" className="bf-tap" onClick={(e) => { e.stopPropagation(); start(); }}>{en ? "Tap to start the photo booth" : "Ketuk untuk mulai berfoto"}</button>}
+      {step === "idle" && <button type="button" className="bf-tap" onClick={(e) => { e.stopPropagation(); start(); }}>{en ? (variant === "instant" ? "Tap to take the photo" : "Tap to start the photo booth") : (variant === "instant" ? "Ketuk untuk memotret" : "Ketuk untuk mulai berfoto")}</button>}
       {shot > 0 && step === "shoot" && <div key={shot} className="bf-camflash" aria-hidden="true" />}
       <div className="bf-whiteout" aria-hidden="true" />
     </div>

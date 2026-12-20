@@ -6,7 +6,9 @@ import { InfoBlock, MoreSections, names, type InvitationData } from "../Invitati
 import MusicPlayer from "../MusicPlayer";
 import BilikEntrance, { BilikMotion } from "./BilikEntrance";
 import { Booth, Strip, Vinyl, initial, longDate, shortDate } from "./BilikParts";
+import { Camera, Print } from "../kamera-instan/InstanParts";
 import "./bilik-foto.css";
+import "../kamera-instan/kamera-instan.css";
 
 // Kalimat khusus tema ini (ditulis sendiri untuk Bilik Foto).
 const WORDS = {
@@ -30,7 +32,7 @@ function Card({ className, style, children, href, label }: { className: string; 
     : <div className={`bf-card ${className}`} style={style}>{children}</div>;
 }
 
-function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "preview"; token?: string }) {
+function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" | "preview"; token?: string; variant: Variant }) {
   const w = WORDS[d.locale];
   const t = guestT(d.locale);
   const extra = GUEST_EXTRA[d.locale];
@@ -41,10 +43,12 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
     ? <img src={d.photoUrl} alt="" loading="lazy" decoding="async" style={{ objectPosition: `${d.focusX}% ${d.focusY}%` }} />
     : <span className="bf-mono" aria-hidden="true">{initial(bride)}<i>&amp;</i>{initial(groom)}</span>;
   const both = [bride, groom].filter(Boolean).join(" & ");
+  const instant = variant === "instant";
+  const keepsake = instant ? <Print state="done" {...strip} /> : <Strip state="done" {...strip} />;
   return (
     <BilikMotion>
       {/* Layar pertama sama dengan sampul: strip yang tadi tercetak kini fotonya muncul perlahan. */}
-      <header className="bf-cover bf-hero" data-bf>
+      <header className={`bf-cover bf-hero ${instant ? "ki-cover" : ""}`} data-bf>
         <div className="bf-top">
           <p className="bf-kicker">{t.kicker}</p>
           <h1 className="bf-names">
@@ -53,7 +57,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
             {groom && <span>{groom}</span>}
           </h1>
         </div>
-        <Booth><Strip state="develop" {...strip} /></Booth>
+        {instant ? <Camera a={bride} b={groom}><Print state="develop" {...strip} /></Camera> : <Booth><Strip state="develop" {...strip} /></Booth>}
         <div className="bf-bottom">
           {date && <p className="bf-date"><time dateTime={d.eventDate ?? undefined}>{date}</time></p>}
           <p className="bf-scroll">{w.scroll}</p>
@@ -74,8 +78,8 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
           <span className="bf-hand">{w.song}</span>
         </div>
 
-        <div className="bf-card bf-mini" style={at("1.4s", { "--r": "-4deg", "--fx": "37cqw", "--fy": "-20cqw" })}>
-          <Strip state="done" {...strip} />
+        <div className={`bf-card bf-mini ${instant ? "ki-mini" : ""}`} style={at("1.4s", { "--r": "-4deg", "--fx": "37cqw", "--fy": "-20cqw" })}>
+          {keepsake}
         </div>
 
         <Card className="bf-names-card" style={at("1.55s", { "--r": "4deg", "--fx": "-9cqw", "--fy": "0cqw" })}>
@@ -119,7 +123,7 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
       <div id="bf-more" className="bf-more"><MoreSections d={d} mode={mode} token={token} /></div>
 
       <section className="bf-finale" data-bf aria-label={`${w.seeYou}, ${both}`}>
-        <div className="bf-finale-strip bf-step" style={at(".1s")} aria-hidden="true"><Strip state="done" {...strip} /></div>
+        <div className={`bf-finale-strip bf-step ${instant ? "ki-finale" : ""}`} style={at(".1s")} aria-hidden="true">{keepsake}</div>
         <p className="bf-finale-copy bf-step" style={at(".5s")}>{w.seeYou}</p>
         <p className="bf-script bf-step" style={at(".8s")} aria-hidden="true">{initial(bride)}{groom && <> <i>&amp;</i> {initial(groom)}</>}</p>
       </section>
@@ -128,20 +132,22 @@ function Content({ d, mode, token }: { d: InvitationData; mode: "live" | "previe
   );
 }
 
-export function BilikFotoCover({ token, couple, salutation, locale, eventDate }: { token: string; couple: readonly [string, string]; salutation: string; locale: Locale; eventDate: string | null }) {
+export type Variant = "booth" | "instant";
+
+export function BilikFotoCover({ token, couple, salutation, locale, eventDate, variant = "booth" }: { token: string; couple: readonly [string, string]; salutation: string; locale: Locale; eventDate: string | null; variant?: Variant }) {
   return (
-    <main className="theme-bilik" lang={locale}>
-      <BilikEntrance {...{ token, couple, salutation, locale }} date={longDate(eventDate)} stripDate={shortDate(eventDate)} />
+    <main className={`theme-bilik ${variant === "instant" ? "theme-instan" : ""}`} lang={locale}>
+      <BilikEntrance {...{ token, couple, salutation, locale, variant }} date={longDate(eventDate)} stripDate={shortDate(eventDate)} />
     </main>
   );
 }
 
-export default function BilikFotoInvitation({ data: d, mode, token }: { data: InvitationData; mode: "live" | "preview"; token?: string }) {
-  const content = <Content d={d} mode={mode} token={token} />;
+export default function BilikFotoInvitation({ data: d, mode, token, variant = "booth" }: { data: InvitationData; mode: "live" | "preview"; token?: string; variant?: Variant }) {
+  const content = <Content d={d} mode={mode} token={token} variant={variant} />;
   return (
-    <div className="theme-bilik" lang={d.locale} data-preview={mode === "preview" ? "" : undefined}>
+    <div className={`theme-bilik ${variant === "instant" ? "theme-instan" : ""}`} lang={d.locale} data-preview={mode === "preview" ? "" : undefined}>
       {mode === "preview"
-        ? <BilikEntrance couple={names(d)} salutation={d.salutation} locale={d.locale} date={longDate(d.eventDate)} stripDate={shortDate(d.eventDate)}>{content}</BilikEntrance>
+        ? <BilikEntrance variant={variant} couple={names(d)} salutation={d.salutation} locale={d.locale} date={longDate(d.eventDate)} stripDate={shortDate(d.eventDate)}>{content}</BilikEntrance>
         : content}
     </div>
   );

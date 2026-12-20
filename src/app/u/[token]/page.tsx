@@ -63,9 +63,9 @@ export default async function GuestPage({ params, searchParams }: Props) {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
         return <PanggungCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} />;
       }
-      if (v.event.theme === "bilik-foto") {
+      if (v.event.theme === "bilik-foto" || v.event.theme === "kamera-instan") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
-        return <BilikFotoCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} />;
+        return <BilikFotoCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} variant={v.event.theme === "kamera-instan" ? "instant" : "booth"} />;
       }
       if (v.event.theme === "taman-pegunungan") {
         const [first, second] = v.event.couple_label.split(/\s*&\s*/, 2);
