@@ -11,6 +11,7 @@ import "./bilik-foto.css";
 import "../kamera-instan/kamera-instan.css";
 import SlotEntrance from "../tuas-cinta/SlotEntrance";
 import { Machine } from "../tuas-cinta/SlotParts";
+import Slot3DView from "../tuas-cinta/Slot3DView";
 import "../tuas-cinta/tuas-cinta.css";
 
 // Kalimat khusus tema ini (ditulis sendiri untuk Bilik Foto).
@@ -47,9 +48,10 @@ function Content({ d, mode, token, variant }: { d: InvitationData; mode: "live" 
     : <span className="bf-mono" aria-hidden="true">{initial(bride)}<i>&amp;</i>{initial(groom)}</span>;
   const both = [bride, groom].filter(Boolean).join(" & ");
   const instant = variant === "instant" || variant === "slot";
+  const heroReels: [string, string, string] = [initial(bride), "&", initial(groom) || "♡"];
   const keepsake = instant ? <Print state="done" {...strip} /> : <Strip state="done" {...strip} />;
   const hero = variant === "slot"
-    ? <Machine reels={[initial(bride), "&", initial(groom) || "♡"].map((value) => ({ value, spin: 0 })) as Parameters<typeof Machine>[0]["reels"]} />
+    ? <Machine reels={heroReels.map((value) => ({ value, spin: 0 })) as Parameters<typeof Machine>[0]["reels"]}><Slot3DView values={heroReels} interactive={false} /></Machine>
     : variant === "instant"
       ? <Camera a={bride} b={groom}><Print state="develop" {...strip} /></Camera>
       : <Booth><Strip state="develop" {...strip} /></Booth>;

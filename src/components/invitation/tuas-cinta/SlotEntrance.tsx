@@ -6,9 +6,10 @@ import { activateInvitationAction, openInvitationAction } from "@/app/u/actions"
 import { guestT } from "@/lib/i18n/guest";
 import type { Locale } from "@/lib/format";
 import { Confetti, HEART, Machine, type ReelSpin } from "./SlotParts";
+import Slot3DView, { type Slot3DHandle } from "./Slot3DView";
 
 const OPEN_MS = 1000;
-const SPIN_MS = 2600;
+const SPIN_MS = 2900;
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWY";
 const MUTE_KEY = "bf-mute";
@@ -44,7 +45,7 @@ function playPull(ctx: AudioContext) {
   let gap = 0.12;
   while (at < t + 2.45) { tone(ctx, at, 1800 + Math.round(at * 10) % 2 * 300, 0.02, 0.05, "square"); at += gap; gap = at < t + 0.9 ? Math.max(0.05, gap - 0.01) : gap + 0.006; }
   // denting tiap gulungan berhenti, kiri ke kanan
-  [1.5, 1.95, 2.4].forEach((d, i) => tone(ctx, t + d, 1320 + i * 220, 0.35, 0.18));
+  [1.57, 2.02, 2.47].forEach((d, i) => tone(ctx, t + d, 1320 + i * 220, 0.35, 0.18));
 }
 function playWin(ctx: AudioContext) {
   const t = ctx.currentTime + 0.01;
@@ -89,9 +90,10 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   const ini: [string, string, string] = [initial(a), "&", initial(b) || "♡"];
   const round = step === "spin1" || step === "date" ? 1 : step === "spin2" || step === "done" ? 2 : 0;
   // Isi yang lewat saat gulungan berputar: hati dan nilai acak yang masuk akal (tanggal / huruf).
-  const fill = (i: number) => Array.from({ length: 7 + i * 3 }, (_, k) => k % 3 === 2 ? HEART : round === 1
+  const fillValue = (r: number, i: number, k: number) => k % 3 === 2 ? HEART : r === 1
     ? [String(1 + ((k * 7 + i * 3) % 28)).padStart(2, "0"), MONTHS[(k * 5 + i) % 12], String(2024 + ((k * 3 + i) % 7))][i]
-    : [LETTERS[(k * 7 + i) % LETTERS.length], "&", LETTERS[(k * 11 + i * 5) % LETTERS.length]][i]);
+    : [LETTERS[(k * 7 + i) % LETTERS.length], "&", LETTERS[(k * 11 + i * 5) % LETTERS.length]][i];
+  const fill = (i: number) => Array.from({ length: 7 + i * 3 }, (_, k) => fillValue(round, i, k));
   const reels = [0, 1, 2].map((i): ReelSpin => round === 0
     ? { value: HEART, spin: 0 }
     : round === 1 ? { value: dr[i], from: HEART, fill: fill(i), spin: 1 } : { value: ini[i], from: dr[i], fill: fill(i), spin: 2 }) as [ReelSpin, ReelSpin, ReelSpin];
@@ -108,16 +110,20 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
     } catch { /* tanpa suara */ }
   }
 
+  const three = useRef<Slot3DHandle>(null);
   function pull() {
-    if (step === "idle") {
-      setStep("spin1");
-      sound(playPull);
-      timers.current.push(setTimeout(() => setStep("date"), SPIN_MS));
-    } else if (step === "date") {
-      setStep("spin2");
-      sound(playPull);
-      timers.current.push(setTimeout(() => { setStep("done"); sound(playWin); }, SPIN_MS));
+    if (step !== "idle" && step !== "date") return;
+    const next = step === "idle" ? 1 : 2;
+    setStep(next === 1 ? "spin1" : "spin2");
+    sound(playPull);
+    if (three.current?.ready()) {
+      three.current.pull();
+      three.current.spin(next === 1 ? dr : ini, (i, k) => fillValue(next, i, k));
     }
+    timers.current.push(setTimeout(() => {
+      if (next === 1) setStep("date");
+      else { setStep("done"); sound(playWin); three.current?.win(); }
+    }, SPIN_MS));
   }
 
   function toggleMute(event: React.MouseEvent) {
@@ -170,6 +176,7 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
       </div>
       <Machine reels={reels} pulling={step === "spin1" || step === "spin2"}
         lever={<button type="button" className="tc-lever-hit" onClick={pull} disabled={!canPull} aria-label={prompt ?? (en ? "Lever" : "Tuas")} />}>
+        <Slot3DView ref={three} values={[HEART, HEART, HEART]} onLever={pull} />
         {step === "done" && <Confetti />}
       </Machine>
       {prompt && <button type="button" className="bf-tap tc-prompt" onClick={pull}>{prompt}</button>}
