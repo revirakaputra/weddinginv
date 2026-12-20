@@ -1,21 +1,14 @@
 // Mesin tuas (slot) orisinal untuk tema Tuas Cinta: digambar dengan CSS, tanpa merek.
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-const FILL = ["♡", "✦", "♣", "7", "☆", "♢", "✿", "♤"];
+export type ReelSpin = { value: string; state: "still" | "rolling" | "locked"; tick: number };
 
-export type ReelSpin = { target: string; spin: number; delay: number };
-
-// Satu gulungan: deretan simbol yang digulir ke bawah dan berhenti di simbol tujuan.
-export function Reel({ target, spin, delay }: ReelSpin) {
-  const n = spin === 0 ? 0 : 14 + Math.round(delay * 4);
-  const items = spin === 0
-    ? [target]
-    : [...Array.from({ length: n }, (_, i) => FILL[(i * 5 + spin * 3 + Math.round(delay * 10)) % FILL.length]), target];
+// Satu gulungan: selama berputar nilainya berganti cepat (setiap ganti meluncur turun sekejap),
+// lalu berhenti di nilai tujuan dengan sedikit pantulan.
+export function Reel({ value, state, tick }: ReelSpin) {
   return (
-    <span className="tc-reel">
-      <span key={spin} className={`tc-col ${spin ? "tc-spinning" : ""}`} style={{ ["--n" as string]: n, ["--d" as string]: `${1.1 + delay}s` } as CSSProperties}>
-        {items.map((s, i) => <span key={i} className={`tc-sym ${s.length > 2 ? "tc-sym-sm" : ""}`}>{s}</span>)}
-      </span>
+    <span className={`tc-reel tc-${state}`}>
+      <span key={`${tick}-${value}`} className={`tc-sym ${value.length > 2 ? "tc-sym-sm" : ""}`}>{value}</span>
     </span>
   );
 }
@@ -25,12 +18,13 @@ export function Machine({ names, reels, pulling, lever, children }: {
 }) {
   return (
     <div className="tc-machine">
+      <span className="tc-ground" aria-hidden="true" />
       <div className="tc-crown" aria-hidden="true">
         <span className="tc-bulbs" />
         <span className="tc-plate"><span className="tc-plate-names">{names}</span></span>
       </div>
       <div className="tc-cabinet">
-        <div className="tc-window" role="img" aria-label={reels.map((r) => r.target).join(" ")}>
+        <div className="tc-window" role="img" aria-label={reels.map((r) => r.value).join(" ")}>
           {reels.map((r, i) => <Reel key={i} {...r} />)}
         </div>
         <div className="tc-deck" aria-hidden="true"><i /><i /><i /></div>

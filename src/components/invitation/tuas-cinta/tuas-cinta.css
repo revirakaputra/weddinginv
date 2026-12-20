@@ -52,30 +52,37 @@
 .tc-machine { position: relative; flex: none; width: min(64vw, 16.5rem, 31svh); margin-right: 8%; container-type: inline-size; }
 .tc-crown {
   position: relative; height: 36cqw; margin: 0 7cqw -2cqw; border-radius: 40cqw 40cqw 2cqw 2cqw;
-  background: linear-gradient(#a9c3ad, #86a68f); box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .5) inset, 0 2cqw 4cqw -2cqw rgb(40 50 40 / .4);
+  background: radial-gradient(ellipse 70% 60% at 35% 15%, rgb(255 255 255 / .35), transparent 70%), linear-gradient(#a9c3ad, #7f9f88);
+  box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .55) inset, 0 -1.6cqw 2.4cqw rgb(0 0 0 / .12) inset, 0 2cqw 4cqw -2cqw rgb(40 50 40 / .45);
 }
 .tc-bulbs { position: absolute; inset: 2.5cqw; border-radius: inherit; border: 2.2cqw dotted #fff3c9; opacity: .9; }
 .tc-plate {
   position: absolute; inset: 9cqw 11cqw 5cqw; display: grid; place-items: center; border-radius: 30cqw 30cqw 2cqw 2cqw;
   background: linear-gradient(#fffaf0, #efe4cf); box-shadow: 0 .6cqw 1.2cqw rgb(0 0 0 / .15) inset;
 }
-.tc-plate-names { color: #44604f; font: 400 8.2cqw/1 "Bilik Script", cursive; white-space: nowrap; }
+.tc-plate-names { max-width: 92%; overflow: hidden; color: #44604f; font: 600 4.6cqw/1.1 "Cormorant Garamond", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 .3cqw 0 rgb(255 255 255 / .8); }
 .tc-cabinet {
   position: relative; z-index: 1; height: 96cqw; border-radius: 6cqw 6cqw 4cqw 4cqw;
   background: radial-gradient(ellipse 80% 40% at 30% 0%, rgb(255 255 255 / .35), transparent 70%), linear-gradient(#9bb8a1, #6f9079);
-  box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .5) inset, 0 3cqw 6cqw -2cqw rgb(40 50 40 / .45);
+  box-shadow: 0 -.5cqw 0 rgb(255 255 255 / .5) inset, 1.4cqw 0 2cqw rgb(0 0 0 / .1) inset, -1.4cqw 0 2cqw rgb(0 0 0 / .1) inset,
+    0 3cqw 6cqw -2cqw rgb(40 50 40 / .5), 0 10cqw 14cqw -8cqw rgb(40 50 40 / .45);
 }
+/* Bayangan di lantai di bawah mesin. */
+.tc-ground { position: absolute; z-index: 0; left: 4cqw; right: -6cqw; bottom: -5cqw; height: 10cqw; border-radius: 50%; background: radial-gradient(ellipse, rgb(40 50 40 / .35), transparent 70%); filter: blur(1.5cqw); }
 .tc-window {
   position: absolute; left: 7cqw; right: 7cqw; top: 7cqw; height: 30cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; padding: 2.4cqw;
-  border-radius: 3cqw; background: linear-gradient(#f9f1df, #e7d6b2); box-shadow: 0 0 0 1.2cqw var(--tc-brass), 0 1.4cqw 2cqw rgb(0 0 0 / .25);
+  border-radius: 3cqw; background: linear-gradient(#e9dcc0, #d6c194);
+  box-shadow: 0 0 0 1.2cqw var(--tc-brass), 0 0 0 1.8cqw #8a6a2c, 0 2cqw 3cqw rgb(0 0 0 / .35), 0 1cqw 2cqw rgb(0 0 0 / .3) inset;
 }
 .tc-reel {
-  position: relative; height: 25cqw; overflow: hidden; border-radius: 1.6cqw; background: linear-gradient(#e9e6df, #ffffff 30%, #ffffff 70%, #e2ded6);
-  box-shadow: 0 .8cqw 1.2cqw rgb(0 0 0 / .25) inset;
+  position: relative; height: 25cqw; overflow: hidden; border-radius: 1.6cqw; display: grid; place-items: center;
+  background: linear-gradient(#d9d4ca, #ffffff 26%, #ffffff 74%, #d3cdc2);
+  box-shadow: 0 1cqw 1.6cqw rgb(0 0 0 / .3) inset, 0 -.6cqw 1cqw rgb(0 0 0 / .12) inset;
 }
-.tc-col { position: absolute; inset: 0 0 auto; display: grid; }
-.tc-sym { height: 25cqw; display: grid; place-items: center; color: #2f3a33; font: 600 12cqw/1 "Cormorant Garamond", Georgia, serif; }
-.tc-sym-sm { font-size: 7.6cqw; letter-spacing: .02em; }
+/* Bayangan lengkung gulungan, di atas angka. */
+.tc-reel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / .18), transparent 30%, transparent 70%, rgb(0 0 0 / .2)); }
+.tc-sym { display: block; color: #2f3a33; font: 600 11cqw/1 "Cormorant Garamond", Georgia, serif; text-shadow: 0 .3cqw .3cqw rgb(0 0 0 / .12); }
+.tc-sym-sm { font-size: 6.8cqw; letter-spacing: .04em; }
 .tc-deck { position: absolute; left: 12cqw; right: 12cqw; top: 46cqw; display: flex; justify-content: space-between; }
 .tc-deck i { width: 9cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #f3d791, #a9802f 70%); box-shadow: 0 .8cqw 1.2cqw rgb(0 0 0 / .3); }
 .tc-tray {
@@ -98,13 +105,14 @@
 }
 .tc-knob {
   position: absolute; left: 0; top: 0; width: 12cqw; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #ffffff 0 8%, #e7a36f 18%, #b4572f 75%); box-shadow: 0 1cqw 1.6cqw rgb(0 0 0 / .35);
+  background: radial-gradient(circle at 36% 30%, #ffffff 0 8%, #e7a36f 18%, #b4572f 75%); box-shadow: 0 1.4cqw 2cqw rgb(0 0 0 / .35), 0 -.6cqw 1cqw rgb(0 0 0 / .2) inset;
 }
 
 /* ---------- Gerak ---------- */
-@keyframes tc-spin { from { transform: translateY(0); } to { transform: translateY(calc(var(--n) * -25cqw)); } }
-@keyframes tc-rod { 0% { transform: none; } 35%, 55% { transform: scaleY(.18); } 100% { transform: none; } }
-@keyframes tc-knob { 0% { transform: none; } 35%, 55% { transform: translateY(30cqw); } 100% { transform: none; } }
+@keyframes tc-roll { from { transform: translateY(-55%); opacity: .4; filter: blur(.5cqw); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes tc-lock { 0% { transform: translateY(-30%); } 55% { transform: translateY(9%); } 78% { transform: translateY(-3%); } 100% { transform: none; } }
+@keyframes tc-rod { 0% { transform: none; } 30%, 42% { transform: scaleY(.18); } 78% { transform: scaleY(1.06); } 90% { transform: scaleY(.97); } 100% { transform: none; } }
+@keyframes tc-knob { 0% { transform: none; } 30%, 42% { transform: translateY(30cqw); } 78% { transform: translateY(-2cqw); } 90% { transform: translateY(.8cqw); } 100% { transform: none; } }
 @keyframes tc-blink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 @keyframes tc-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(1.6cqw); } }
 @keyframes tc-pop {
@@ -112,9 +120,11 @@
   35% { transform: translate(calc(var(--x) * .6), var(--y)) rotate(var(--r)); opacity: 1; }
   100% { transform: translate(var(--x), 70vh) rotate(calc(var(--r) * 3)); opacity: 0; }
 }
-.tc-spinning { animation: tc-spin var(--d) cubic-bezier(.15, .65, .2, 1) both; }
-.tc-pull .tc-rod { animation: tc-rod .7s ease-in-out; }
-.tc-pull .tc-knob { animation: tc-knob .7s ease-in-out; }
+.tc-rolling .tc-sym { animation: tc-roll .08s linear both; }
+.tc-locked .tc-sym { animation: tc-lock .45s cubic-bezier(.3, .6, .3, 1.2) both; }
+.tc-cover:not(:is([data-step="spin1"], [data-step="spin2"])) .tc-locked .tc-sym { animation: none; }
+.tc-pull .tc-rod { animation: tc-rod .8s cubic-bezier(.4, 0, .3, 1); }
+.tc-pull .tc-knob { animation: tc-knob .8s cubic-bezier(.4, 0, .3, 1); }
 .tc-cover:is([data-step="idle"], [data-step="date"]) .tc-knob { animation: tc-nudge 1.6s ease-in-out infinite; }
 .tc-cover:is([data-step="spin1"], [data-step="spin2"], [data-step="done"]) .tc-bulbs { animation: tc-blink .5s steps(2, jump-none) infinite; }
 .tc-cover[data-step="done"] .tc-bulbs { animation-duration: 1.2s; }

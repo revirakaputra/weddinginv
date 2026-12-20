@@ -8,7 +8,11 @@ import type { Locale } from "@/lib/format";
 import { Confetti, Machine, type ReelSpin } from "./SlotParts";
 
 const OPEN_MS = 1000;
-const SPIN_MS = 2500;
+const SPIN_MS = 2600;
+const LOCKS = [1300, 1850, 2400];
+const ROLL_MS = 85;
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWY";
 const MUTE_KEY = "bf-mute";
 const initial = (s: string) => [...s.trim()][0]?.toUpperCase() ?? "";
 
@@ -39,9 +43,9 @@ function playPull(ctx: AudioContext) {
   tone(ctx, t + 0.02, 70, 0.16, 0.3);
   // detak gulungan yang melambat
   let at = t + 0.15;
-  for (let i = 0; i < 26; i++) { tone(ctx, at, 1800 + (i % 2) * 300, 0.02, 0.06, "square"); at += 0.05 + i * 0.0035; }
+  while (at < t + 2.4) { tone(ctx, at, 1800 + Math.round(at * 10) % 2 * 300, 0.02, 0.05, "square"); at += 0.085; }
   // denting tiap gulungan berhenti
-  [1.1, 1.5, 1.9].forEach((d, i) => tone(ctx, t + d + 0.05, 1320 + i * 220, 0.35, 0.18));
+  [1.3, 1.85, 2.4].forEach((d, i) => tone(ctx, t + d, 1320 + i * 220, 0.35, 0.18));
 }
 function playWin(ctx: AudioContext) {
   const t = ctx.currentTime + 0.01;
@@ -67,12 +71,27 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   // Tarik pertama: tanggal. Tarik kedua: inisial. Lalu tombol buka.
   const [step, setStep] = useState<"idle" | "spin1" | "date" | "spin2" | "done">("idle");
   const [muted, setMuted] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const roller = useRef<ReturnType<typeof setInterval> | null>(null);
   const [error, setError] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const pending = useRef(false);
   const audio = useRef<AudioContext | null>(null);
   const mutedRef = useRef(false);
-  useEffect(() => () => { timers.current.forEach(clearTimeout); audio.current?.close().catch(() => {}); }, []);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); if (roller.current) clearInterval(roller.current); audio.current?.close().catch(() => {}); }, []);
+
+  function roll() {
+    const t0 = Date.now();
+    setElapsed(0);
+    if (roller.current) clearInterval(roller.current);
+    roller.current = setInterval(() => {
+      const e = Date.now() - t0;
+      setElapsed(e);
+      setTick((n) => n + 1);
+      if (e >= SPIN_MS && roller.current) { clearInterval(roller.current); roller.current = null; }
+    }, ROLL_MS);
+  }
   useEffect(() => {
     const m = localStorage.getItem(MUTE_KEY) === "1";
     mutedRef.current = m;
@@ -83,9 +102,17 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   const [a, b] = couple;
   const dr = dateReels(eventDate, locale);
   const ini: [string, string, string] = [initial(a), "&", initial(b) || "♡"];
-  const spin = step === "spin1" || step === "date" ? 1 : step === "spin2" || step === "done" ? 2 : 0;
-  const targets = spin === 0 ? ["♡", "♡", "♡"] : spin === 1 ? dr : ini;
-  const reels = targets.map((t, i) => ({ target: t, spin, delay: i * 0.4 })) as [ReelSpin, ReelSpin, ReelSpin];
+  const round = step === "spin1" || step === "date" ? 1 : step === "spin2" || step === "done" ? 2 : 0;
+  const targets = round === 0 ? ["♡", "♡", "♡"] : round === 1 ? dr : ini;
+  const rolling = step === "spin1" || step === "spin2";
+  // Saat berputar: nilai acak yang masuk akal (tanggal / huruf), gulungan kiri berhenti lebih dulu.
+  const shuffle = (i: number, n: number) => round === 1
+    ? [String(1 + ((n * 7 + i * 3) % 28)).padStart(2, "0"), MONTHS[(n * 5 + i) % 12], String(2024 + ((n * 3 + i) % 7))][i]
+    : [LETTERS[(n * 7 + i) % LETTERS.length], ["&", "♡", "+"][n % 3], LETTERS[(n * 11 + i * 5) % LETTERS.length]][i];
+  const reels = targets.map((t, i) => {
+    const locked = !rolling || elapsed >= LOCKS[i];
+    return { value: locked ? t : shuffle(i, tick), state: !round ? "still" : locked ? "locked" : "rolling", tick: locked ? -1 : tick };
+  }) as [ReelSpin, ReelSpin, ReelSpin];
 
   function sound(fn: (c: AudioContext) => void) {
     if (mutedRef.current) return;
@@ -102,10 +129,12 @@ export default function SlotEntrance({ couple, salutation, locale, date, eventDa
   function pull() {
     if (step === "idle") {
       setStep("spin1");
+      roll();
       sound(playPull);
       timers.current.push(setTimeout(() => setStep("date"), SPIN_MS));
     } else if (step === "date") {
       setStep("spin2");
+      roll();
       sound(playPull);
       timers.current.push(setTimeout(() => { setStep("done"); sound(playWin); }, SPIN_MS));
     }
