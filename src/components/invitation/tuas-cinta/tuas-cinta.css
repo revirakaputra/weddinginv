@@ -2,7 +2,7 @@
    Isi undangan memakai susunan Photo Booth dengan palet gading dan sage. */
 
 /* ---------- Palet ---------- */
-.theme-tuas {
+.theme-bilik.theme-tuas {
   --bf-cream: #2f3a33;   /* teks utama: hijau tua */
   --bf-wine: #5f7f6a;    /* aksen sage */
   --bf-deep: #efe6d6;
@@ -29,30 +29,30 @@
   --color-stone-700: #464c44;
   background: radial-gradient(ellipse 90% 60% at 50% 28%, #fffdf8 0%, #f7f0e3 55%, #efe6d6 100%) fixed;
 }
-.theme-tuas::before { opacity: .06; mix-blend-mode: multiply; }
+.theme-bilik.theme-tuas::before { opacity: .06; mix-blend-mode: multiply; }
 /* Nama pasangan putih dengan bayangan hijau tua supaya tetap terbaca di latar putih. */
-.theme-tuas .bf-names { color: #fff; text-shadow: 0 0 1px #2f4a36, 0 0 2px #2f4a36, 0 1px 3px rgb(47 74 54 / .9), 0 4px 14px rgb(47 74 54 / .55); }
-.theme-tuas .bf-open button { border-color: rgb(47 58 51 / .5); background: rgb(255 255 255 / .5); }
-.theme-tuas .bf-open button:hover, .theme-tuas .bf-open button:focus-visible { background: #5f7f6a; border-color: #5f7f6a; color: #fff; }
-.theme-tuas .bf-mute { border-color: rgb(47 58 51 / .25); background: rgb(255 255 255 / .6); }
-.theme-tuas :is(a, button).bg-olive-600 { color: #fff; }
-.theme-tuas :is(.bf-names-card, .bf-detail, .bf-env, .bf-info), .theme-tuas .bf-more section { background: linear-gradient(170deg, #fffdf8, #f5eee1); }
-.theme-tuas :is(.bf-names-card, .bf-detail, .bf-polaroid, .bf-invite, .bf-info), .theme-tuas .bf-more section { box-shadow: 0 18px 34px -22px rgb(60 70 55 / .5), 0 2px 6px rgb(60 70 55 / .1); }
-.theme-tuas :is(.bf-wax, .bf-seal) { background: radial-gradient(circle at 40% 35%, #7f9f88, #4f6d5a 70%); color: #f6f1e4; }
-.theme-tuas .bf-vinyl circle[fill="#7a1222"] { fill: #5f7f6a; }
-.theme-tuas .bf-vinyl circle[stroke="#a8323f"] { stroke: #8fb09a; }
-.theme-tuas .bf-envelope { background: linear-gradient(170deg, #fffaf0, #ede2cd); }
-.theme-tuas .bf-envelope::after { background: linear-gradient(175deg, #fbf4e6, #e8dbc2); }
-.theme-tuas .bf-flap { background: linear-gradient(#f1e6d1, #e0d0b3); }
-.theme-tuas .gold-rule { background: linear-gradient(90deg, transparent, rgb(95 127 106 / .45) 25%, rgb(95 127 106 / .75) 50%, rgb(95 127 106 / .45) 75%, transparent); }
-.theme-tuas .bf-more section::before, .theme-tuas .bf-info::before { background: rgb(196 154 74 / .4); }
-.theme-tuas .bf-more section:nth-of-type(even)::before { background: rgb(143 176 154 / .45); }
-.theme-tuas [role="timer"] > div { background: radial-gradient(circle at 50% 35%, #7f9f88, #4f6d5a 80%); box-shadow: 0 0 0 .3rem #fffdf8, 0 12px 20px -10px rgb(60 70 55 / .45); }
+.theme-bilik.theme-tuas .bf-names { color: #fff; text-shadow: 0 0 1px #2f4a36, 0 0 2px #2f4a36, 0 1px 3px rgb(47 74 54 / .9), 0 4px 14px rgb(47 74 54 / .55); }
+.theme-bilik.theme-tuas .bf-open button { border-color: rgb(47 58 51 / .5); background: rgb(255 255 255 / .5); }
+.theme-bilik.theme-tuas .bf-open button:hover, .theme-bilik.theme-tuas .bf-open button:focus-visible { background: #5f7f6a; border-color: #5f7f6a; color: #fff; }
+.theme-bilik.theme-tuas .bf-mute { border-color: rgb(47 58 51 / .25); background: rgb(255 255 255 / .6); }
+.theme-bilik.theme-tuas :is(a, button).bg-olive-600 { color: #fff; }
+.theme-bilik.theme-tuas :is(.bf-names-card, .bf-detail, .bf-env, .bf-info), .theme-bilik.theme-tuas .bf-more section { background: linear-gradient(170deg, #fffdf8, #f5eee1); }
+.theme-bilik.theme-tuas :is(.bf-names-card, .bf-detail, .bf-polaroid, .bf-invite, .bf-info), .theme-bilik.theme-tuas .bf-more section { box-shadow: 0 18px 34px -22px rgb(60 70 55 / .5), 0 2px 6px rgb(60 70 55 / .1); }
+.theme-bilik.theme-tuas :is(.bf-wax, .bf-seal) { background: radial-gradient(circle at 40% 35%, #7f9f88, #4f6d5a 70%); color: #f6f1e4; }
+.theme-bilik.theme-tuas .bf-vinyl circle[fill="#7a1222"] { fill: #5f7f6a; }
+.theme-bilik.theme-tuas .bf-vinyl circle[stroke="#a8323f"] { stroke: #8fb09a; }
+.theme-bilik.theme-tuas .bf-envelope { background: linear-gradient(170deg, #fffaf0, #ede2cd); }
+.theme-bilik.theme-tuas .bf-envelope::after { background: linear-gradient(175deg, #fbf4e6, #e8dbc2); }
+.theme-bilik.theme-tuas .bf-flap { background: linear-gradient(#f1e6d1, #e0d0b3); }
+.theme-bilik.theme-tuas .gold-rule { background: linear-gradient(90deg, transparent, rgb(95 127 106 / .45) 25%, rgb(95 127 106 / .75) 50%, rgb(95 127 106 / .45) 75%, transparent); }
+.theme-bilik.theme-tuas .bf-more section::before, .theme-bilik.theme-tuas .bf-info::before { background: rgb(196 154 74 / .4); }
+.theme-bilik.theme-tuas .bf-more section:nth-of-type(even)::before { background: rgb(143 176 154 / .45); }
+.theme-bilik.theme-tuas [role="timer"] > div { background: radial-gradient(circle at 50% 35%, #7f9f88, #4f6d5a 80%); box-shadow: 0 0 0 .3rem #fffdf8, 0 12px 20px -10px rgb(60 70 55 / .45); }
 
 /* ---------- Mesin: bagian-bagian gambar disusun di kanvas 870 x 1066, posisi dalam persen ---------- */
 /* Latar putih bersih, tanpa bayangan di belakang mesin. */
-.theme-tuas { background: #ffffff; }
-.theme-tuas::before { display: none; }
+.theme-bilik.theme-tuas { background: #ffffff; }
+.theme-bilik.theme-tuas::before { display: none; }
 .tc-machine { position: relative; flex: none; width: min(82vw, 21rem, 38svh); aspect-ratio: 870 / 1066; perspective: 1400px; }
 .tc-machine img { display: block; user-select: none; -webkit-user-drag: none; }
 .tc-body { position: absolute; left: 0; top: 9.85%; width: 85.63%; }
@@ -148,7 +148,7 @@
 .tc-cover .tc-prompt { bottom: 8svh; color: #44604f; }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-tuas:not([data-preview]) .tc-cover:not([data-preview]) * { animation: none !important; }
+  .theme-bilik.theme-tuas:not([data-preview]) .tc-cover:not([data-preview]) * { animation: none !important; }
 }
 
 /* ---------- Versi 3D (three.js) di atas versi 2D ---------- */

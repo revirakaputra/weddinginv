@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export const HEART = "♡";
-const SLOTS = 10; // simbol di keliling tiap gulungan
+const SLOTS = 6; // simbol di keliling tiap gulungan, berjarak lebar supaya hanya satu yang tampil
 const STEP = (Math.PI * 2) / SLOTS;
 
 export type Slot3D = {
@@ -122,33 +122,33 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  // Pemetaan nada netral menjaga warna dasar tetap seperti lembar acuan (ACES membuatnya pucat).
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.setClearColor(0xffffff, 0);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = env;
-  scene.environmentIntensity = 0.8;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e2d8, 0.45));
-  const key = new THREE.DirectionalLight(0xfff6ea, 1.6);
+  const key = new THREE.DirectionalLight(0xfff6ea, 0.4);
   key.position.set(-4, 10, 12);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffffff, 0.6);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.2);
   rim.position.set(8, 4, -6);
   scene.add(rim);
 
   // ---------- bahan ----------
-  // Hijau sage redup seperti lembar acuan (#7da67e di bagian terang, #719b6b di bagian bayangan).
-  // Warna dasar sengaja lebih gelap dan kilapnya tipis supaya tidak pucat setelah pencahayaan.
-  const sage = new THREE.MeshPhysicalMaterial({ color: 0x5f8c5e, roughness: 0.55, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.35 });
-  const sageDark = new THREE.MeshPhysicalMaterial({ color: 0x679565, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.4 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a94c, metalness: 1, roughness: 0.2 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xe3e6e9, metalness: 1, roughness: 0.1 });
-  const coral = new THREE.MeshPhysicalMaterial({ color: 0xe57f63, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const cream = new THREE.MeshPhysicalMaterial({ color: 0xf6efe2, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  const plaqueMat = new THREE.MeshPhysicalMaterial({ color: 0xf4ead7, roughness: 0.5, clearcoat: 0.3 });
+  // Warna diambil dari lembar acuan. Ruang pantul (environment) sangat terang, jadi bahan tak berlogam hanya
+  // memakai sebagian kecilnya; logam (emas, krom) memakai penuh supaya tetap berkilau.
+  const DIFFUSE_ENV = 0.45;
+  const sage = new THREE.MeshPhysicalMaterial({ color: 0x7faa7c, roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.4, envMapIntensity: DIFFUSE_ENV });
+  const sageDark = new THREE.MeshPhysicalMaterial({ color: 0x77a173, roughness: 0.6, clearcoat: 0.1, clearcoatRoughness: 0.4, envMapIntensity: DIFFUSE_ENV });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a94c, metalness: 1, roughness: 0.22 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xd6d9dc, metalness: 1, roughness: 0.15 });
+  const coral = new THREE.MeshPhysicalMaterial({ color: 0xe8825a, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: DIFFUSE_ENV });
+  const cream = new THREE.MeshPhysicalMaterial({ color: 0xf1e8d6, roughness: 0.4, clearcoat: 0.2, clearcoatRoughness: 0.3, envMapIntensity: DIFFUSE_ENV });
+  const plaqueMat = new THREE.MeshPhysicalMaterial({ color: 0xf8eedc, roughness: 0.5, clearcoat: 0.1, envMapIntensity: DIFFUSE_ENV });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.8 });
 
   const machine = new THREE.Group();
@@ -252,7 +252,7 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
       let d = (k * STEP - r.angle) % (Math.PI * 2);
       if (d > Math.PI) d -= Math.PI * 2;
       if (d < -Math.PI) d += Math.PI * 2;
-      const o = Math.min(1, Math.max(0, 1 - (Math.abs(d) - 0.4) / 0.35));
+      const o = Math.min(1, Math.max(0, 1 - (Math.abs(d) - 0.22) / 0.2));
       (m.material as THREE.MeshBasicMaterial).opacity = o;
       m.visible = o > 0.01;
     });
