@@ -30,7 +30,8 @@
   background: radial-gradient(ellipse 90% 60% at 50% 28%, #fffdf8 0%, #f7f0e3 55%, #efe6d6 100%) fixed;
 }
 .theme-tuas::before { opacity: .06; mix-blend-mode: multiply; }
-.theme-tuas .bf-names { text-shadow: none; color: #2f3a33; }
+/* Nama pasangan putih dengan bayangan hijau tua supaya tetap terbaca di latar putih. */
+.theme-tuas .bf-names { color: #fff; text-shadow: 0 0 1px #2f4a36, 0 0 2px #2f4a36, 0 1px 3px rgb(47 74 54 / .9), 0 4px 14px rgb(47 74 54 / .55); }
 .theme-tuas .bf-open button { border-color: rgb(47 58 51 / .5); background: rgb(255 255 255 / .5); }
 .theme-tuas .bf-open button:hover, .theme-tuas .bf-open button:focus-visible { background: #5f7f6a; border-color: #5f7f6a; color: #fff; }
 .theme-tuas .bf-mute { border-color: rgb(47 58 51 / .25); background: rgb(255 255 255 / .6); }

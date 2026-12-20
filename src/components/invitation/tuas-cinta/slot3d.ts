@@ -123,14 +123,15 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.95;
   renderer.setClearColor(0xffffff, 0);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = env;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e2d8, 0.6));
+  scene.environmentIntensity = 0.8;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e2d8, 0.45));
   const key = new THREE.DirectionalLight(0xfff6ea, 1.6);
   key.position.set(-4, 10, 12);
   scene.add(key);
@@ -139,8 +140,10 @@ export function createSlot3D(canvas: HTMLCanvasElement, opts: {
   scene.add(rim);
 
   // ---------- bahan ----------
-  const sage = new THREE.MeshPhysicalMaterial({ color: 0x8fae96, roughness: 0.42, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.22 });
-  const sageDark = new THREE.MeshPhysicalMaterial({ color: 0x84a48b, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.3 });
+  // Hijau sage redup seperti lembar acuan (#7da67e di bagian terang, #719b6b di bagian bayangan).
+  // Warna dasar sengaja lebih gelap dan kilapnya tipis supaya tidak pucat setelah pencahayaan.
+  const sage = new THREE.MeshPhysicalMaterial({ color: 0x5f8c5e, roughness: 0.55, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  const sageDark = new THREE.MeshPhysicalMaterial({ color: 0x679565, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.4 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xd8a94c, metalness: 1, roughness: 0.2 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe3e6e9, metalness: 1, roughness: 0.1 });
   const coral = new THREE.MeshPhysicalMaterial({ color: 0xe57f63, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
