@@ -22,7 +22,7 @@ function baseSample(theme: InvitationData["theme"], pkg: "klasik" | "potret", lo
     venueName: "Pendopo Sekar Melati",
     address: "Jl. Kenanga Raya No. 12, Jakarta Selatan",
     routeUrl: null,
-    photoUrl: pkg === "potret" ? "/showcase/couple.svg" : null,
+    photoUrl: pkg === "potret" ? (theme === "bilik-foto" ? "/themes/bilik-foto/contoh.webp" : "/showcase/couple.svg") : null,
     portraits: minang && pkg === "potret" ? { bride: "/themes/minangkabau/potret-nara.webp", groom: "/themes/minangkabau/potret-rafi.webp" } : undefined,
     focusX: 50,
     focusY: 35,

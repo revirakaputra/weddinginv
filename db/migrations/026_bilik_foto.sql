@@ -1,0 +1,35 @@
+-- Tema Bilik Foto. Kolom theme diganti dengan CHECK baru; view penjualan yang membaca checkouts.theme
+-- dibuat ulang dengan isi yang sama.
+DROP VIEW all_reported_sales;
+DROP VIEW reported_sales;
+
+ALTER TABLE events ADD COLUMN next_theme TEXT NOT NULL DEFAULT 'klasik' CHECK (next_theme IN ('klasik', 'burgundy', 'tirai-beludru', 'taman-pegunungan', 'minangkabau', 'sakura-fuji', 'taman-kertas', 'malam-lentera', 'gapura-bali', 'wayang-kulit', 'panggung-cat-air', 'bilik-foto'));
+UPDATE events SET next_theme = theme WHERE theme != 'klasik';
+ALTER TABLE events DROP COLUMN theme;
+ALTER TABLE events RENAME COLUMN next_theme TO theme;
+
+ALTER TABLE checkouts ADD COLUMN next_theme TEXT NOT NULL DEFAULT 'klasik' CHECK (next_theme IN ('klasik', 'burgundy', 'tirai-beludru', 'taman-pegunungan', 'minangkabau', 'sakura-fuji', 'taman-kertas', 'malam-lentera', 'gapura-bali', 'wayang-kulit', 'panggung-cat-air', 'bilik-foto'));
+UPDATE checkouts SET next_theme = theme WHERE theme != 'klasik';
+ALTER TABLE checkouts DROP COLUMN theme;
+ALTER TABLE checkouts RENAME COLUMN next_theme TO theme;
+
+CREATE VIEW reported_sales AS
+SELECT id, 'Website' AS channel, paid_at, package_code, COALESCE(design_slug, theme) AS design_slug,
+       amount_idr, price_idr, discount_idr, 0 AS platform_fee
+FROM checkouts WHERE status = 'paid' AND payment_type IS NOT 'simulasi'
+UNION ALL
+SELECT id, external_channel, external_paid_at, external_package, external_design,
+       external_amount, external_amount, 0, external_fee
+FROM events WHERE external_paid_at IS NOT NULL;
+
+CREATE VIEW all_reported_sales AS
+SELECT * FROM reported_sales
+UNION ALL
+SELECT id, channel, paid_at, package_code, design_slug, amount_idr, amount_idr, 0, platform_fee
+FROM removed_event_sales;
+
+INSERT INTO designs (slug, theme, name_id, name_en, desc_id, desc_en, category, colors, thumbnail_url, published, sort_order, published_at)
+VALUES ('bilik-foto', 'bilik-foto', 'Bilik Foto', 'Photo Booth',
+        'Lampu kilat menyala, mesin bilik foto mencetak strip foto hitam-putih perlahan, lalu amplop terbuka menjadi kolase kartu: RSVP, detail acara, kisah, dan piringan hitam.',
+        'The flash fires, a photo booth slowly prints a black-and-white strip, then an envelope opens into a collage of cards: RSVP, details, your story and a vinyl record.',
+        'vintage', 'burgundy,cream', '/themes/bilik-foto/sampul.webp', 1, 110, strftime('%Y-%m-%dT%H:%M:%fZ','now'));

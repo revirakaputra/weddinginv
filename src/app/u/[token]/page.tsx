@@ -16,6 +16,7 @@ import { MalamLenteraCover } from "@/components/invitation/malam-lentera/MalamLe
 import { GapuraBaliCover } from "@/components/invitation/gapura-bali/GapuraBaliInvitation";
 import { WayangKulitCover } from "@/components/invitation/wayang-kulit/WayangKulitInvitation";
 import { PanggungCover } from "@/components/invitation/panggung/PanggungInvitation";
+import { BilikFotoCover } from "@/components/invitation/bilik-foto/BilikFotoInvitation";
 import { MountainCover } from "@/components/invitation/mountain/MountainInvitation";
 import { parseDesignStyle } from "@/lib/designStyle";
 
@@ -61,6 +62,10 @@ export default async function GuestPage({ params, searchParams }: Props) {
       if (v.event.theme === "panggung-cat-air") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
         return <PanggungCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} />;
+      }
+      if (v.event.theme === "bilik-foto") {
+        const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
+        return <BilikFotoCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} />;
       }
       if (v.event.theme === "taman-pegunungan") {
         const [first, second] = v.event.couple_label.split(/\s*&\s*/, 2);

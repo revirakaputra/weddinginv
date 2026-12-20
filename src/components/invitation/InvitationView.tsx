@@ -18,6 +18,7 @@ import MalamLenteraInvitation from "./malam-lentera/MalamLenteraInvitation";
 import GapuraBaliInvitation from "./gapura-bali/GapuraBaliInvitation";
 import WayangKulitInvitation from "./wayang-kulit/WayangKulitInvitation";
 import PanggungInvitation from "./panggung/PanggungInvitation";
+import BilikFotoInvitation from "./bilik-foto/BilikFotoInvitation";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
 import { styleVariables, type DesignStyle } from "@/lib/designStyle";
@@ -269,6 +270,7 @@ export default function InvitationView({ data, mode, token }: { data: Invitation
   if (data.theme === "gapura-bali") return <GapuraBaliInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "wayang-kulit") return <WayangKulitInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "panggung-cat-air") return <PanggungInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "bilik-foto") return <BilikFotoInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;
