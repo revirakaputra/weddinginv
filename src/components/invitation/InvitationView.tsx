@@ -19,6 +19,7 @@ import GapuraBaliInvitation from "./gapura-bali/GapuraBaliInvitation";
 import WayangKulitInvitation from "./wayang-kulit/WayangKulitInvitation";
 import PanggungInvitation from "./panggung/PanggungInvitation";
 import BilikFotoInvitation from "./bilik-foto/BilikFotoInvitation";
+import CahayaAkadInvitation from "./cahaya-akad/CahayaAkadInvitation";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
 import { styleVariables, type DesignStyle } from "@/lib/designStyle";
@@ -273,6 +274,7 @@ export default function InvitationView({ data, mode, token }: { data: Invitation
   if (data.theme === "bilik-foto") return <BilikFotoInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "kamera-instan") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="instant" />;
   if (data.theme === "tuas-cinta") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="slot" />;
+  if (data.theme === "cahaya-akad") return <CahayaAkadInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;
@@ -300,7 +302,7 @@ function Section({ title, children, label }: { title: string; children: React.Re
   );
 }
 
-export function MoreSections({ d, mode, token, showProfile = true }: { d: InvitationData; mode: "live" | "preview"; token?: string; showProfile?: boolean }) {
+export function MoreSections({ d, mode, token, showProfile = true, skipCountdown = false, skipAkad = false }: { d: InvitationData; mode: "live" | "preview"; token?: string; showProfile?: boolean; skipCountdown?: boolean; skipAkad?: boolean }) {
   const x = GUEST_EXTRA[d.locale];
   const e = d.extras;
   const hasProfile = !!(e.brideFull || e.groomFull || e.brideParents || e.groomParents || e.opening);
@@ -326,7 +328,7 @@ export function MoreSections({ d, mode, token, showProfile = true }: { d: Invita
           </Section>
         )}
 
-        {d.countdown && (
+        {d.countdown && !skipCountdown && (
           <Section title={x.countdown}>
             <Countdown target={d.countdown} offsetMin={d.tzOffsetMin} units={x.units} started={x.started} />
             {d.calendarUrl && (
@@ -339,7 +341,7 @@ export function MoreSections({ d, mode, token, showProfile = true }: { d: Invita
           </Section>
         )}
 
-        {e.akad.enabled && (
+        {e.akad.enabled && !skipAkad && (
           <Section title={x.akad}>
             {e.akad.date && <p className="font-serif text-2xl font-semibold text-ink">{formatTanggal(e.akad.date, true, d.locale)}</p>}
             {e.akad.time && <p className="text-base text-stone-700">{guestT(d.locale).at(formatJam(e.akad.time, d.locale), tzAbbr(d.timezone))}</p>}

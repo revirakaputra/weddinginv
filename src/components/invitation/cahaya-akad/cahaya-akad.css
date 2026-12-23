@@ -1,0 +1,235 @@
+/* Cahaya Akad: putih gading, krem pasir, hijau zaitun. Tanpa emas. */
+@font-face {
+  font-family: "Scheherazade New";
+  src: url('/themes/cahaya-akad/scheherazade-new.woff2') format("woff2");
+  font-display: swap;
+}
+/* Huruf tulisan tangan tanpa tanda "&" (yang di huruf ini mirip centang); "&" memakai Cormorant. */
+@font-face {
+  font-family: "Cahaya Script";
+  src: url('/themes/minangkabau/pinyon-script.woff2') format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-0025, U+0027-FFFF;
+}
+
+.theme-cahaya {
+  --ca-ivory: #f8f4ec; --ca-sand: #e7dcc8; --ca-olive: #5f6b4b; --ca-ink: #3d4730; --ca-soft: #8a9477; --ca-text: #3a4031; --ca-muted: #6f7364;
+  /* Warna bagian bersama (RSVP, amplop, ucapan) mengikuti palet tema: "emas" diganti pasir dan zaitun. */
+  --color-ink: #3d4730;
+  --color-olive-800: #3d4730; --color-olive-700: #4f5a3e; --color-olive-600: #5f6b4b; --color-olive-500: #6f7b5a;
+  --color-olive-200: rgb(95 107 75 / .25); --color-olive-100: #eef0e8; --color-olive-50: #f4f5ef;
+  --color-gold-300: #e2d8c4; --color-gold-400: #cfc2a8; --color-gold-500: #8a9477; --color-gold-600: #6b7558; --color-gold-700: #4f5a3e;
+  --color-ivory-50: #fdfbf7; --color-ivory-100: #f6f1e7; --color-ivory-200: #ece4d5;
+  --color-stone-500: #6f7364; --color-stone-600: #5d6152; --color-stone-700: #474b3e;
+  min-height: 100svh;
+  color: var(--ca-text);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  background: var(--ca-ivory);
+  overflow-x: clip;
+}
+.theme-cahaya .ca-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.theme-cahaya .ca-amp { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 400; color: var(--ca-soft); }
+.theme-cahaya button { font: inherit; }
+
+/* ---------- Langit: biru pucat subuh ke krem hangat saat digulir ---------- */
+.theme-cahaya .ca-sky, .theme-cahaya .ca-sky::after { position: fixed; inset: 0; pointer-events: none; }
+.theme-cahaya .ca-sky { z-index: 0; background: linear-gradient(180deg, #dde7ec 0%, #eef0ec 45%, #f7f3ea 100%); }
+.theme-cahaya .ca-sky::after { content: ""; background: linear-gradient(180deg, #f6e6cc 0%, #f8eedd 50%, #faf5ec 100%); opacity: var(--ca-day, 0); }
+.theme-cahaya .ca-leaves { position: fixed; z-index: 1; pointer-events: none; color: var(--ca-ink); opacity: .1; filter: blur(5px); }
+.theme-cahaya .ca-l1 { top: -4vh; right: -14vw; width: 78vw; max-width: 520px; transform-origin: 90% 0; animation: ca-sway 9s ease-in-out infinite alternate; }
+.theme-cahaya .ca-l2 { bottom: -8vh; left: -18vw; width: 70vw; max-width: 460px; transform-origin: 0 100%; scale: -1 1; opacity: .07; animation: ca-sway2 11s ease-in-out infinite alternate; }
+@keyframes ca-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translate(-12px, 10px); } }
+@keyframes ca-sway2 { from { transform: rotate(3deg); } to { transform: rotate(-4deg) translate(10px, -8px); } }
+
+/* ---------- Pembuka: dinding dan pintu gading berlengkung ---------- */
+.theme-cahaya .ca-cover { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2svh;
+  padding: max(4.2rem, env(safe-area-inset-top)) 1.25rem max(4svh, env(safe-area-inset-bottom)); text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 90% 70% at 50% 42%, #f6f1e7 0%, #ece4d5 70%, #e3d9c6 100%); }
+.theme-cahaya .ca-cover::after { content: ""; position: absolute; inset: auto 0 0; height: 22svh; pointer-events: none; background: linear-gradient(180deg, rgba(214, 202, 180, 0), rgba(214, 202, 180, .55)); }
+.theme-cahaya .ca-top { position: relative; z-index: 2; display: grid; gap: .35rem; }
+.theme-cahaya .ca-kicker { font: 500 .66rem/1.5 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .32em; text-transform: uppercase; color: var(--ca-muted); }
+.theme-cahaya .ca-cover-names { margin: 0; font: 400 clamp(2.3rem, 10.5vw, 3.4rem)/1.1 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); overflow-wrap: anywhere; }
+.theme-cahaya .ca-cover-names .ca-amp { font-size: .7em; padding: 0 .1em; }
+
+.theme-cahaya .ca-scene { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; width: 100%; display: grid; place-items: center; perspective: 1100px; }
+/* Pintu dirender 3D dengan perspektifnya sendiri; lalu seluruh gambar didekatkan saat kamera maju. */
+.theme-cahaya .ca-stage { position: relative; height: min(100%, 52svh); aspect-ratio: 3 / 5; max-width: 72vw; perspective: 1100px; transform-origin: 50% 50%; }
+.theme-cahaya .ca-frame { position: absolute; inset: -5% -9%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: linear-gradient(180deg, #f9f5ee, #efe7d9);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 30px 50px -30px rgba(110, 96, 70, .35); }
+.theme-cahaya .ca-opening { position: absolute; inset: 0; border-radius: 50% 50% 0 0 / 30% 30% 0 0; overflow: hidden; background: #dcd3c2; box-shadow: inset 0 6px 14px rgba(110, 96, 70, .25); }
+.theme-cahaya .ca-light { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 45%, #fffef9 0%, #fbf4e6 45%, #efe3cc 100%); }
+.theme-cahaya .ca-light::before { content: ""; position: absolute; inset: -20%; opacity: .5; mix-blend-mode: soft-light;
+  background: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255, 255, 255, .55) 0deg 4deg, rgba(255, 255, 255, 0) 4deg 14deg); }
+.theme-cahaya .ca-doors { position: absolute; inset: 0; transform-style: preserve-3d; }
+.theme-cahaya .ca-leaf { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: linear-gradient(180deg, #fbf8f2 0%, #f3ede2 100%);
+  transition: transform 3s cubic-bezier(.55, 0, .2, 1); will-change: transform; }
+.theme-cahaya .ca-left { left: 0; transform-origin: 0 50%; border-radius: 100% 0 0 0 / 30% 0 0 0; box-shadow: inset -1px 0 0 rgba(150, 135, 110, .35), inset 1px 0 0 rgba(255, 255, 255, .8); }
+.theme-cahaya .ca-right { right: 0; transform-origin: 100% 50%; border-radius: 0 100% 0 0 / 0 30% 0 0; box-shadow: inset 1px 0 0 rgba(150, 135, 110, .35), inset -1px 0 0 rgba(255, 255, 255, .8); }
+.theme-cahaya .ca-panel { position: absolute; top: 14%; bottom: 7%; width: 72%; border-radius: 100% 0 0 0 / 22% 0 0 0;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .95), inset -1.5px -1.5px 0 rgba(160, 145, 118, .28), 1.5px 1.5px 0 rgba(255, 255, 255, .9), -1px -1px 0 rgba(160, 145, 118, .22); }
+.theme-cahaya .ca-left .ca-panel { right: 10%; }
+.theme-cahaya .ca-right .ca-panel { left: 10%; transform: scaleX(-1); }
+/* Satu pola bintang tipis yang terbelah dua di celah pintu. */
+.theme-cahaya .ca-rose { position: absolute; top: 47%; width: 92%; aspect-ratio: 1; pointer-events: none; }
+.theme-cahaya .ca-left .ca-rose { left: 100%; translate: -50% -50%; }
+.theme-cahaya .ca-right .ca-rose { right: 100%; translate: 50% -50%; }
+.theme-cahaya .ca-handle { position: absolute; top: 56%; width: 7%; height: 11%; border-radius: 999px; background: linear-gradient(90deg, #b6ad9e, #a1978a 60%, #b8afa1);
+  box-shadow: 0 2px 4px rgba(90, 80, 60, .3), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.theme-cahaya .ca-left .ca-handle { right: 7%; }
+.theme-cahaya .ca-right .ca-handle { left: 7%; }
+.theme-cahaya .ca-seam { position: absolute; left: 50%; top: 4%; bottom: 0; width: 2px; translate: -50% 0; border-radius: 2px; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 252, 240, 0), #fffcf0 18%, #fffef8 60%, rgba(255, 252, 240, .2));
+  box-shadow: 0 0 12px 4px rgba(255, 248, 225, .9), 0 0 40px 14px rgba(255, 244, 214, .6); transition: opacity .9s ease, width .9s ease; }
+.theme-cahaya .ca-glow { position: absolute; left: 50%; bottom: -30%; width: 160%; height: 40%; translate: -50% 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 250, 232, .9), rgba(255, 250, 232, 0) 70%); transition: opacity 2s ease; }
+
+.theme-cahaya .ca-bottom { position: relative; z-index: 2; display: grid; justify-items: center; gap: .9rem; }
+.theme-cahaya .ca-guest { margin: 0; font: 500 .72rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .06em; color: var(--ca-muted); }
+.theme-cahaya .ca-guest b { display: block; margin-top: .15rem; font: 500 1.35rem/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: 0; color: var(--ca-ink); overflow-wrap: anywhere; }
+.theme-cahaya .ca-tap { display: inline-flex; align-items: center; gap: .55rem; padding: .85rem 1.7rem; border: 1px solid rgba(95, 107, 75, .45); border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .55); color: var(--ca-ink); font: 500 .8rem/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+  box-shadow: 0 10px 24px -16px rgba(80, 70, 50, .6); -webkit-tap-highlight-color: transparent; transition: background .3s, color .3s; }
+.theme-cahaya .ca-tap:hover, .theme-cahaya .ca-tap:focus-visible { background: var(--ca-olive); color: #fff; outline: none; }
+.theme-cahaya .ca-tap svg { width: 1rem; height: 1rem; }
+.theme-cahaya .ca-hint { margin: 0; font: italic 400 .95rem/1.3 "Cormorant Garamond", Georgia, serif; color: var(--ca-muted); animation: ca-breathe 2.6s ease-in-out infinite; }
+.theme-cahaya .ca-error { margin: 0; max-width: 18rem; font: 500 .8rem/1.5 "Plus Jakarta Sans", system-ui, sans-serif; color: #8a3b2e; }
+@keyframes ca-breathe { 50% { opacity: .45; } }
+
+/* Saat dibuka: garis cahaya, daun pintu berayun ke dalam, kamera maju, cahaya memenuhi layar. */
+.theme-cahaya .ca-run .ca-seam { opacity: 1; width: 6px; }
+.theme-cahaya .ca-run .ca-glow { opacity: 1; }
+.theme-cahaya .ca-run .ca-tap { background: var(--ca-olive); color: #fff; }
+.theme-cahaya .ca-swing .ca-left { transform: rotateY(104deg); }
+.theme-cahaya .ca-swing .ca-right { transform: rotateY(-104deg); }
+.theme-cahaya .ca-swing .ca-seam { opacity: 0; transition-duration: 1.2s; }
+.theme-cahaya .ca-push .ca-stage { transform: translateZ(520px); transition: transform 4s cubic-bezier(.5, 0, .25, 1); }
+.theme-cahaya .ca-push :is(.ca-top, .ca-bottom) { opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s ease; }
+.theme-cahaya .ca-flood { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 45%, #fffef9, #f8f0df); transition: opacity 1.6s ease; }
+.theme-cahaya .ca-flood.ca-on { opacity: 1; }
+/* Versi 2D: daun pintu bergeser ke samping di dalam lengkung. */
+.ca-2d .theme-cahaya .ca-doors { overflow: hidden; border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+.ca-2d .theme-cahaya .ca-swing .ca-left { transform: translateX(-102%); }
+.ca-2d .theme-cahaya .ca-swing .ca-right { transform: translateX(102%); }
+.ca-2d .theme-cahaya .ca-push .ca-stage { transform: scale(1.9); }
+.theme-cahaya .ca-skip { position: fixed; z-index: 40; top: max(14px, env(safe-area-inset-top)); right: 14px; padding: .55rem .9rem; border: 1px solid rgba(61, 71, 48, .22); border-radius: 999px;
+  background: rgba(255, 255, 255, .7); color: var(--ca-ink); font: 600 .62rem/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.theme-cahaya .ca-skip.ca-on { opacity: 1; pointer-events: auto; }
+
+/* ---------- Isi undangan ---------- */
+.theme-cahaya .ca-root { position: relative; }
+/* Undangan muncul dari cahaya putih (setelah pintu terbuka, atau saat tamu kembali). */
+.theme-cahaya:not([data-preview]) .ca-root::before { content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #fffef9, #f8f0df);
+  animation: ca-unflood 1.2s ease .1s both; }
+@keyframes ca-unflood { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+.theme-cahaya .ca-main { position: relative; z-index: 2; width: min(100%, 34rem); margin: 0 auto; padding: 0 1.35rem 2rem; text-align: center; }
+.theme-cahaya .ca-section { padding: 4.5rem 0 1rem; }
+.theme-cahaya .ca-section h2, .theme-cahaya .ca-card h2 { margin: 0; font: 400 2.3rem/1.15 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); }
+.theme-cahaya .ca-arabic { font-family: "Scheherazade New", serif; color: var(--ca-ink); font-weight: 400; }
+.theme-cahaya .ca-p { margin: 0 auto; max-width: 26rem; font-size: 1.15rem; line-height: 1.6; color: var(--ca-text); }
+.theme-cahaya .ca-small-p { margin-top: .7rem; font-size: 1.05rem; }
+.theme-cahaya .ca-salam { margin: 1.2rem 0 0; font: italic 400 1.2rem/1.5 "Cormorant Garamond", Georgia, serif; color: var(--ca-ink); }
+.theme-cahaya .ca-rule { display: flex; align-items: center; justify-content: center; gap: .7rem; margin: 1.4rem auto; color: var(--ca-soft); }
+.theme-cahaya .ca-rule::before, .theme-cahaya .ca-rule::after { content: ""; width: 3.5rem; height: 1px; background: currentColor; opacity: .5; }
+.theme-cahaya .ca-rule svg { width: .9rem; height: .9rem; }
+.theme-cahaya .ca-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .9rem; padding: 0 1.2rem; border: 1px solid rgba(95, 107, 75, .4); border-radius: 999px;
+  color: var(--ca-ink); font: 600 .72rem/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+.theme-cahaya .ca-link:hover { background: var(--ca-olive); color: #fff; }
+
+/* Muncul saat digulir */
+.theme-cahaya [data-ca] { transition: opacity 1.1s ease, transform 1.1s ease; transition-delay: var(--d, 0s); }
+.theme-cahaya .ca-on [data-ca]:not(.ca-in) { opacity: 0; transform: translateY(14px); }
+
+/* Bayangan jendela geometris di "lantai" */
+.theme-cahaya .ca-hero { position: relative; padding-top: 5.5rem; }
+.theme-cahaya .ca-window { position: absolute; left: 50%; top: 9.5rem; width: 22rem; aspect-ratio: 1; translate: -50% 0; pointer-events: none; z-index: -1;
+  transform: perspective(600px) rotateX(58deg); opacity: .07; filter: blur(1.5px); color: #b9a27a; animation: ca-drift 18s ease-in-out infinite alternate; }
+@keyframes ca-drift { from { translate: -56% 0; } to { translate: -44% 10px; } }
+.theme-cahaya .ca-bismillah { margin: 0; font-size: clamp(2.1rem, 9vw, 2.8rem); line-height: 1.9; }
+
+/* Pasangan: inisial dalam bingkai daun, nama ditulis seperti goresan tinta */
+.theme-cahaya .ca-wreath { position: relative; width: 13.5rem; aspect-ratio: 1; margin: 0 auto 1rem; }
+.theme-cahaya .ca-wreath svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.theme-cahaya .ca-stem { fill: none; stroke: var(--ca-olive); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.theme-cahaya .ca-leaf-s { fill: var(--ca-soft); transform-box: fill-box; transform-origin: 0% 50%; }
+.theme-cahaya .ca-bloom { transform-box: fill-box; transform-origin: center; }
+.theme-cahaya .ca-on .ca-stem { stroke-dashoffset: 1; }
+.theme-cahaya .ca-on :is(.ca-leaf-s, .ca-bloom) { scale: 0; }
+.theme-cahaya .ca-in .ca-stem { animation: ca-draw 2.6s ease-out forwards; }
+.theme-cahaya .ca-in .ca-leaf-s { animation: ca-pop .7s cubic-bezier(.3, 1.5, .5, 1) forwards; animation-delay: calc(.6s + var(--i) * .09s); }
+.theme-cahaya .ca-in .ca-bloom { animation: ca-pop .9s cubic-bezier(.3, 1.6, .5, 1) forwards; animation-delay: calc(1.6s + var(--i) * .2s); }
+@keyframes ca-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ca-pop { to { scale: 1; } }
+.theme-cahaya .ca-initials { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 3.6rem/1 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); }
+.theme-cahaya .ca-on .ca-initials { opacity: 0; transition: opacity 1.4s ease 1.2s; }
+.theme-cahaya .ca-in .ca-initials { opacity: 1; }
+.theme-cahaya .ca-initials span { font: italic 400 .42em/1 "Cormorant Garamond", Georgia, serif; color: var(--ca-soft); margin: 0 .18em; }
+.theme-cahaya .ca-name { margin: .4rem 0 0; font: 400 clamp(2.4rem, 11vw, 3.4rem)/1.25 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); overflow-wrap: anywhere; }
+/* Goresan tinta: nama terbuka dari kiri ke kanan seperti sedang ditulis. */
+.theme-cahaya .ca-on [data-ca]:not(.ca-in) .ca-name { clip-path: inset(-30% 100% -30% 0); }
+.theme-cahaya .ca-on .ca-in .ca-name { animation: ca-write 2.6s cubic-bezier(.45, 0, .35, 1) .2s both; }
+@keyframes ca-write { from { clip-path: inset(-30% 100% -30% 0); filter: blur(.6px); } to { clip-path: inset(-30% -5% -30% 0); filter: none; } }
+.theme-cahaya .ca-parents { margin: .35rem 0 0; font: 400 .82rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ca-muted); }
+.theme-cahaya .ca-and { margin: 1.4rem 0 .4rem; font: italic 400 2rem/1 "Cormorant Garamond", Georgia, serif; color: var(--ca-soft); }
+
+/* Ayat */
+.theme-cahaya .ca-verse { margin: 0; font-size: clamp(1.6rem, 7vw, 2rem); line-height: 2.05; }
+.theme-cahaya .ca-trans { margin: 1.4rem auto 0; max-width: 25rem; font: italic 400 1.1rem/1.6 "Cormorant Garamond", Georgia, serif; color: var(--ca-text); }
+.theme-cahaya .ca-cite { margin: 1rem 0 0; font: 600 .68rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--ca-olive); }
+
+/* Acara: dua lengkung masjid */
+.theme-cahaya .ca-arches { display: grid; gap: 1.2rem; margin-top: 1.8rem; }
+@media (min-width: 30rem) { .theme-cahaya .ca-arches:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+.theme-cahaya .ca-arch { position: relative; height: 100%; padding: 3.6rem 1.25rem 1.8rem; border-radius: 50% 50% 1.4rem 1.4rem / 7.5rem 7.5rem 1.4rem 1.4rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(250, 246, 238, .9)); box-shadow: 0 22px 40px -28px rgba(80, 70, 50, .45), 0 1px 0 rgba(255, 255, 255, .9) inset; }
+.theme-cahaya .ca-arch::before { content: ""; position: absolute; inset: .55rem; border: 1px solid rgba(95, 107, 75, .3); border-radius: inherit; pointer-events: none; }
+.theme-cahaya .ca-arch h3 { margin: 0 0 .9rem; font: 400 2rem/1.1 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); }
+.theme-cahaya .ca-when { margin: 0; font: 600 1.1rem/1.4 "Cormorant Garamond", Georgia, serif; color: var(--ca-ink); }
+.theme-cahaya .ca-time { margin: .2rem 0 .9rem; font: 500 .8rem/1.5 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .06em; color: var(--ca-muted); }
+.theme-cahaya .ca-where { margin: 0; font: 500 1.05rem/1.4 "Cormorant Garamond", Georgia, serif; color: var(--ca-text); overflow-wrap: anywhere; }
+.theme-cahaya .ca-addr { margin: .25rem 0 0; white-space: pre-line; font: 400 .78rem/1.55 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ca-muted); overflow-wrap: anywhere; }
+.theme-cahaya .ca-count { margin-top: 2rem; }
+.theme-cahaya .ca-count [role="timer"] > div { border: 0; border-radius: 1.1rem; background: rgba(255, 255, 255, .72); box-shadow: 0 10px 22px -18px rgba(80, 70, 50, .5); }
+
+/* Kartu lembut: RSVP dan doa */
+.theme-cahaya .ca-card { margin-top: 1.6rem; padding: 1.8rem 1.3rem; border-radius: 1.6rem; background: rgba(255, 255, 255, .72); box-shadow: 0 22px 40px -30px rgba(80, 70, 50, .5); }
+.theme-cahaya .ca-section > .ca-card:first-child { margin-top: 0; }
+.theme-cahaya .ca-dear { margin: .9rem 0 0; font: 500 .72rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .08em; color: var(--ca-muted); }
+.theme-cahaya .ca-dear b { display: block; font: 600 1.45rem/1.25 "Cormorant Garamond", Georgia, serif; letter-spacing: 0; color: var(--ca-ink); overflow-wrap: anywhere; }
+.theme-cahaya .ca-card [role="group"], .theme-cahaya .ca-card form { margin-top: 1rem; }
+.theme-cahaya .ca-doa { margin: .8rem 0 0; font-size: 1.65rem; line-height: 1.9; }
+.theme-cahaya .ca-latin { margin: .5rem 0 0; font: italic 400 1.05rem/1.5 "Cormorant Garamond", Georgia, serif; color: var(--ca-olive); }
+
+/* Bagian bersama (siaran langsung, kisah, amplop, ucapan): tanpa latar kertas, hanya kartu lembut. */
+.theme-cahaya .ca-more .paper { background: transparent; padding-bottom: 0; }
+.theme-cahaya .ca-more .paper > .pointer-events-none { display: none; }
+.theme-cahaya .ca-more section { position: relative; margin-top: 1.6rem; padding: 2.4rem 1.3rem; border-radius: 1.6rem; background: rgba(255, 255, 255, .72); box-shadow: 0 22px 40px -30px rgba(80, 70, 50, .5); }
+.theme-cahaya .ca-more section h2 { font: 400 2.3rem/1.15 "Cahaya Script", "Cormorant Garamond", cursive; font-style: normal; color: var(--ca-ink); }
+.theme-cahaya .ca-more .gold-rule { background: linear-gradient(90deg, transparent, rgba(95, 107, 75, .45), transparent); }
+.theme-cahaya .ca-more svg[aria-hidden] path[fill], .theme-cahaya .ca-more svg[aria-hidden] circle[fill] { fill: var(--ca-soft); }
+
+/* Penutup: pintu menutup, tersisa satu garis cahaya */
+.theme-cahaya .ca-end { padding-bottom: 6rem; }
+.theme-cahaya .ca-sign { margin: 1.6rem 0 0; font: 400 2.4rem/1.1 "Cahaya Script", "Cormorant Garamond", cursive; color: var(--ca-ink); }
+.theme-cahaya .ca-sign .ca-amp { font-size: .6em; }
+.theme-cahaya .ca-stage-sm { position: relative; width: 9.5rem; aspect-ratio: 3 / 5; margin: 2rem auto 0; perspective: 700px; }
+.theme-cahaya .ca-stage-sm .ca-leaf { transition-duration: 2.8s; }
+.theme-cahaya .ca-on .ca-end:not(.ca-in) .ca-left { transform: rotateY(100deg); }
+.theme-cahaya .ca-on .ca-end:not(.ca-in) .ca-right { transform: rotateY(-100deg); }
+.ca-2d .theme-cahaya .ca-on .ca-end:not(.ca-in) .ca-left { transform: translateX(-102%); }
+.ca-2d .theme-cahaya .ca-on .ca-end:not(.ca-in) .ca-right { transform: translateX(102%); }
+.theme-cahaya .ca-end .ca-seam { transition-delay: 2.4s; transition-duration: 1.6s; }
+.theme-cahaya .ca-end.ca-in .ca-seam, .theme-cahaya .ca-root:not(.ca-on) .ca-end .ca-seam { opacity: 1; width: 3px; }
+.theme-cahaya .ca-on .ca-end[data-ca]:not(.ca-in) { transform: none; opacity: 1; }
+
+/* Gerak minimal: tamu yang memintanya melihat hasil akhirnya langsung (pratinjau tetap bergerak). */
+@media (prefers-reduced-motion: reduce) {
+  .theme-cahaya:not([data-preview]) *, .theme-cahaya:not([data-preview]) *::before, .theme-cahaya:not([data-preview]) *::after { animation: none !important; transition: none !important; }
+  .theme-cahaya:not([data-preview]) .ca-on [data-ca] { opacity: 1 !important; transform: none !important; }
+  .theme-cahaya:not([data-preview]) .ca-on .ca-name { clip-path: none !important; }
+  .theme-cahaya:not([data-preview]) .ca-on :is(.ca-leaf-s, .ca-bloom) { scale: 1 !important; }
+  .theme-cahaya:not([data-preview]) .ca-on .ca-stem { stroke-dashoffset: 0 !important; }
+  .theme-cahaya:not([data-preview]) .ca-on .ca-initials { opacity: 1 !important; }
+  .theme-cahaya:not([data-preview]) .ca-on .ca-end .ca-leaf { transform: none !important; }
+  .theme-cahaya:not([data-preview]) .ca-root::before { display: none; }
+}
