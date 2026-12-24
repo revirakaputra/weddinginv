@@ -48,12 +48,16 @@ export type EventRow = {
   music_mode: "default" | "none" | "custom";
   music_path: string | null;
   music_version: number;
+  video_youtube: string | null;
+  video_path: string | null;
+  video_type: string | null;
+  video_version: number;
   theme: Theme;
   design_style: string | null;
   created_at: string;
   updated_at: string;
 };
-export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air", "bilik-foto", "kamera-instan", "tuas-cinta", "cahaya-akad"] as const;
+export const THEMES = ["klasik", "burgundy", "tirai-beludru", "taman-pegunungan", "minangkabau", "sakura-fuji", "taman-kertas", "malam-lentera", "gapura-bali", "wayang-kulit", "panggung-cat-air", "bilik-foto", "kamera-instan", "tuas-cinta", "cahaya-akad", "sinema-kita"] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === "string" && (THEMES as readonly string[]).includes(v);
 

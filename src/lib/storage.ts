@@ -97,3 +97,43 @@ export async function signedUrl(key: string, seconds = 600): Promise<string | nu
   const signed = await s.client.sign(u.toString(), { method: "GET", aws: { signQuery: true } });
   return signed.url;
 }
+
+/**
+ * Sebagian isi file (untuk video: Safari dan Chrome memutar video lewat permintaan Range).
+ * end inklusif; null = sampai akhir. Mengembalikan null bila file tidak ada.
+ */
+export async function readObjectRange(key: string, start: number, end: number | null): Promise<{ body: Uint8Array<ArrayBuffer> | ReadableStream<Uint8Array>; length: number; size: number; start: number; end: number } | null> {
+  const b = await bucket();
+  if (b) {
+    const head = await b.head(key);
+    if (!head) return null;
+    const size = head.size;
+    const last = Math.min(end ?? size - 1, size - 1);
+    if (start > last) return { body: new Uint8Array(0), length: 0, size, start, end: last };
+    const obj = await b.get(key, { range: { offset: start, length: last - start + 1 } });
+    if (!obj) return null;
+    // Dialirkan langsung dari R2 tanpa disalin ke memori Worker.
+    return { body: obj.body ?? new Uint8Array(await obj.arrayBuffer()), length: last - start + 1, size, start, end: last };
+  }
+  const s = r2();
+  if (s) {
+    const res = await s.client.fetch(url(s.base, key), { headers: { Range: `bytes=${start}-${end ?? ""}` } });
+    if (!res.ok) return null;
+    const cr = /\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
+    const body = new Uint8Array(await res.arrayBuffer());
+    const size = cr ? Number(cr[1]) : body.length;
+    return { body, length: body.length, size, start, end: start + body.length - 1 };
+  }
+  const fh = await fs.open(localPath(key), "r").catch(() => null);
+  if (!fh) return null;
+  try {
+    const size = (await fh.stat()).size;
+    const last = Math.min(end ?? size - 1, size - 1);
+    if (start > last) return { body: new Uint8Array(0), length: 0, size, start, end: last };
+    const body = new Uint8Array(last - start + 1);
+    await fh.read(body, 0, body.length, start);
+    return { body, length: body.length, size, start, end: last };
+  } finally {
+    await fh.close();
+  }
+}

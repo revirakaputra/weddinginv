@@ -7,6 +7,7 @@ import { countdownTarget, parseExtras } from "./extras";
 import { musicUrl } from "./music";
 import { GUEST_EXTRA } from "./i18n/guestExtra";
 import { parseDesignStyle } from "./designStyle";
+import { isGalleryTheme, galleryPhotos, invitationVideo } from "./gallery";
 
 export function photoUrl(event: EventRow) {
   return event.photo_path ? `/api/foto/${event.id}?v=${event.photo_version}` : null;
@@ -48,6 +49,7 @@ export async function toInvitationData(
     tzOffsetMin: TZ_OFFSET[event.timezone] ?? 420,
     calendarUrl: target ? calendarUrl(event, target, GUEST_EXTRA[event.invitation_locale].calendarTitle(event.couple_label)) : null,
     musicUrl: musicUrl(event),
+    ...(isGalleryTheme(event.theme) && pkg?.allows_photo ? { gallery: await galleryPhotos(db, event.id), video: invitationVideo(event) } : {}),
     wishes: extras.wishesEnabled ? (await listWishes(db, event.id)).map(({ id, name, message, created_at }) => ({ id, name, message, created_at })) : [],
   };
 }

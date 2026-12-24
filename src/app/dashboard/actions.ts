@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
-import { authorizeInvitation, requireClient, requireClientEvent } from "@/lib/auth";
+import { authorizeEvent, authorizeInvitation, requireClient, requireClientEvent } from "@/lib/auth";
 import {
   AppError,
   addGuests,
@@ -32,6 +32,7 @@ import { dashT } from "@/lib/i18n/dash";
 import { DASH_EXTRA } from "@/lib/i18n/dashExtra";
 import { parseExtras, validLivestream } from "@/lib/extras";
 import { saveCustomMusic } from "@/lib/music";
+import { addGalleryPhoto, moveGalleryPhoto, removeGalleryPhoto, removeVideoFile, setGalleryFocus, setVideoYoutube } from "@/lib/gallery";
 
 export type ActionState = null | { ok?: string; error?: string; fieldErrors?: Record<string, string> };
 
@@ -288,4 +289,63 @@ export async function wishModAction(wishId: string, op: "hide" | "show" | "delet
   if (op === "delete") await deleteWish(db, event.id, String(wishId));
   else await setWishHidden(db, event.id, String(wishId), op === "hide");
   revalidatePath("/dashboard/tamu");
+}
+
+// ---------- Galeri foto & video Sinema Kita (pemilik acara atau penjual) ----------
+
+type MediaResult = { ok?: string; error?: string };
+const mediaLocale = (u: { locale: Locale | null }) => loc(u);
+function refreshMedia(eventId: string) {
+  revalidatePath("/dashboard", "layout");
+  revalidatePath(`/admin/pesanan/${eventId}`);
+}
+
+export async function uploadGalleryAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const eventId = String(fd.get("eventId") ?? "");
+  let l: Locale = "id";
+  try {
+    const { user } = await authorizeEvent(eventId);
+    l = mediaLocale(user);
+    const file = fd.get("photo");
+    if (!(file instanceof File) || file.size === 0) return { error: dashT(l).msg.choosePhoto };
+    if (file.size > MAX_PHOTO_BYTES) return { error: dashT(l).photo.tooBig };
+    await addGalleryPhoto(await getDb(), eventId, Buffer.from(await file.arrayBuffer()), file.type);
+  } catch (e) {
+    return { error: e instanceof AppError ? e.text(l) : e instanceof Error ? e.message : dashT(l).msg.photoFailed };
+  }
+  refreshMedia(eventId);
+  return { ok: l === "en" ? "Photo added." : "Foto ditambahkan." };
+}
+
+export async function galleryPhotoAction(eventId: string, photoId: string, op: "delete" | "up" | "down" | { x: number; y: number }): Promise<MediaResult> {
+  let l: Locale = "id";
+  try {
+    const { user } = await authorizeEvent(eventId);
+    l = mediaLocale(user);
+    const db = await getDb();
+    if (op === "delete") await removeGalleryPhoto(db, eventId, String(photoId));
+    else if (op === "up" || op === "down") await moveGalleryPhoto(db, eventId, String(photoId), op === "up" ? -1 : 1);
+    else if (typeof op === "object" && op) await setGalleryFocus(db, eventId, String(photoId), Number(op.x), Number(op.y));
+    else return { error: dashT(l).msg.badData };
+  } catch (e) {
+    return { error: e instanceof AppError ? e.text(l) : e instanceof Error ? e.message : dashT(l).msg.saveFailed };
+  }
+  refreshMedia(eventId);
+  return { ok: l === "en" ? "Saved." : "Tersimpan." };
+}
+
+export async function videoAction(eventId: string, op: { youtube: string } | "remove-file"): Promise<MediaResult> {
+  let l: Locale = "id";
+  try {
+    const { user } = await authorizeEvent(eventId);
+    l = mediaLocale(user);
+    const db = await getDb();
+    if (op === "remove-file") await removeVideoFile(db, eventId);
+    else if (typeof op === "object" && op && typeof op.youtube === "string" && op.youtube.length <= 300) await setVideoYoutube(db, eventId, op.youtube);
+    else return { error: dashT(l).msg.badData };
+  } catch (e) {
+    return { error: e instanceof AppError ? e.text(l) : e instanceof Error ? e.message : dashT(l).msg.saveFailed };
+  }
+  refreshMedia(eventId);
+  return { ok: l === "en" ? "Saved." : "Tersimpan." };
 }

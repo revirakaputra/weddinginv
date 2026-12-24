@@ -7,7 +7,8 @@ export const onServerlessHost = () => onWorkers() || !!process.env.AWS_LAMBDA_FU
 type Bindings = { DB?: import("./db").D1Like; FOTO?: R2Like; IMAGES?: ImagesLike; CRON_SECRET?: string };
 export type R2Like = {
   put(key: string, value: ArrayBuffer | Uint8Array, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
-  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  get(key: string, options?: { range?: { offset: number; length?: number } }): Promise<{ arrayBuffer(): Promise<ArrayBuffer>; body?: ReadableStream<Uint8Array> } | null>;
+  head(key: string): Promise<{ size: number } | null>;
   delete(key: string): Promise<void>;
 };
 export type ImagesLike = {

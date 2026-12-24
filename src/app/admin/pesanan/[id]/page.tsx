@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { getEvent, listGuests, listPackages, themeOptions } from "@/lib/services";
+import { getEvent, getPackage, listGuests, listPackages, themeOptions } from "@/lib/services";
 import { eventStatus, formatJam, formatRupiah, formatTanggal, packageName, tzAbbr } from "@/lib/format";
 import { PackageBadge, StatusBadge } from "@/components/admin/Badges";
 import { OrderConfigForm, AccessLinkForm } from "./Forms";
 import ResendEmailForm from "./ResendEmailForm";
 import type { CheckoutRow } from "@/lib/store";
+import { isGalleryTheme, galleryPhotos, invitationVideo } from "@/lib/gallery";
+import GalleryManager from "@/components/dashboard/GalleryManager";
+import VideoManager from "@/components/dashboard/VideoManager";
 
 export const metadata = { title: "Order details — Seller Area" };
 
@@ -79,6 +82,13 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             </dl>
             <p className="mt-3 text-xs text-stone-500">Guest data is managed by the client. Previewing does not activate or lock guest links.</p>
           </section>
+          {isGalleryTheme(ev.theme) && (await getPackage(db, ev.package_code))?.allows_photo ? (
+            <>
+              <GalleryManager eventId={ev.id} photos={await galleryPhotos(db, ev.id)} english />
+              <VideoManager eventId={ev.id} youtube={ev.video_youtube} english
+                fileUrl={(() => { const v = invitationVideo(ev); return v?.kind === "file" ? v.url : null; })()} />
+            </>
+          ) : null}
         </div>
       </div>
     </div>

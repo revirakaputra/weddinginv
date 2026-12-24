@@ -15,6 +15,9 @@ import { photoUrl } from "@/lib/view";
 import EventForm from "@/components/dashboard/EventForm";
 import PhotoManager from "@/components/dashboard/PhotoManager";
 import { selectEventAction } from "./actions";
+import GalleryManager from "@/components/dashboard/GalleryManager";
+import VideoManager from "@/components/dashboard/VideoManager";
+import { isGalleryTheme, galleryPhotos, invitationVideo } from "@/lib/gallery";
 import BuyerChat from "@/components/chat/BuyerChat";
 
 export async function generateMetadata() {
@@ -78,7 +81,13 @@ export default async function AcaraSaya() {
       <InvitationLanguage value={event.invitation_locale} />
       <MusicManager mode={event.music_mode} hasCustom={!!event.music_path} previewUrl={musicUrl(event)} />
 
-      {pkg.allows_photo ? (event.theme === "minangkabau" ? (
+      {pkg.allows_photo && isGalleryTheme(event.theme) ? (
+        <>
+          <GalleryManager key={event.id} eventId={event.id} photos={await galleryPhotos(db, event.id)} english={l === "en"} />
+          <VideoManager key={`v-${event.id}`} eventId={event.id} youtube={event.video_youtube}
+            fileUrl={(() => { const v = invitationVideo(event); return v?.kind === "file" ? v.url : null; })()} english={l === "en"} />
+        </>
+      ) : pkg.allows_photo ? (event.theme === "minangkabau" ? (
         <PortraitManager photos={await portraitUrls(db, event.id)} />
       ) : (
         <PhotoManager url={photoUrl(event)} focusX={event.photo_focus_x} focusY={event.photo_focus_y} />

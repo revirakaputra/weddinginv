@@ -20,6 +20,8 @@ import WayangKulitInvitation from "./wayang-kulit/WayangKulitInvitation";
 import PanggungInvitation from "./panggung/PanggungInvitation";
 import BilikFotoInvitation from "./bilik-foto/BilikFotoInvitation";
 import CahayaAkadInvitation from "./cahaya-akad/CahayaAkadInvitation";
+import SinemaKitaInvitation from "./sinema-kita/SinemaKitaInvitation";
+import type { InvitationVideo } from "@/lib/gallery";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
 import { styleVariables, type DesignStyle } from "@/lib/designStyle";
@@ -53,6 +55,9 @@ export type InvitationData = {
   calendarUrl: string | null;
   musicUrl: string | null;
   wishes: { id: string; name: string; message: string; created_at: string }[];
+  /** Sinema Kita: foto latar berurutan dan video prewedding. */
+  gallery?: { url: string; focusX: number; focusY: number }[];
+  video?: InvitationVideo;
 };
 
 export function names(d: InvitationData): [string, string] {
@@ -275,6 +280,7 @@ export default function InvitationView({ data, mode, token }: { data: Invitation
   if (data.theme === "kamera-instan") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="instant" />;
   if (data.theme === "tuas-cinta") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="slot" />;
   if (data.theme === "cahaya-akad") return <CahayaAkadInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "sinema-kita") return <SinemaKitaInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;

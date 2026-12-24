@@ -33,7 +33,7 @@ export async function saveCoverPhoto(db: Db, eventId: string, buf: Buffer, decla
   return { bytes: out.length };
 }
 
-async function preparePhoto(buf: Buffer, declaredType: string) {
+export async function preparePhoto(buf: Buffer, declaredType: string) {
   if (buf.length === 0) throw new AppError("Pilih file foto terlebih dahulu.", "Choose a photo file first.");
   if (buf.length > MAX_PHOTO_BYTES) throw new AppError("Ukuran foto maksimal 8 MB.", "The photo must be 8 MB or smaller.");
   if (!/^image\/(jpeg|png|webp)$/.test(declaredType)) throw new AppError("Format foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG, or WebP.");

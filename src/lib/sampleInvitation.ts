@@ -57,6 +57,21 @@ function baseSample(theme: InvitationData["theme"], pkg: "klasik" | "potret", lo
 export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" | "potret", locale: Locale): InvitationData {
   const d = baseSample(theme, pkg, locale);
   const id = locale === "id";
+  // Sinema Kita: dua foto contoh dari pemilik toko (hanya untuk draf; tanyakan dulu sebelum tampil di toko).
+  if (theme === "sinema-kita") return pkg === "potret" ? {
+    ...d,
+    photoUrl: null,
+    gallery: [
+      { url: "/themes/sinema-kita/contoh-potret.webp", focusX: 51, focusY: 36 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 80, focusY: 45 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 38, focusY: 66 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 64, focusY: 40 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 38, focusY: 60 },
+      { url: "/themes/sinema-kita/contoh-potret.webp", focusX: 51, focusY: 36 },
+      { url: "/themes/sinema-kita/contoh-potret.webp", focusX: 51, focusY: 36 },
+    ],
+    video: { kind: "file", url: "/themes/sinema-kita/contoh-video.mp4", type: "video/mp4" },
+  } : { ...d, photoUrl: null, gallery: [], video: null };
   if (theme === "wayang-kulit") return {
     ...d,
     brideName: "Sekar", groomName: "Damar", coupleLabel: "Sekar & Damar",
