@@ -12,7 +12,7 @@ type Photo = { id: string; url: string; focusX: number; focusY: number };
 
 const W = {
   id: {
-    title: "Foto latar", galleryNote: "Bagian Galeri menampilkan semua foto.", body: "Unggah 1 sampai 7 foto. Foto pertama jadi pembuka. Lalu ketuk wajah pasangan di tiap foto, supaya pasangan tetap di tengah layar HP tamu.",
+    title: "Foto latar", galleryNote: "Bagian Galeri menampilkan semua foto.", suratNote: "Di tema Sepucuk Surat, foto tampil hitam putih di bingkai oval; foto pertama ada di kartu depan.", surat: { card: "Kartu depan", photos: "Potret kami" }, body: "Unggah 1 sampai 7 foto. Foto pertama jadi pembuka. Lalu ketuk wajah pasangan di tiap foto, supaya pasangan tetap di tengah layar HP tamu.",
     add: "Tambah foto", adding: "Mengunggah…", full: "Sudah 7 foto. Hapus satu untuk menambah.", none: "Belum ada foto. Tanpa foto, undangan memakai latar warna lembut.",
     tap: "Ketuk wajah pasangan", phone: "Di HP tamu", up: "Naik", down: "Turun", del: "Hapus", sure: "Hapus foto ini?", used: "Dipakai di",
     tooBig: "Ukuran foto maksimal 8 MB.", count: (n: number) => `${n}/7 foto`,
@@ -20,7 +20,7 @@ const W = {
     kabut: { opening: "Pembuka", names: "Nama", greeting: "Salam", couple: "Mempelai", quote: "Kutipan", events: "Acara", video: "Video", rsvp: "RSVP", gift: "Amplop", closing: "Penutup" },
   },
   en: {
-    title: "Background photos", galleryNote: "The Gallery section shows every photo.", body: "Upload 1 to 7 photos. The first one is the opening. Then tap the couple's faces in each photo so they stay centred on guests' phones.",
+    title: "Background photos", galleryNote: "The Gallery section shows every photo.", suratNote: "In Sepucuk Surat, photos show in black and white in oval frames; the first one is on the front card.", surat: { card: "Front card", photos: "Our portraits" }, body: "Upload 1 to 7 photos. The first one is the opening. Then tap the couple's faces in each photo so they stay centred on guests' phones.",
     add: "Add photo", adding: "Uploading…", full: "7 photos already. Remove one to add another.", none: "No photos yet. Without photos, the invitation uses a soft colour background.",
     tap: "Tap the couple's faces", phone: "On a guest's phone", up: "Up", down: "Down", del: "Remove", sure: "Remove this photo?", used: "Used in",
     tooBig: "The photo must be 8 MB or smaller.", count: (n: number) => `${n}/7 photos`,
@@ -50,7 +50,9 @@ function Item({ eventId, p, i, n, l, theme, onDone }: { eventId: string; p: Phot
   const [focus, setFocus] = useState({ x: p.focusX, y: p.focusY });
   const [pending, start] = useTransition();
   useEffect(() => setFocus({ x: p.focusX, y: p.focusY }), [p.focusX, p.focusY]);
-  const used = theme === "kabut-pagi"
+  const used = theme.startsWith("sepucuk-")
+    ? (i === 0 ? [w.surat.card, w.surat.photos] : [w.surat.photos])
+    : theme === "kabut-pagi"
     ? KABUT_SLOTS.filter((s) => kabutPhotoIndex(s, n) === i).map((s) => w.kabut[s])
     : SINEMA_SLOTS.filter((_, s) => slotPhotoIndex(s, n) === i).map((s) => w.slots[s]);
   const run = (op: Parameters<typeof galleryPhotoAction>[2]) => start(async () => onDone(await galleryPhotoAction(eventId, p.id, op)));
@@ -106,7 +108,7 @@ export default function GalleryManager({ eventId, photos, english, theme = "sine
           <h2 className="font-bold text-ink">{w.title}</h2>
           <span className="text-xs text-stone-500">{w.count(photos.length)}</span>
         </div>
-        <p className="text-sm text-stone-600">{w.body}{theme === "kabut-pagi" ? ` ${w.galleryNote}` : ""}</p>
+        <p className="text-sm text-stone-600">{w.body}{theme === "kabut-pagi" ? ` ${w.galleryNote}` : theme.startsWith("sepucuk-") ? ` ${w.suratNote}` : ""}</p>
       </div>
       {full ? <p className="text-sm text-stone-600">{w.full}</p> : (
         <form action={upload} className="flex flex-wrap items-center gap-3">

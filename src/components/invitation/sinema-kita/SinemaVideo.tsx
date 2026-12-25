@@ -11,8 +11,8 @@ function pauseMusic(): HTMLAudioElement[] {
   return playing;
 }
 
-/** prefix: awalan kelas CSS tema ("sk" untuk Sinema Kita, "kp" untuk Kabut Pagi). */
-export default function SinemaVideo({ video, poster, failedText, playLabel, prefix = "sk" }: { video: NonNullable<InvitationVideo>; poster: string | null; failedText: string; playLabel: string; prefix?: "sk" | "kp" }) {
+/** prefix: awalan kelas CSS tema ("sk" Sinema Kita, "kp" Kabut Pagi, "ss" Sepucuk Surat). */
+export default function SinemaVideo({ video, poster, failedText, playLabel, prefix = "sk" }: { video: NonNullable<InvitationVideo>; poster: string | null; failedText: string; playLabel: string; prefix?: "sk" | "kp" | "ss" }) {
   const ref = useRef<HTMLVideoElement>(null);
   const paused = useRef<HTMLAudioElement[]>([]);
   const [started, setStarted] = useState(false);

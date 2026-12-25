@@ -151,3 +151,18 @@ describe("Kabut Pagi photo slots", () => {
     expect(isGalleryTheme("klasik")).toBe(false);
   });
 });
+
+describe("Sepucuk Surat colours", () => {
+  it("maps each colour theme to its variant and keeps titles intact in initials", async () => {
+    const { suratWarna, isSuratTheme, suratInitials, kata, SURAT_THEMES } = await import("@/components/invitation/sepucuk-surat/warna");
+    const { THEMES } = await import("@/lib/services");
+    const { isGalleryTheme } = await import("@/lib/gallery");
+    expect(SURAT_THEMES.length).toBe(6);
+    for (const t of SURAT_THEMES) { expect(THEMES).toContain(t); expect(isGalleryTheme(t)).toBe(true); }
+    expect(suratWarna("sepucuk-midnight")).toBe("midnight");
+    expect(suratWarna("klasik")).toBe("putih");
+    expect(isSuratTheme("kabut-pagi")).toBe(false);
+    expect(suratInitials("dr. Muhammad Fadhlurrahman, Sp.OG", "Siti Nurhaliza, S.Farm.", "id")).toBe("M&S");
+    expect(kata("dr. Bima", "id")).toEqual([{ t: "dr.", s: 0.74 }, { t: "BIMA", s: 1 }]);
+  });
+});
