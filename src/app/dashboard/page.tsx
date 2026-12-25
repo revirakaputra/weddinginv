@@ -83,7 +83,7 @@ export default async function AcaraSaya() {
 
       {pkg.allows_photo && isGalleryTheme(event.theme) ? (
         <>
-          <GalleryManager key={event.id} eventId={event.id} photos={await galleryPhotos(db, event.id)} english={l === "en"} />
+          <GalleryManager key={event.id} theme={event.theme} eventId={event.id} photos={await galleryPhotos(db, event.id)} english={l === "en"} />
           <VideoManager key={`v-${event.id}`} eventId={event.id} youtube={event.video_youtube}
             fileUrl={(() => { const v = invitationVideo(event); return v?.kind === "file" ? v.url : null; })()} english={l === "en"} />
         </>

@@ -72,6 +72,18 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
     ],
     video: { kind: "file", url: "/themes/sinema-kita/contoh-video.mp4", type: "video/mp4" },
   } : { ...d, photoUrl: null, gallery: [], video: null };
+  // Kabut Pagi: foto contoh yang sama, dengan titik fokus seperti pratinjau yang disetujui.
+  if (theme === "kabut-pagi") return pkg === "potret" ? {
+    ...d,
+    photoUrl: null,
+    gallery: [
+      { url: "/themes/sinema-kita/contoh-potret.webp", focusX: 51, focusY: 36 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 38, focusY: 62 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 69, focusY: 40 },
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 83, focusY: 50 },
+    ],
+    video: { kind: "file", url: "/themes/sinema-kita/contoh-video.mp4", type: "video/mp4" },
+  } : { ...d, photoUrl: null, gallery: [], video: null };
   if (theme === "wayang-kulit") return {
     ...d,
     brideName: "Sekar", groomName: "Damar", coupleLabel: "Sekar & Damar",

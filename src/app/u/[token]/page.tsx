@@ -19,6 +19,7 @@ import { PanggungCover } from "@/components/invitation/panggung/PanggungInvitati
 import { BilikFotoCover } from "@/components/invitation/bilik-foto/BilikFotoInvitation";
 import { CahayaAkadCover } from "@/components/invitation/cahaya-akad/CahayaAkadInvitation";
 import { SinemaKitaCover } from "@/components/invitation/sinema-kita/SinemaKitaInvitation";
+import { KabutPagiCover } from "@/components/invitation/kabut-pagi/KabutPagiInvitation";
 import { listGallery } from "@/lib/gallery";
 import { MountainCover } from "@/components/invitation/mountain/MountainInvitation";
 import { parseDesignStyle } from "@/lib/designStyle";
@@ -70,11 +71,12 @@ export default async function GuestPage({ params, searchParams }: Props) {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
         return <BilikFotoCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} variant={v.event.theme === "kamera-instan" ? "instant" : v.event.theme === "tuas-cinta" ? "slot" : "booth"} />;
       }
-      if (v.event.theme === "sinema-kita") {
+      if (v.event.theme === "sinema-kita" || v.event.theme === "kabut-pagi") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
         const photos = (await getPackage(db, v.event.package_code))?.allows_photo ? await listGallery(db, v.event.id) : [];
         const focus = photos[0] ? { x: photos[0].focus_x, y: photos[0].focus_y } : photos.length === 0 && v.event.photo_path && (await getPackage(db, v.event.package_code))?.allows_photo ? { x: v.event.photo_focus_x, y: v.event.photo_focus_y } : null;
-        return <SinemaKitaCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} photoFocus={focus} />;
+        const Cover = v.event.theme === "kabut-pagi" ? KabutPagiCover : SinemaKitaCover;
+        return <Cover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} photoFocus={focus} />;
       }
       if (v.event.theme === "cahaya-akad") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);

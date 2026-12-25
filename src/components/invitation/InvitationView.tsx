@@ -21,6 +21,7 @@ import PanggungInvitation from "./panggung/PanggungInvitation";
 import BilikFotoInvitation from "./bilik-foto/BilikFotoInvitation";
 import CahayaAkadInvitation from "./cahaya-akad/CahayaAkadInvitation";
 import SinemaKitaInvitation from "./sinema-kita/SinemaKitaInvitation";
+import KabutPagiInvitation from "./kabut-pagi/KabutPagiInvitation";
 import type { InvitationVideo } from "@/lib/gallery";
 import MountainInvitation from "./mountain/MountainInvitation";
 import type { Theme } from "@/lib/services";
@@ -281,6 +282,7 @@ export default function InvitationView({ data, mode, token }: { data: Invitation
   if (data.theme === "tuas-cinta") return <BilikFotoInvitation data={data} mode={mode} token={token} variant="slot" />;
   if (data.theme === "cahaya-akad") return <CahayaAkadInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "sinema-kita") return <SinemaKitaInvitation data={data} mode={mode} token={token} />;
+  if (data.theme === "kabut-pagi") return <KabutPagiInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "minangkabau") return <MinangInvitation data={data} mode={mode} token={token} />;
   if (data.theme === "burgundy") return <BurgundyInvitation data={data} mode={mode} token={token} continueId={token ?? "pratinjau"} />;
   if (data.theme === "tirai-beludru") return <VelvetInvitation data={data} mode={mode} token={token} />;

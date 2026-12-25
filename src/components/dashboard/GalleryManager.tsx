@@ -6,24 +6,26 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import { galleryPhotoAction, uploadGalleryAction } from "@/app/dashboard/actions";
 import SubmitButton from "@/components/SubmitButton";
-import { focusPosition, slotPhotoIndex, SINEMA_SLOTS } from "@/lib/focus";
+import { focusPosition, kabutPhotoIndex, KABUT_SLOTS, slotPhotoIndex, SINEMA_SLOTS } from "@/lib/focus";
 
 type Photo = { id: string; url: string; focusX: number; focusY: number };
 
 const W = {
   id: {
-    title: "Foto latar Sinema Kita", body: "Unggah 1 sampai 7 foto. Foto pertama jadi pembuka. Lalu ketuk wajah pasangan di tiap foto, supaya pasangan tetap di tengah layar HP tamu.",
+    title: "Foto latar", galleryNote: "Bagian Galeri menampilkan semua foto.", body: "Unggah 1 sampai 7 foto. Foto pertama jadi pembuka. Lalu ketuk wajah pasangan di tiap foto, supaya pasangan tetap di tengah layar HP tamu.",
     add: "Tambah foto", adding: "Mengunggah…", full: "Sudah 7 foto. Hapus satu untuk menambah.", none: "Belum ada foto. Tanpa foto, undangan memakai latar warna lembut.",
     tap: "Ketuk wajah pasangan", phone: "Di HP tamu", up: "Naik", down: "Turun", del: "Hapus", sure: "Hapus foto ini?", used: "Dipakai di",
     tooBig: "Ukuran foto maksimal 8 MB.", count: (n: number) => `${n}/7 foto`,
     slots: { opening: "Pembuka", couple: "Salam", quote: "Kutipan", events: "Acara", video: "Video", rsvp: "RSVP", closing: "Penutup" },
+    kabut: { opening: "Pembuka", names: "Nama", greeting: "Salam", couple: "Mempelai", quote: "Kutipan", events: "Acara", video: "Video", rsvp: "RSVP", gift: "Amplop", closing: "Penutup" },
   },
   en: {
-    title: "Sinema Kita background photos", body: "Upload 1 to 7 photos. The first one is the opening. Then tap the couple's faces in each photo so they stay centred on guests' phones.",
+    title: "Background photos", galleryNote: "The Gallery section shows every photo.", body: "Upload 1 to 7 photos. The first one is the opening. Then tap the couple's faces in each photo so they stay centred on guests' phones.",
     add: "Add photo", adding: "Uploading…", full: "7 photos already. Remove one to add another.", none: "No photos yet. Without photos, the invitation uses a soft colour background.",
     tap: "Tap the couple's faces", phone: "On a guest's phone", up: "Up", down: "Down", del: "Remove", sure: "Remove this photo?", used: "Used in",
     tooBig: "The photo must be 8 MB or smaller.", count: (n: number) => `${n}/7 photos`,
     slots: { opening: "Opening", couple: "Greeting", quote: "Quote", events: "Events", video: "Video", rsvp: "RSVP", closing: "Closing" },
+    kabut: { opening: "Opening", names: "Names", greeting: "Greeting", couple: "Couple", quote: "Quote", events: "Events", video: "Video", rsvp: "RSVP", gift: "Gift", closing: "Closing" },
   },
 } as const;
 
@@ -43,12 +45,14 @@ function PhoneCrop({ url, fx, fy }: { url: string; fx: number; fy: number }) {
   );
 }
 
-function Item({ eventId, p, i, n, l, onDone }: { eventId: string; p: Photo; i: number; n: number; l: "id" | "en"; onDone: (msg: { ok?: string; error?: string }) => void }) {
+function Item({ eventId, p, i, n, l, theme, onDone }: { eventId: string; p: Photo; i: number; n: number; l: "id" | "en"; theme: string; onDone: (msg: { ok?: string; error?: string }) => void }) {
   const w = W[l];
   const [focus, setFocus] = useState({ x: p.focusX, y: p.focusY });
   const [pending, start] = useTransition();
   useEffect(() => setFocus({ x: p.focusX, y: p.focusY }), [p.focusX, p.focusY]);
-  const used = SINEMA_SLOTS.filter((_, s) => slotPhotoIndex(s, n) === i).map((s) => w.slots[s]);
+  const used = theme === "kabut-pagi"
+    ? KABUT_SLOTS.filter((s) => kabutPhotoIndex(s, n) === i).map((s) => w.kabut[s])
+    : SINEMA_SLOTS.filter((_, s) => slotPhotoIndex(s, n) === i).map((s) => w.slots[s]);
   const run = (op: Parameters<typeof galleryPhotoAction>[2]) => start(async () => onDone(await galleryPhotoAction(eventId, p.id, op)));
 
   function pick(e: React.MouseEvent<HTMLDivElement>) {
@@ -85,7 +89,7 @@ function Item({ eventId, p, i, n, l, onDone }: { eventId: string; p: Photo; i: n
   );
 }
 
-export default function GalleryManager({ eventId, photos, english }: { eventId: string; photos: Photo[]; english?: boolean }) {
+export default function GalleryManager({ eventId, photos, english, theme = "sinema-kita" }: { eventId: string; photos: Photo[]; english?: boolean; theme?: string }) {
   const l = english ? "en" : "id";
   const w = W[l];
   const router = useRouter();
@@ -102,7 +106,7 @@ export default function GalleryManager({ eventId, photos, english }: { eventId: 
           <h2 className="font-bold text-ink">{w.title}</h2>
           <span className="text-xs text-stone-500">{w.count(photos.length)}</span>
         </div>
-        <p className="text-sm text-stone-600">{w.body}</p>
+        <p className="text-sm text-stone-600">{w.body}{theme === "kabut-pagi" ? ` ${w.galleryNote}` : ""}</p>
       </div>
       {full ? <p className="text-sm text-stone-600">{w.full}</p> : (
         <form action={upload} className="flex flex-wrap items-center gap-3">
@@ -121,7 +125,7 @@ export default function GalleryManager({ eventId, photos, english }: { eventId: 
       ) : (
         <ol className="space-y-3">
           {photos.map((p, i) => (
-            <Item key={p.id} eventId={eventId} p={p} i={i} n={photos.length} l={l} onDone={(m) => { setNote(m); router.refresh(); }} />
+            <Item key={p.id} eventId={eventId} p={p} i={i} n={photos.length} l={l} theme={theme} onDone={(m) => { setNote(m); router.refresh(); }} />
           ))}
         </ol>
       )}

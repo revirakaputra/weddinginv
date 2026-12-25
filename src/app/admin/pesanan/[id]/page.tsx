@@ -84,7 +84,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           </section>
           {isGalleryTheme(ev.theme) && (await getPackage(db, ev.package_code))?.allows_photo ? (
             <>
-              <GalleryManager eventId={ev.id} photos={await galleryPhotos(db, ev.id)} english />
+              <GalleryManager theme={ev.theme} eventId={ev.id} photos={await galleryPhotos(db, ev.id)} english />
               <VideoManager eventId={ev.id} youtube={ev.video_youtube} english
                 fileUrl={(() => { const v = invitationVideo(ev); return v?.kind === "file" ? v.url : null; })()} />
             </>

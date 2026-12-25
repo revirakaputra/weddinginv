@@ -238,6 +238,10 @@ Coba versi Workers di laptop sebelum deploy: `npx wrangler d1 migrations apply D
 - Foto demo adalah ilustrasi yang dibuat dari SVG di `scripts/seed-demo.ts`.
 - Font: Cormorant Garamond dan Plus Jakarta Sans via paket `@fontsource` (SIL Open Font License 1.1, boleh dipakai komersial),
   di-bundle lokal tanpa Google Fonts CDN.
+- Tema Kabut Pagi: font Italiana dan Figtree di `public/themes/kabut-pagi/` (SIL Open Font License 1.1, teks lisensi
+  ada di folder yang sama).
+- Musik bawaan `public/audio/default.mp3`: asal dan lisensinya belum tercatat. Ganti dengan lagu berlisensi komersial
+  yang jelas sebelum undangan dijual.
 
 ## Belum termasuk (sesuai lingkup)
 

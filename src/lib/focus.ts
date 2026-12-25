@@ -13,6 +13,16 @@ export function focusPosition(iw: number, ih: number, W: number, H: number, fx: 
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Kabut Pagi: pembuka, mempelai, dan penutup memakai foto pertama; bagian lain bergilir memakai foto ke-2 dst. */
+export const KABUT_SLOTS = ["opening", "names", "greeting", "couple", "quote", "events", "video", "rsvp", "gift", "closing"] as const;
+export type KabutSlot = (typeof KABUT_SLOTS)[number];
+export function kabutPhotoIndex(slot: KabutSlot, n: number) {
+  if (n <= 0) return -1;
+  if (slot === "opening" || slot === "couple" || slot === "closing" || n === 1) return 0;
+  const k = KABUT_SLOTS.filter((s) => s !== "opening" && s !== "couple" && s !== "closing").indexOf(slot);
+  return 1 + (k % (n - 1));
+}
+
 /** Bagian undangan yang memakai foto ke-i bila ada n foto (foto diulang bila kurang dari 7). */
 export const SINEMA_SLOTS = ["opening", "couple", "quote", "events", "video", "rsvp", "closing"] as const;
 export type SinemaSlot = (typeof SINEMA_SLOTS)[number];

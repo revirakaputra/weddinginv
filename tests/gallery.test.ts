@@ -136,3 +136,18 @@ describe("galeri Sinema Kita", () => {
     expect(invitationVideo(row)).toEqual({ kind: "youtube", id: "dQw4w9WgXcQ" });
   });
 });
+
+describe("Kabut Pagi photo slots", () => {
+  it("keeps the first photo on the face sections and rotates the rest", async () => {
+    const { kabutPhotoIndex } = await import("@/lib/focus");
+    expect(kabutPhotoIndex("opening", 0)).toBe(-1);
+    expect(["opening", "couple", "closing", "events"].map((s) => kabutPhotoIndex(s as "opening", 1))).toEqual([0, 0, 0, 0]);
+    expect((["names", "greeting", "quote", "events", "video", "rsvp", "gift"] as const).map((s) => kabutPhotoIndex(s, 4))).toEqual([1, 2, 3, 1, 2, 3, 1]);
+    expect(kabutPhotoIndex("closing", 7)).toBe(0);
+  });
+  it("accepts kabut-pagi as a gallery theme", async () => {
+    const { isGalleryTheme } = await import("@/lib/gallery");
+    expect(isGalleryTheme("kabut-pagi")).toBe(true);
+    expect(isGalleryTheme("klasik")).toBe(false);
+  });
+});
