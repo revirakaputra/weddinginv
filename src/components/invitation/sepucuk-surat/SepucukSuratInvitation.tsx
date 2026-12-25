@@ -14,6 +14,7 @@ import CopyButton from "../CopyButton";
 import SinemaVideo from "../sinema-kita/SinemaVideo";
 import { sinemaPhotos } from "../sinema-kita/SinemaKitaInvitation";
 import SuratStage from "./SuratStage";
+import Burung from "./Burung";
 import { suratInitials, suratWarna } from "./warna";
 import "./sepucuk-surat.css";
 
@@ -189,6 +190,7 @@ function Content({ d, mode, token, photos }: { d: InvitationData; mode: "live" |
       )}
 
       <section id="tutup" className="kt" aria-label={x.thanks}>
+        <Burung warna={suratWarna(d.theme)} n={2} sisi="halaman" className="terbang" id="ss-pasangan" />
         <p data-n="">{w.thanks}</p>
         {islamic && <p data-n="" style={{ marginTop: 14 }}>{w.bye}</p>}
         <svg className="busur" data-b="nama" role="img" data-n="" aria-label={groom ? `${bride} & ${groom}` : bride} />

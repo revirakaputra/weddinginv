@@ -219,3 +219,14 @@
 .theme-surat #amplop .mini+.mini{margin-top:calc(var(--w)*.41 + 54px)}
 .theme-surat #amplop .rek+.rek{margin-top:46px}
 .theme-surat .aksi .tbl{flex:1 1 auto;white-space:nowrap;font-size:15px;padding:0 14px}
+
+/* burung layang-layang: .brg = jalur terbang, i = jendela satu posisi, img = lembar gerak 13 posisi x 2 sudut */
+.theme-surat .kawanan,.theme-surat .terbang{position:absolute;pointer-events:none}
+.theme-surat .kawanan{z-index:1;left:0;top:0}
+.theme-surat .terbang{inset:0;z-index:3;overflow:hidden}
+.theme-surat .brg{position:absolute;left:-60px;top:-52px;width:120px;height:104px;opacity:0;will-change:transform}
+.theme-surat .brg i{display:block;width:120px;height:104px;overflow:hidden}
+.theme-surat .brg.kiri i{transform:scaleX(-1)}
+.theme-surat .brg img{display:block;width:1560px;height:208px;max-width:none;will-change:transform}
+.theme-surat #tutup .terbang{margin:0}
+.theme-surat #tutup .busur{margin:104px 0 0}

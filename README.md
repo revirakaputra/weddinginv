@@ -241,7 +241,7 @@ Coba versi Workers di laptop sebelum deploy: `npx wrangler d1 migrations apply D
 - Tema Kabut Pagi: font Italiana dan Figtree di `public/themes/kabut-pagi/` (SIL Open Font License 1.1, teks lisensi
   ada di folder yang sama).
 - Tema Sepucuk Surat (6 warna): font Della Respira dan Jost di `public/themes/sepucuk-surat/` (SIL Open Font License 1.1,
-  teks lisensi di folder yang sama). Amplop, segel, kertas, dan hiasan melati dibuat sendiri.
+  teks lisensi di folder yang sama). Amplop, segel, kertas, hiasan melati, dan burung layang-layang dibuat sendiri.
 - Musik bawaan `public/audio/default.mp3`: asal dan lisensinya belum tercatat. Ganti dengan lagu berlisensi komersial
   yang jelas sebelum undangan dijual.
 

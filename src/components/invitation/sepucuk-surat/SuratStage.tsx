@@ -4,7 +4,7 @@
 // - Nama melengkung (svg.busur) dihitung di sini karena butuh ukuran huruf sebenarnya.
 // - Amplop: segel diketuk, tutup terbuka, kartu (salinan bagian #kartu) naik lalu membesar tepat menjadi halaman.
 //   Hanya transform/opacity (Web Animations API), total 2,9 detik. "Lewati" atau ketuk saat berjalan = lompat ke akhir.
-// - Di halaman tamu (/u/[token]) undangan diaktifkan bersamaan dengan animasi; setelah selesai halaman dimuat ulang
+// - Di halaman tamu (/u/[token]) undangan diaktifkan begitu animasi selesai; lalu halaman dimuat ulang
 //   dan isinya sama persis dengan frame terakhir, jadi pergantiannya tidak terlihat.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { activateInvitationAction } from "@/app/u/actions";
 import { focusPosition } from "@/lib/focus";
 import type { Locale } from "@/lib/format";
 import { HIASAN } from "./hiasan";
+import Burung from "./Burung";
 import { kata, suratInitials, type Kata, type SuratWarna } from "./warna";
 
 const WORDS = {
@@ -19,7 +20,7 @@ const WORDS = {
   en: { dear: "Dear", tap: "Tap the seal to open", open: "Open invitation", skip: "Skip", replay: "Replay the envelope", error: "The invitation could not be opened. Try again." },
 } as const;
 
-const T = 2900, JARAK = 0.085, NS = "http://www.w3.org/2000/svg";
+const T = 3300, JARAK = 0.085, NS = "http://www.w3.org/2000/svg";
 let ctx: CanvasRenderingContext2D | null = null;
 const kv = () => (ctx ??= document.createElement("canvas").getContext("2d"));
 function lebar(ks: Kata[]) {
@@ -82,6 +83,42 @@ function busur(svg: SVGSVGElement, a: string, b: string, rasio: number, loc: str
   return { H, turun: R - Math.sqrt(Math.max(0, R * R - x * x)) };
 }
 
+/* ---------- burung ----------
+   Yang bergerak hanya transform dan opacity. pola = jumlah kepak, negatif = melayang sekian milidetik (1 kepak 330 ms). */
+const HADAP = [22, 48]; // arah hadap burung di gambar, derajat di atas garis datar
+function kepak(g: HTMLElement, baris: number, pola: number[], mulai: number, lama: number) {
+  const kf: [number, number][] = [];
+  let t = 0, k = 0;
+  const x = (n: number) => `translate3d(${-120 * n}px,${-104 * baris}px,0)`;
+  while (t < lama) {
+    const p = pola[k++ % pola.length];
+    if (p < 0) { kf.push([t, 12]); t -= p; } else for (let j = 0; j < p * 12 && t < lama; j++) { kf.push([t, j % 12]); t += 27.5; }
+  }
+  const f: Keyframe[] = kf.filter((e) => e[0] < lama).map(([w, n]) => ({ transform: x(n), offset: w / lama, easing: "step-end" }));
+  f.push({ ...f[f.length - 1], offset: 1 });
+  return g.animate(f, { duration: lama, delay: mulai, fill: "both" });
+}
+type Pt = [number, number];
+type Jalur = { jalur: [Pt, Pt, Pt, Pt]; besar: [number, number]; baris: number; pola: number[]; mulai: number; lama: number; muncul?: number; mudah?: number };
+/** Terbang di sepanjang lengkung 4 titik, condong mengikuti arah naik/turun. */
+function terbang(b: HTMLElement, { jalur: [a, p, q, z], besar, baris, pola, mulai, lama, muncul = 0.1, mudah = 1 }: Jalur) {
+  const kiri = z[0] < a[0], kf: Keyframe[] = [], L = 28;
+  b.classList.toggle("kiri", kiri);
+  for (let i = 0; i <= L; i++) {
+    const w = i / L, t = Math.pow(w, mudah), u = 1 - t;
+    const x = (n: number) => u * u * u * a[n] + 3 * u * u * t * p[n] + 3 * u * t * t * q[n] + t * t * t * z[n];
+    const d = (n: number) => 3 * u * u * (p[n] - a[n]) + 6 * u * t * (q[n] - p[n]) + 3 * t * t * (z[n] - q[n]);
+    const naik = Math.atan2(-d(1), Math.abs(d(0))) * 57.3, putar = Math.max(-38, Math.min(38, (HADAP[baris] - naik) * 0.8)) * (kiri ? -1 : 1);
+    kf.push({ transform: `translate3d(${x(0).toFixed(1)}px,${x(1).toFixed(1)}px,0) rotate(${putar.toFixed(1)}deg) scale(${(besar[0] + (besar[1] - besar[0]) * Math.sqrt(t)).toFixed(3)})`, offset: w });
+  }
+  const g = b.querySelector("img")!;
+  return [
+    b.animate(kf, { duration: lama, delay: mulai, fill: "both" }),
+    b.animate([{ opacity: 0 }, { opacity: 1, offset: muncul }, { opacity: 1 }], { duration: lama, delay: mulai, fill: "both" }),
+    kepak(g, baris, pola, mulai, lama),
+  ];
+}
+
 type Props = {
   warna: SuratWarna; locale: Locale; names: [string, string]; salutation: string;
   /** stage: tampilkan amplop dulu. cover: halaman tamu yang belum dibuka (perlu token). */
@@ -95,6 +132,7 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
   const jalan = useRef<Animation[] | null>(null);
   const awal = useRef({ H: 0, s: 1, turun: 0, y0: 0, y1: 0 });
   const aktif = useRef<Promise<boolean> | null>(null);
+  const lewat = useRef<Animation[] | null>(null);
   const [open, setOpen] = useState(!stage);
   const [error, setError] = useState(false);
   const $ = useCallback((sel: string) => root.current?.querySelector<HTMLElement>(sel) ?? null, []);
@@ -137,6 +175,28 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
     if (stage && !jalan.current && $("#panggung")) siapkan();
   }, [a, b, locale, stage, $, siapkan]);
 
+  // Sepasang burung melintas sekali di celah di atas nama pada bagian penutup.
+  const pasanganLewat = useCallback(() => {
+    const s = $("#tutup"), n = s?.querySelector(".busur"), box = $("#ss-pasangan");
+    if (lewat.current || !s || !n || !box) return;
+    const k = n.getBoundingClientRect();
+    if (k.top > innerHeight * 0.72 || k.bottom < 0) return;
+    const W = s.clientWidth, y = k.top - s.getBoundingClientRect().top, b = [...box.children] as HTMLElement[];
+    if (b.length < 2) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      ([[W / 2 - 36, y - 52, 0.72], [W / 2 + 38, y - 38, 0.58]] as const).forEach(([x, t, z], i) => {
+        b[i].style.cssText = `opacity:1;transform:translate(${x}px,${t}px) scale(${z})`;
+        b[i].querySelector("img")!.style.transform = "translate(-1440px,0)";
+      });
+      lewat.current = [];
+      return;
+    }
+    lewat.current = [
+      terbang(b[0], { jalur: [[-70, y + 40], [W * 0.16, y - 34], [W * 0.52, y - 66], [W + 80, y - 96]], besar: [0.84, 0.94], baris: 0, pola: [3, -520, 2, -420], mulai: 250, lama: 3600, muncul: 0.02 }),
+      terbang(b[1], { jalur: [[-70, y + 44], [W * 0.12, y - 28], [W * 0.5, y - 56], [W + 80, y - 58]], besar: [0.66, 0.72], baris: 0, pola: [2, -460, 3, -380], mulai: 650, lama: 3800, muncul: 0.02 }),
+    ].flat();
+  }, [$]);
+
   const cek = useCallback(() => {
     const el = root.current;
     if (!el || el.querySelector("main[inert]")) return;
@@ -144,16 +204,37 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
     el.querySelectorAll<HTMLElement>("[data-n]:not(.in),[data-m]:not(.in)").forEach((e) => {
       if (e.getBoundingClientRect().top - (e.dataset.n != null ? 16 : 0) < batas) e.classList.add("in");
     });
-  }, []);
+    pasanganLewat();
+  }, [pasanganLewat]);
+
+  // Lima burung keluar dari amplop saat tutupnya terbuka, di belakang kartu (tidak menutupi nama atau foto).
+  const lepasBurung = useCallback(() => {
+    const e = $("#ss-g1"), set = $("#ss-set"), pg = $("#panggung"), box = $("#ss-kawanan");
+    if (!e || !set || !pg || !box) return [];
+    const H = awal.current.H, C = set.clientWidth / 2, ew = e.offsetWidth, y = e.offsetTop + ew * 0.1, P = pg.clientWidth / 2 + 90;
+    const b = [...box.children] as HTMLElement[];
+    const jalur: Jalur[] = [
+      { jalur: [[C + ew * 0.12, y], [C + ew * 0.2, y - H * 0.16], [C + ew * 0.3, y - H * 0.26], [C + P, H * 0.07]], besar: [0.6, 1.15], baris: 0, pola: [4, -260, 2], mulai: 600, lama: 1750 },
+      { jalur: [[C - ew * 0.16, y], [C - ew * 0.24, y - H * 0.13], [C - ew * 0.32, y - H * 0.22], [C - P, H * 0.13]], besar: [0.58, 1.0], baris: 0, pola: [3, -300, 3], mulai: 680, lama: 1700 },
+      { jalur: [[C + ew * 0.02, y], [C - ew * 0.02, y - H * 0.18], [C + ew * 0.12, y - H * 0.36], [C + ew * 0.34, -90]], besar: [0.56, 0.8], baris: 1, pola: [5, -200, 2], mulai: 760, lama: 1450 },
+      { jalur: [[C - ew * 0.07, y], [C - ew * 0.1, y - H * 0.16], [C - ew * 0.1, y - H * 0.32], [C - ew * 0.38, -90]], besar: [0.5, 0.68], baris: 1, pola: [4, -260, 2], mulai: 900, lama: 1450 },
+      { jalur: [[C + ew * 0.26, y], [C + ew * 0.36, y - H * 0.07], [C + ew * 0.46, y - H * 0.12], [C + P, H * 0.26]], besar: [0.54, 0.9], baris: 0, pola: [3, -220, 3], mulai: 980, lama: 1500 },
+    ];
+    return jalur.flatMap((o, i) => (b[i] ? terbang(b[i], { ...o, mudah: 1.1 }) : []));
+  }, [$]);
 
   // Selesai: di pratinjau amplop disembunyikan; di halaman tamu tunggu aktivasi, lalu muat ulang (frame terakhir tetap).
   const selesai = useCallback(async () => {
     const x = jalan.current;
     if (!x) return;
     if (token) {
-      const ok = await (aktif.current ?? Promise.resolve(false));
+      // Aktivasi baru dikirim setelah animasi: jawabannya memasang cookie tamu dan langsung memuat ulang halaman,
+      // jadi kalau dikirim di awal, animasinya terpotong. Selama menunggu, frame terakhir (= halaman) tetap tampil.
+      aktif.current ??= activateInvitationAction(token).then((r) => !!r?.ok, () => false);
+      const ok = await aktif.current;
       if (ok) { router.refresh(); return; }
       setError(true);
+      aktif.current = null;
       jalan.current = null;
       x.forEach((n) => n.cancel());
       const p = $("#panggung");
@@ -172,7 +253,6 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
     const p = $("#panggung"), k0 = $("#ss-kartu");
     if (jalan.current || !p || !k0) return;
     setError(false);
-    if (token) aktif.current = activateInvitationAction(token).then((r) => !!r?.ok, () => false);
     siapkan();
     p.classList.remove("napas"); p.classList.add("main");
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -183,7 +263,7 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
     const { H, s, turun, y0, y1 } = awal.current, k = $("#ss-kartu2")!, list: Animation[] = [], pers = "perspective(760px) ";
     const an = (el: Element | null, kf: Keyframe[], o: KeyframeAnimationOptions = {}) => { if (!el) return; list.push(el.animate(kf, { duration: T, fill: "both", ...o })); };
     const sinIn = "cubic-bezier(.12,0,.39,0)", sinOut = "cubic-bezier(.61,1,.88,1)", naik = "cubic-bezier(.45,.02,.2,1)", besar = "cubic-bezier(.55,0,.12,1)";
-    const t = (ms: number) => ms / T, B0 = 150, B1 = 620, B2 = 1130, N0 = 900, N1 = 2020;
+    const t = (ms: number) => ms / T, B0 = 150, B1 = 620, B2 = 1130, N0 = 1300, N1 = 2420;
     an($("#ss-segel")?.firstElementChild ?? null, [{ transform: "scale(1)" }, { transform: "scale(.93)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
     root.current?.querySelectorAll(".kata").forEach((x) => an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease" }));
     // tutup sisi luar terangkat ke arah tamu, lalu sisi dalam jatuh ke belakang
@@ -194,17 +274,22 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
     an($("#ss-bayang"), [{ opacity: 1, transform: "none" }, { opacity: 1, transform: "none", offset: t(B0) }, { opacity: 0, transform: "scaleY(.55)", offset: t(B1) }, { opacity: 0, transform: "scaleY(.55)" }]);
     // amplop turun sambil kartu naik, lalu amplop keluar layar dan kartu menjadi halaman
     const Y = (y: number) => `translateY(${y}px)`;
-    for (const g of [$("#ss-g1"), $("#ss-g2")]) an(g, [{ transform: Y(0) }, { transform: Y(0), offset: t(N0), easing: naik }, { transform: Y(turun), offset: t(N1), easing: "cubic-bezier(.5,0,.8,.5)" }, { transform: Y(turun + H * 0.62), offset: t(2640) }, { transform: Y(turun + H * 0.62) }]);
+    for (const g of [$("#ss-g1"), $("#ss-g2")]) an(g, [{ transform: Y(0) }, { transform: Y(0), offset: t(N0), easing: naik }, { transform: Y(turun), offset: t(N1), easing: "cubic-bezier(.5,0,.8,.5)" }, { transform: Y(turun + H * 0.62), offset: t(3040) }, { transform: Y(turun + H * 0.62) }]);
     an($("#ss-kedok"), [{ transform: Y(0) }, { transform: Y(0), offset: t(N0), easing: naik }, { transform: Y(turun), offset: t(N1) }, { transform: Y(turun) }]);
+    list.push(...lepasBurung());
+    // animasi kartu harus yang terakhir di daftar: selesai() menunggu yang terakhir
     const K = (y: number, z: number) => `translateY(${y}px) scale(${z})`;
     an(k, [{ transform: K(y0, s) }, { transform: K(y0, s), offset: t(N0), easing: naik }, { transform: K(y1 - turun, s), offset: t(N1), easing: besar }, { transform: K(-turun, 1) }]);
     jalan.current = list;
     list[list.length - 1].onfinish = () => void selesai();
-  }, [$, siapkan, selesai, token]);
+  }, [$, siapkan, selesai, token, lepasBurung]);
 
   const lompat = useCallback(() => { jalan.current?.forEach((x) => x.finish()); }, []);
 
   const tutupLagi = useCallback(() => {
+    lewat.current?.forEach((x) => x.cancel());
+    lewat.current = null;
+    root.current?.querySelectorAll<HTMLElement>("#ss-pasangan .brg").forEach((b) => { b.removeAttribute("style"); b.querySelector("img")?.removeAttribute("style"); });
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setOpen(false);
     requestAnimationFrame(() => {
@@ -264,6 +349,7 @@ export default function SuratStage({ warna, locale, names: [a, b], salutation, s
               <div className="dalam" id="ss-dalam"><img src={img("tutup-dalam")} alt="" /><div className="gelap" /></div>
               <img src={img("amp-belakang")} alt="" style={{ top: 0 }} />
             </div>
+            <Burung warna={warna} n={5} sisi="meja" className="kawanan" id="ss-kawanan" />
             <div className="kedok" id="ss-kedok" />
             <div className="saku" id="ss-g2">
               <img src={img("amp-depan")} alt="" style={{ top: 0 }} />
