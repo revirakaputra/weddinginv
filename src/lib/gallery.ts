@@ -10,7 +10,7 @@ import { nowIso, randomToken } from "./util";
 export const MAX_GALLERY = 7;
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
 /** Tema yang memakai galeri foto latar dan video prewedding. Tambahkan tema foto-penuh baru di sini. */
-export const GALLERY_THEMES = ["sinema-kita", "kabut-pagi", "sepucuk-putih", "sepucuk-hitam", "sepucuk-maroon", "sepucuk-midnight", "sepucuk-pink", "sepucuk-cokelat"] as const;
+export const GALLERY_THEMES = ["sinema-kita", "kabut-pagi", "sepucuk-putih", "sepucuk-hitam", "sepucuk-maroon", "sepucuk-midnight", "sepucuk-pink", "sepucuk-cokelat", "jalan-berdua"] as const;
 export const isGalleryTheme = (theme: string) => (GALLERY_THEMES as readonly string[]).includes(theme);
 
 export type GalleryRow = { id: string; event_id: string; path: string; focus_x: number; focus_y: number; sort_order: number };

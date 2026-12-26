@@ -166,3 +166,15 @@ describe("Sepucuk Surat colours", () => {
     expect(kata("dr. Bima", "id")).toEqual([{ t: "dr.", s: 0.74 }, { t: "BIMA", s: 1 }]);
   });
 });
+
+describe("Jalan Berdua", () => {
+  it("is a photo theme with its own design row", async () => {
+    const { THEMES } = await import("@/lib/services");
+    const { isGalleryTheme } = await import("@/lib/gallery");
+    const fs = await import("fs");
+    expect(THEMES).toContain("jalan-berdua");
+    expect(isGalleryTheme("jalan-berdua")).toBe(true);
+    const sql = fs.readFileSync("db/migrations/034_jalan_berdua.sql", "utf8");
+    expect(sql).toMatch(/'jalan-berdua', 'jalan-berdua'[\s\S]*'potret', '\/themes\/jalan-berdua\/sampul\.webp', 0,/);
+  });
+});

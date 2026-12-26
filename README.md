@@ -242,6 +242,8 @@ Coba versi Workers di laptop sebelum deploy: `npx wrangler d1 migrations apply D
   ada di folder yang sama).
 - Tema Sepucuk Surat (6 warna): font Della Respira dan Jost di `public/themes/sepucuk-surat/` (SIL Open Font License 1.1,
   teks lisensi di folder yang sama). Amplop, segel, kertas, hiasan melati, dan burung layang-layang dibuat sendiri.
+- Tema Jalan Berdua: font Rouge Script, Oranienbaum, Goudy Bookletter 1911, dan Gupter di `public/themes/jalan-berdua/`
+  (SIL Open Font License 1.1, teks lisensi di folder yang sama). Lukisan, mobil, dan data goresan huruf dibuat sendiri.
 - Musik bawaan `public/audio/default.mp3`: asal dan lisensinya belum tercatat. Ganti dengan lagu berlisensi komersial
   yang jelas sebelum undangan dijual.
 

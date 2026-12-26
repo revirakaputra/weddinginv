@@ -21,6 +21,7 @@ import { CahayaAkadCover } from "@/components/invitation/cahaya-akad/CahayaAkadI
 import { SinemaKitaCover } from "@/components/invitation/sinema-kita/SinemaKitaInvitation";
 import { KabutPagiCover } from "@/components/invitation/kabut-pagi/KabutPagiInvitation";
 import { SepucukSuratCover } from "@/components/invitation/sepucuk-surat/SepucukSuratInvitation";
+import { JalanBerduaCover } from "@/components/invitation/jalan-berdua/JalanBerduaInvitation";
 import { isSuratTheme } from "@/components/invitation/sepucuk-surat/warna";
 import { listGallery } from "@/lib/gallery";
 import { MountainCover } from "@/components/invitation/mountain/MountainInvitation";
@@ -72,6 +73,11 @@ export default async function GuestPage({ params, searchParams }: Props) {
       if (v.event.theme === "bilik-foto" || v.event.theme === "kamera-instan" || v.event.theme === "tuas-cinta") {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
         return <BilikFotoCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale} eventDate={v.event.event_date} variant={v.event.theme === "kamera-instan" ? "instant" : v.event.theme === "tuas-cinta" ? "slot" : "booth"} />;
+      }
+      if (v.event.theme === "jalan-berdua") {
+        const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);
+        return <JalanBerduaCover token={token} couple={[a, b]} salutation={guestSalutation(v.inv, v.event.invitation_locale)} locale={v.event.invitation_locale}
+          eventDate={v.event.event_date} eventTime={v.event.event_time} timezone={v.event.timezone} venueName={v.event.venue_name} address={v.event.address} />;
       }
       if (v.event.theme === "sinema-kita" || v.event.theme === "kabut-pagi" || isSuratTheme(v.event.theme)) {
         const [a = "", b = ""] = v.event.bride_name || v.event.groom_name ? [v.event.bride_name || "…", v.event.groom_name || "…"] : v.event.couple_label.split(/\s*&\s*/);

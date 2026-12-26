@@ -72,6 +72,16 @@ export function sampleInvitation(theme: InvitationData["theme"], pkg: "klasik" |
     ],
     video: { kind: "file", url: "/themes/sinema-kita/contoh-video.mp4", type: "video/mp4" },
   } : { ...d, photoUrl: null, gallery: [], video: null };
+  // Jalan Berdua: dua foto contoh dalam bingkai sapuan kuas.
+  if (theme === "jalan-berdua") return pkg === "potret" ? {
+    ...d,
+    photoUrl: null,
+    gallery: [
+      { url: "/themes/sinema-kita/contoh-padang.webp", focusX: 38, focusY: 62 },
+      { url: "/themes/sinema-kita/contoh-potret.webp", focusX: 51, focusY: 42 },
+    ],
+    video: null,
+  } : { ...d, photoUrl: null, gallery: [], video: null };
   // Sepucuk Surat (semua warna): dua foto contoh, tampil hitam putih di oval.
   if (theme.startsWith("sepucuk-")) return pkg === "potret" ? {
     ...d,
